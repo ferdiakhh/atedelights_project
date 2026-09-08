@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ATE Bakehouse</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Playfair+Display:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+          font-variation-settings:
+          'FILL' 0,
+          'wght' 400,
+          'GRAD' 0,
+          'opsz' 24
+        }
+    </style>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        "colors": {
+                "tertiary": "#4a1900",
+                "secondary-container": "#e0e0dd",
+                "inverse-surface": "#313030",
+                "inverse-on-surface": "#f3f0ef",
+                "on-tertiary": "#ffffff",
+                "on-background": "#1c1b1b",
+                "surface-container-lowest": "#ffffff",
+                "surface-container-highest": "#e5e2e1",
+                "on-primary-fixed-variant": "#1b448d",
+                "secondary-fixed-dim": "#c7c6c4",
+                "surface-container-high": "#eae7e7",
+                "on-tertiary-container": "#f39060",
+                "surface-variant": "#e5e2e1",
+                "on-secondary-fixed-variant": "#464745",
+                "on-tertiary-fixed-variant": "#783107",
+                "on-secondary-fixed": "#1a1c1a",
+                "on-secondary": "#ffffff",
+                "outline-variant": "#c4c6d3",
+                "surface-dim": "#dcd9d9",
+                "on-error": "#ffffff",
+                "tertiary-fixed-dim": "#ffb694",
+                "surface-tint": "#385ca6",
+                "tertiary-fixed": "#ffdbcc",
+                "on-tertiary-fixed": "#351000",
+                "secondary": "#5e5f5c",
+                "on-primary-container": "#86a8f8",
+                "on-secondary-container": "#626361",
+                "surface-container-low": "#f6f3f2",
+                "on-surface-variant": "#434651",
+                "outline": "#747782",
+                "primary-container": "#0d3b84",
+                "error-container": "#ffdad6",
+                "on-surface": "#1c1b1b",
+                "background": "#f9f8f5",
+                "on-primary": "#ffffff",
+                "tertiary-container": "#6d2900",
+                "on-error-container": "#93000a",
+                "secondary-fixed": "#e3e2e0",
+                "on-primary-fixed": "#001944",
+                "inverse-primary": "#b0c6ff",
+                "surface-container": "#f0eded",
+                "error": "#ba1a1a",
+                "surface-bright": "#f9f8f5",
+                "primary-fixed": "#d9e2ff",
+                "primary-fixed-dim": "#b0c6ff",
+                "surface": "#f9f8f5",
+                "primary": "#0d3b84"
+        },
+        "borderRadius": {
+                "DEFAULT": "0.25rem",
+                "lg": "0.5rem",
+                "xl": "0.75rem",
+                "full": "9999px"
+        },
+        "spacing": {
+                "margin-desktop": "80px",
+                "container-max": "1440px",
+                "margin-mobile": "24px",
+                "unit": "8px",
+                "gutter": "32px",
+                "section-gap": "160px"
+        },
+        "fontFamily": {
+                "headline-md": [
+                        "Playfair Display"
+                ],
+                "headline-lg-mobile": [
+                        "Playfair Display"
+                ],
+                "display-lg": [
+                        "Playfair Display"
+                ],
+                "headline-lg": [
+                        "Playfair Display"
+                ],
+                "label-caps": [
+                        "Inter"
+                ],
+                "body-lg": [
+                        "Inter"
+                ],
+                "body-md": [
+                        "Inter"
+                ],
+                "cta": [
+                        "Inter"
+                ],
+                "display-xl": [
+                        "Playfair Display"
+                ]
+        },
+        "fontSize": {
+                "headline-md": [
+                        "32px",
+                        {
+                                "lineHeight": "1.3",
+                                "fontWeight": "500"
+                        }
+                ],
+                "headline-lg-mobile": [
+                        "32px",
+                        {
+                                "lineHeight": "1.2",
+                                "fontWeight": "600"
+                        }
+                ],
+                "display-lg": [
+                        "64px",
+                        {
+                                "lineHeight": "1.1",
+                                "letterSpacing": "-0.01em",
+                                "fontWeight": "600"
+                        }
+                ],
+                "headline-lg": [
+                        "48px",
+                        {
+                                "lineHeight": "1.2",
+                                "fontWeight": "600"
+                        }
+                ],
+                "label-caps": [
+                        "12px",
+                        {
+                                "lineHeight": "1.0",
+                                "letterSpacing": "0.15em",
+                                "fontWeight": "600"
+                        }
+                ],
+                "body-lg": [
+                        "18px",
+                        {
+                                "lineHeight": "1.8",
+                                "letterSpacing": "0.01em",
+                                "fontWeight": "400"
+                        }
+                ],
+                "body-md": [
+                        "16px",
+                        {
+                                "lineHeight": "1.6",
+                                "fontWeight": "400"
+                        }
+                ],
+                "cta": [
+                        "14px",
+                        {
+                                "lineHeight": "1.0",
+                                "letterSpacing": "0.05em",
+                                "fontWeight": "500"
+                        }
+                ],
+                "display-xl": [
+                        "80px",
+                        {
+                                "lineHeight": "1.1",
+                                "letterSpacing": "-0.02em",
+                                "fontWeight": "700"
+                        }
+                ]
+        }
+},
+    },
+  }
+</script>
+</head>
+<body class="bg-[#F9F8F5] text-on-surface antialiased overflow-x-hidden">
+<!-- TopNavBar -->
+<nav class="bg-[#F9F8F5] fixed top-0 w-full flex justify-between items-center px-margin-mobile md:px-margin-desktop py-6 z-50">
+<div class="flex items-center gap-8 w-1/3">
+<div class="hidden md:flex gap-8 font-label-caps text-[11px] tracking-[0.2em] text-on-surface">
+<a class="hover:text-primary transition-colors duration-300 cursor-pointer" href="#">COLLECTION</a>
+<a class="hover:text-primary transition-colors duration-300 cursor-pointer" href="#">ATELIER</a>
+<a class="hover:text-primary transition-colors duration-300 cursor-pointer" href="#">HOURS</a>
+</div>
+</div>
+<div class="w-1/3 flex justify-center">
+<span class="font-display-lg text-[48px] text-primary tracking-tighter" style="font-family: 'Playfair Display', serif;">ATE</span>
+</div>
+<div class="flex items-center justify-end gap-6 w-1/3">
+<span class="hidden lg:block font-label-caps text-[11px] tracking-[0.2em] text-on-surface">JAKARTA, ID</span>
+<button class="bg-primary text-white font-label-caps text-[11px] tracking-[0.2em] px-6 py-3 rounded-full hover:opacity-90 transition-opacity">CONCIERGE INQUIRY</button>
+</div>
+</nav>
+<!-- Main Content -->
+<main class="pt-[140px]">
+<!-- Hero Section -->
+<section class="px-margin-mobile md:px-margin-desktop mb-section-gap">
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+<div class="flex flex-col justify-center">
+<span class="font-label-caps text-[11px] tracking-[0.2em] text-on-surface mb-8 block">THE 2026 INAUGURAL SERIES</span>
+<h1 class="font-display-xl text-display-xl md:text-[88px] leading-[1.15] text-on-surface mb-8">The Art of<br/>Modern Patisserie.</h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant mb-12 max-w-lg">
+                    Meticulously crafted entremets and viennoiserie, defined by architectural precision and uncompromising flavor profiles.
+                </p>
+<div class="flex flex-col sm:flex-row items-center gap-8">
+<button class="bg-primary text-white font-label-caps text-[11px] tracking-[0.2em] px-8 py-4 rounded-full hover:bg-opacity-90 transition-colors">EXPLORE COLLECTION</button>
+<a class="font-cta text-cta text-on-surface hover:text-primary transition-colors border-b border-transparent hover:border-primary pb-1" href="#">Chat with Concierge →</a>
+</div>
+</div>
+<div class="relative h-[600px] lg:h-[750px] w-full rounded-t-full border border-[#E5E2DC] overflow-hidden">
+<div class="absolute inset-0 bg-cover bg-center" data-alt="High-end editorial food photography of a single blue-glazed entremet pastry on a minimal cream ceramic plate. Bright, warm natural daylight, soft cream background, soft natural shadows. Minimalist, luxury aesthetic. No dark or moody backgrounds." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCgYrms0fo2la7sdeI0_Cp_it_u9Cz1SXJyJDZ_F63NvYBTs9KiUiIbgu9hiFr-jLxOkQLp2ZDNVbxWdFwxa8h70zJfqt3BPyeaMFgdbj1beYlIlIqMxBkcUNnhkC0Ux8LmL9lQsfUmP9aLhzuGdzjhYcDX3ZkjyEP7Pfg34M1SnnbfOasV5NeH5qgcdD-RbxnSZPo-m3VQhPjvfxibPgpfJSYCqpnl21tp-NANcbr3O-fhX7RQ9spHig')"></div>
+</div>
+</div>
+</section>
+<!-- Curated Collection -->
+<section class="py-section-gap px-margin-mobile md:px-margin-desktop">
+<div class="text-center mb-16">
+<h2 class="font-headline-lg text-headline-lg-mobile md:text-[40px] text-on-surface mb-4">CURATED SELECTION</h2>
+<p class="font-body-md text-on-surface-variant">Baked in limited batches every morning.</p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+<!-- Item 1 -->
+<article class="flex flex-col h-full group cursor-pointer border border-[#E5E2DC] p-4 bg-white">
+<div class="h-96 relative overflow-hidden mb-6">
+<div class="absolute inset-0 bg-cover bg-center group-hover:scale-105 transition-transform duration-700" data-alt="High-end editorial photography of a single slice of Basque Cheesecake on a cream ceramic plate, light linen background, soft warm natural daylight, minimalist luxury style." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCoYdwphSvFqM4SZUDOlZgZSUdsdkXrHfa959s3KMyNcxJFFWCKckRI_tdH2CHrBbdpGM8ozvCfS6ny0FR7S9S_T44O6EFymf9Pha3I2DPJ6r7Id8Twviwf9datOf2JmVmQI-rfH7pmZGMLOcCKfJik9V-HczpkCj2CftlciHErgZmwR0RtOyah_eVzvsFpht4Lq7-XPcQQ09sjg0TbO_B5Mtt8nt9fePznAZQphlsT9OcNQJB61nOW7Q')"></div>
+</div>
+<div class="flex flex-col flex-grow text-center">
+<h3 class="font-headline-md text-2xl mb-2">Basque Cheesecake</h3>
+<p class="font-body-md text-[14px] text-on-surface-variant mb-4">Classic scorched exterior, creamy center</p>
+<p class="font-body-md text-on-surface mb-6">IDR 75,000</p>
+<div class="mt-auto flex justify-center items-center font-cta text-cta text-primary transition-colors">
+                            + Inquire via WhatsApp
+                        </div>
+</div>
+</article>
+<!-- Item 2 -->
+<article class="flex flex-col h-full group cursor-pointer border border-[#E5E2DC] p-4 bg-white">
+<div class="h-96 relative overflow-hidden mb-6">
+<div class="absolute inset-0 bg-cover bg-center group-hover:scale-105 transition-transform duration-700" data-alt="High-end editorial photography of a single golden-brown Classic Canelé on a cream ceramic plate, light linen background, soft warm natural daylight, minimalist luxury style." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBc6l7OxVjUMDiViaTq0QZ3pz4uLLPSaLeYT9uutb_jaSrrxlEEx_-Hz4k6a2HVN1B-w4ZRWFd2Hr8yhI76egOU27gxWqkscSvaqvwiToKkWHvzxVu2tuJBKbglk8-DTs1p77qmGcdeVvUeqSVo94uKGcckb-N6d5wSp-NGVGU86p2dLmsqnhcTs0QSwfHZtOr8hj-D9BuH53IocAtzvQT90kTWwwR19tygyZpLZRizkH3Mmr7z53Wmpw')"></div>
+</div>
+<div class="flex flex-col flex-grow text-center">
+<h3 class="font-headline-md text-2xl mb-2">Classic Canelé</h3>
+<p class="font-body-md text-[14px] text-on-surface-variant mb-4">Dark caramelized crust, soft rum-scented core</p>
+<p class="font-body-md text-on-surface mb-6">IDR 55,000</p>
+<div class="mt-auto flex justify-center items-center font-cta text-cta text-primary transition-colors">
+                            + Inquire via WhatsApp
+                        </div>
+</div>
+</article>
+<!-- Item 3 -->
+<article class="flex flex-col h-full group cursor-pointer border border-[#E5E2DC] p-4 bg-white">
+<div class="h-96 relative overflow-hidden mb-6">
+<div class="absolute inset-0 bg-cover bg-center group-hover:scale-105 transition-transform duration-700" data-alt="High-end editorial photography of a single Modern Canelé with purple glaze on a cream ceramic plate, light linen background, soft warm natural daylight, minimalist luxury style." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuABa50jnHYvYPfU2gLCaSGTaw45ScCSDhKRIgAVomvlRQmjk9h0rRJfHyxvA4KN5g8WzAWWy2BjZQW2P131SI7uj6yIiwaQ4FTzNWRQcLOTTBuLfRlEO55nKMysLvd3VPWNvGUISeknSQ5h_2TXU7cJAs5KkzwwFh5WJ34vrYYaGz3_YcYXbaq8ARQde9onwVKmEww-1WEKdlI5kIAgrBCL3f1f4VUIJoUfyFS54Y_H5jZV_woh8-SMZQ')"></div>
+</div>
+<div class="flex flex-col flex-grow text-center">
+<h3 class="font-headline-md text-2xl mb-2">Modern Canelé</h3>
+<p class="font-body-md text-[14px] text-on-surface-variant mb-4">Signature purple glaze, contemporary finish</p>
+<p class="font-body-md text-on-surface mb-6">IDR 60,000</p>
+<div class="mt-auto flex justify-center items-center font-cta text-cta text-primary transition-colors">
+                            + Inquire via WhatsApp
+                        </div>
+</div>
+</article>
+</div>
+</section>
+<!-- The Atelier & Concierge Ritual -->
+<section class="py-section-gap px-margin-mobile md:px-margin-desktop bg-white">
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+<div class="h-[700px] relative overflow-hidden">
+<div class="absolute inset-0 bg-cover bg-center" data-alt="Warm black and white photography of a professional baker's hands dusting flour on a marble surface in a high-end kitchen. Moody but clean, artisanal feel." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCAPFIHLmP_Y5RAbi5Kai_JGWTYdlO3Az-iBV3P1J8HlZKNaHLrC_oTq4oWCMYJ8DdHXo5UWAFoXhYILltYqsI-2tw3cdIosu3Enj68mTpCwza-P12m-vG3JRi6CBcgtIkLxRpTMHT6CWmhMeHbfczeu2goMH-_kPqOlqYozmQRJQm-At_thlRv1iFu28U18zSRaOC_wuOefTfyclbV6sLb2KmF5TrLc3K1ZFWhfuBSINNrFvU6c5j4uA')"></div>
+</div>
+<div class="flex flex-col justify-center max-w-lg lg:ml-12">
+<h2 class="font-headline-lg text-[40px] leading-[1.2] text-on-surface mb-12">"Architectural precision meets uncompromising flavor."</h2>
+<div class="space-y-8">
+<div class="border-t border-[#E5E2DC] pt-6">
+<span class="font-label-caps text-[11px] text-on-surface-variant tracking-[0.2em] mb-2 block">01</span>
+<h3 class="font-headline-md text-2xl">Select Bakes</h3>
+</div>
+<div class="border-t border-[#E5E2DC] pt-6">
+<span class="font-label-caps text-[11px] text-on-surface-variant tracking-[0.2em] mb-2 block">02</span>
+<h3 class="font-headline-md text-2xl">Confirm via WhatsApp</h3>
+</div>
+<div class="border-t border-[#E5E2DC] pt-6">
+<span class="font-label-caps text-[11px] text-on-surface-variant tracking-[0.2em] mb-2 block">03</span>
+<h3 class="font-headline-md text-2xl">Handcrafted Delivery</h3>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Visual Journal Section -->
+<section class="py-section-gap px-margin-mobile md:px-margin-desktop border-t border-b border-[#E5E2DC]">
+<div class="text-center mb-16">
+<span class="text-primary text-[10px] font-label-caps tracking-[0.2em] uppercase mb-4 block">CONCIERGE LOGS &amp; PRAISE</span>
+<h2 class="font-display-lg text-[22px] text-on-surface" style="font-family: 'Playfair Display', serif;">Real moments from our daily morning drops.</h2>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+<!-- Card 1 -->
+<div class="bg-[#F9F8F5] border border-[#E5E2DC] p-6 rounded-xl">
+<div class="flex flex-col md:flex-row gap-6">
+<div class="w-full md:w-1/2 aspect-square rounded-lg overflow-hidden">
+<img alt="Luxury ATE pastry box on a rustic table" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBeooMmSkBsAP8JEjkLXmXSyGpIxhTfK5xPghnhpBlQ67GMOkS85oEQ7qm_5dqBPAyUMvSIgflB-W1VIXGIx5FZQuVL-ISGWpaAij3ee3uxz1equJvkKhusT40YHHAJYbA19DE_osh9eNU-4gHPijarCkqQtfnDnwnp0RLGt9W7biTOkqxlIrcYjprhOG4JHtUHx4Xma5DveEcczyAsBAbXkKSHxkBzOH_tcMKn3pL5nquspE4dtV8ckA"/>
+</div>
+<div class="w-full md:w-1/2 flex flex-col gap-4">
+<span class="text-primary text-[10px] font-label-caps tracking-[0.15em] uppercase">VERIFIED ORDER · JAKARTA</span>
+<div class="bg-white text-[#1A1A1A] p-4 rounded-2xl rounded-tl-none font-body-md text-[14px] shadow-sm">
+            Min, ini basque cheesecake-nya beneran melting banget tengahnya! Scorched crust-nya pas, ga pahit.
+          </div>
+<div class="bg-primary text-white p-4 rounded-2xl rounded-tr-none font-body-md text-[14px] self-end shadow-sm">
+            Terima kasih banyak Kak! Senang sekali cocok dengan resep kami.
+          </div>
+<p class="mt-auto text-[11px] text-on-surface-variant opacity-70">
+            Ordered: 1x Basque Cheesecake (Whole) · Delivered via Instant Chilled Courier
+          </p>
+</div>
+</div>
+</div>
+<!-- Card 2 -->
+<div class="bg-[#F9F8F5] border border-[#E5E2DC] p-6 rounded-xl">
+<div class="flex flex-col md:flex-row gap-6">
+<div class="w-full md:w-1/2 aspect-square rounded-lg overflow-hidden">
+<img alt="Hand holding a cut-open Canelé" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAz_V7msqoLxG1GA6WQy3bfb7WYxXSXzBoRSs9W-NOYuVE0BqT3X_jBNTTxKYHwuImauhfYwiHR_Pit-f6yOnsiLTwCjwYW2Sv-QnETlIOXw2GSgrqwK8GlE6QgJIs8vmhRJ_56G0mGJhw38O6mthie6AZNOMGnpbR94Nk5eTxz0CMmiSE9dDeOxh5GOvc_Keo9dV0moaK5FqgsoXRcpEtNozsrAv7N7cav1lhMh6LvSFg3pCDKlzNQUA"/>
+</div>
+<div class="w-full md:w-1/2 flex flex-col gap-4">
+<span class="text-primary text-[10px] font-label-caps tracking-[0.15em] uppercase">VERIFIED ORDER · BANDUNG STUDIO</span>
+<div class="bg-white text-[#1A1A1A] p-4 rounded-2xl rounded-tl-none font-body-md text-[14px] shadow-sm">
+            Canelé-nya renyah parah kulit luarnya, wangi vanillanya berasa banget. Bakal repeat order buat hampers kantor.
+          </div>
+<div class="bg-primary text-white p-4 rounded-2xl rounded-tr-none font-body-md text-[14px] self-end shadow-sm">
+            Ditunngu repeat order-nya Kak, terima kasih!
+          </div>
+<p class="mt-auto text-[11px] text-on-surface-variant opacity-70">
+            Ordered: Box of 6 Assorted Canelés · Studio Pickup
+          </p>
+</div>
+</div>
+</div>
+</div>
+</section><section class="py-section-gap px-margin-mobile md:px-margin-desktop">
+<div class="text-center mb-12">
+<h2 class="font-label-caps text-[11px] tracking-[0.2em] text-on-surface">@ATE.BAKEHOUSE — JOURNAL</h2>
+</div>
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+<div class="aspect-square relative overflow-hidden bg-[#E5E2DC]">
+<div class="absolute inset-0 bg-cover bg-center hover:scale-105 transition-transform duration-500 cursor-pointer" data-alt="High-end lifestyle photography: luxury cream pastry boxes with cobalt blue wax seals on a marble table. Editorial style." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCMPy8sVzr-qtYHO1ElRfRVWE2FTJW-WWoFhfOoEMgblWj8_DOEGfLHLjSGhdKO4IC1ZCfovs1iLSIjSuT5elnhNlv4oSGNAz8HQ5CWl3kw_9vmKrbsBJPgkDVNGImAo7sGH39OzbGGzj9R_EmNyDdT0Q4p46y1-5pAlzrqJf1WfURu_peCAhvqiyCOURVAO7MFHz5g-lJgqvCVEYg5_h2Xr0DjLBGp8cLeYjHt3h77Gu6XNC1EXy-msA')"></div>
+</div>
+<div class="aspect-square relative overflow-hidden bg-[#E5E2DC]">
+<div class="absolute inset-0 bg-cover bg-center hover:scale-105 transition-transform duration-500 cursor-pointer" data-alt="High-end lifestyle photography: a refreshing iced beverage in a fluted glass on a minimalist cafe table. Bright natural light." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuABfCzM3QGbCU8sDLhzMgxmY3th2klhT3F9goIJPC664DmNINViZJTzJqE4dqkOmiO57W1BowDRfDw-uGdM4Cd8JcrFOr1tKui6OvQ5zCFHrq6deaKcLyscWwex9Dxj1uHcdw_k-8WvGsonQIjJUoHzlklsO0sirEKtNkdzDedFSKeX4pvIdCKm5e3L4fIKVtWxThNUU3dz8rcxh1Ujn40CO55Kdtu5M2vNuzJFOCkf3tTpj1Eojp1svg')"></div>
+</div>
+<div class="aspect-square relative overflow-hidden bg-[#E5E2DC]">
+<div class="absolute inset-0 bg-cover bg-center hover:scale-105 transition-transform duration-500 cursor-pointer" data-alt="Interior design photography of a minimalist, luxury cafe corner with warm wood accents and cream walls. Editorial style." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBnACpB5MIUQU-Px1sQpJr06BAtOGSCrIC64C8tTw8ZBYXSVTYwaQPEf9uW2hL2WhB3PAukRqLkETr45awDdRVyqF1Y0jo2wo89s1BYLpPO1VCMzFmc8jN1VL7nv8ecm3j9_Sblirxpscs4kI-FYQuMwnPQHXFHy9y3xEYj2V2ovMT1wfwCcKwp-hsmEqkyqvgDL6prWnBSNeDjO6rv7qLtcoVBNnmC1zqEM3NykxuvUqZucpVd69WGwg')"></div>
+</div>
+<div class="aspect-square relative overflow-hidden bg-[#E5E2DC]">
+<div class="absolute inset-0 bg-cover bg-center hover:scale-105 transition-transform duration-500 cursor-pointer" data-alt="Close-up editorial photography of a plated dessert with delicate garnishes on a cream plate, soft warm daylight." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAk1Zm27LhJGHdkF4mzvmHlHq9uSZzdUn3mI_3hDNw2FTsWFfVUdp4GQ0e1YQgkE5ozPfNFtz9lpRGU-oY9M1Cwh4XLlUUuqGDuVolDIZMO-oTptFAZYgofV7Qf_8hXwPdJWFSY89Q5dzUOzINzRAsGuae0iucXYN1MjMKlU-r5-CyASYe2EpD6URZd62lMyZfXu1RW-gVE2Ywcm4ya0sf61hvALqQM1pxq_BrBzmJh7PEmG4I7nWgzzg')"></div>
+</div>
+</div>
+</section>
+</main>
+<!-- Footer -->
+<footer class="bg-primary text-[#F9F8F5] px-margin-desktop py-16 w-full">
+<div class="grid grid-cols-1 md:grid-cols-3 gap-12 max-w-container-max mx-auto">
+<div class="col-span-1 flex flex-col gap-6">
+<span class="font-display-xl text-[48px] tracking-tighter" style="font-family: 'Playfair Display', serif;">ATE</span>
+<p class="font-body-md text-[14px] opacity-80">Studio Address<br/>Jakarta, Indonesia</p>
+</div>
+<div class="col-span-1 flex flex-col gap-4 font-body-md text-[14px]">
+<p class="font-label-caps text-[11px] tracking-[0.2em] opacity-60 mb-2">QUICK LINKS</p>
+<a class="hover:text-white transition-colors duration-300 cursor-pointer opacity-80" href="#">Explore Collection</a>
+<a class="hover:text-white transition-colors duration-300 cursor-pointer opacity-80" href="#">The Atelier</a>
+<a class="hover:text-white transition-colors duration-300 cursor-pointer opacity-80" href="#">Concierge Inquiry</a>
+<p class="mt-4 opacity-80">Hours: 08:00 - 20:00</p>
+</div>
+<div class="col-span-1 flex flex-col gap-4 font-body-md text-[14px]">
+<p class="font-label-caps text-[11px] tracking-[0.2em] opacity-60 mb-2">SOCIAL &amp; LEGAL</p>
+<a class="hover:text-white transition-colors duration-300 cursor-pointer opacity-80" href="#">Instagram</a>
+<a class="hover:text-white transition-colors duration-300 cursor-pointer opacity-80" href="#">WhatsApp</a>
+<p class="mt-auto opacity-60 text-[12px]">© 2026 ATE BAKEHOUSE. EST. 2026</p>
+</div>
+</div>
+</footer>
+</body></html>

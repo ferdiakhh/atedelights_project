@@ -1,0 +1,533 @@
+import fs from "fs";
+import path from "path";
+import { getSupabaseAdminClient, isSupabaseConfigured } from "./supabaseClient";
+import { localizedProducts, translations } from "@/data/translations";
+import { conciergeLogs } from "@/data/testimonials";
+import { journalItems } from "@/data/journal";
+
+export interface DBProduct {
+  id: string;
+  name: string;
+  price: string;
+  imageUrl: string;
+  imageAlt: string;
+  description: { en: string; id: string };
+  fullDescription: { en: string; id: string };
+  tastingNotes: { en: string[]; id: string[] };
+  ingredients: { en: string[]; id: string[] };
+  servingGuide: { en: string; id: string };
+  options: Array<{
+    name: { en: string; id: string };
+    price: string;
+    description?: { en: string; id: string };
+  }>;
+  isAvailable: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface DBTestimonial {
+  id: string;
+  location: { en: string; id: string };
+  imageUrl: string;
+  imageAlt: string;
+  chatImageUrl: string;
+  chatImageAlt: string;
+  customerReview: { en: string; id: string };
+  conciergeReply: { en: string; id: string };
+  orderDetails: { en: string; id: string };
+  isPublished: boolean;
+  displayOrder: number;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface DBJournalItem {
+  id: string;
+  imageUrl: string;
+  imageAlt: string;
+  caption?: string;
+  displayOrder: number;
+}
+
+export interface DBStoreSettings {
+  storeName: string;
+  whatsappNumber: string;
+  instagramHandle: string;
+  operatingHours: { en: string; id: string };
+  announcement: {
+    enabled: boolean;
+    text: { en: string; id: string };
+  };
+}
+
+import { DBPageContent, defaultPageContent } from "@/types/content";
+export { defaultPageContent };
+export type { DBPageContent };
+
+interface LocalStoreSchema {
+  products: DBProduct[];
+  testimonials: DBTestimonial[];
+  journal: DBJournalItem[];
+  settings: DBStoreSettings;
+  content?: DBPageContent;
+}
+
+const STORE_PATH = path.join(process.cwd(), "src", "data", "store.json");
+
+// Helper to seed default data
+function getDefaultStore(): LocalStoreSchema {
+  const defaultProducts: DBProduct[] = localizedProducts.map((p) => ({
+    id: p.id,
+    name: p.name,
+    price: p.price,
+    imageUrl: p.imageUrl,
+    imageAlt: p.imageAlt,
+    description: p.description,
+    fullDescription: p.fullDescription,
+    tastingNotes: p.tastingNotes,
+    ingredients: p.ingredients,
+    servingGuide: p.servingGuide,
+    options: p.options,
+    isAvailable: true,
+  }));
+
+  const defaultTestimonials: DBTestimonial[] = conciergeLogs.map((log, idx) => ({
+    id: log.id,
+    location:
+      typeof log.location === "object"
+        ? log.location
+        : { en: log.location, id: log.location },
+    imageUrl: log.imageUrl,
+    imageAlt: log.imageAlt,
+    chatImageUrl: log.chatImageUrl || "/images/chat_testi.jpg",
+    chatImageAlt: log.chatImageAlt || "Screenshot chat WhatsApp",
+    customerReview:
+      typeof log.customerReview === "object"
+        ? log.customerReview
+        : { en: log.customerReview, id: log.customerReview },
+    conciergeReply:
+      typeof log.conciergeReply === "object"
+        ? log.conciergeReply
+        : { en: log.conciergeReply, id: log.conciergeReply },
+    orderDetails:
+      typeof log.orderDetails === "object"
+        ? log.orderDetails
+        : { en: log.orderDetails, id: log.orderDetails },
+    isPublished: true,
+    displayOrder: idx + 1,
+  }));
+
+  const defaultJournal: DBJournalItem[] = journalItems.map((j, idx) => ({
+    id: j.id,
+    imageUrl: j.imageUrl,
+    imageAlt: j.imageAlt,
+    caption: "",
+    displayOrder: idx + 1,
+  }));
+
+  const defaultSettings: DBStoreSettings = {
+    storeName: "Ate Cake Delights",
+    whatsappNumber: "6281234567890",
+    instagramHandle: "@atedelights.co",
+    operatingHours: {
+      en: "Hours: 08:00 - 20:00 WIB",
+      id: "Buka Setiap Hari: 08.00 – 20.00 WIB",
+    },
+    announcement: {
+      enabled: false,
+      text: {
+        en: "Morning delivery slot is open for Jabodetabek area.",
+        id: "Slot pengiriman pagi hari telah dibuka untuk area Jabodetabek.",
+      },
+    },
+  };
+
+  return {
+    products: defaultProducts,
+    testimonials: defaultTestimonials,
+    journal: defaultJournal,
+    settings: defaultSettings,
+  };
+}
+
+// Local File Store Utilities
+function readLocalStore(): LocalStoreSchema {
+  try {
+    if (!fs.existsSync(STORE_PATH)) {
+      const initial = getDefaultStore();
+      fs.writeFileSync(STORE_PATH, JSON.stringify(initial, null, 2), "utf8");
+      return initial;
+    }
+    const raw = fs.readFileSync(STORE_PATH, "utf8");
+    return JSON.parse(raw);
+  } catch (error) {
+    console.error("Failed to read local store:", error);
+    return getDefaultStore();
+  }
+}
+
+function writeLocalStore(data: LocalStoreSchema): void {
+  try {
+    fs.writeFileSync(STORE_PATH, JSON.stringify(data, null, 2), "utf8");
+  } catch (error) {
+    console.error("Failed to write local store:", error);
+  }
+}
+
+// ============================================================================
+// REPOSITORY METHODS (Supabase with Local Fallback)
+// ============================================================================
+
+export async function getProducts(): Promise<DBProduct[]> {
+  if (isSupabaseConfigured()) {
+    const supabase = getSupabaseAdminClient();
+    if (supabase) {
+      const { data, error } = await supabase
+        .from("products")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (!error && data && data.length > 0) {
+        return data.map((item) => ({
+          id: item.id,
+          name: item.name,
+          price: item.price,
+          imageUrl: item.image_url,
+          imageAlt: item.image_alt || "",
+          description: {
+            en: item.description_en || "",
+            id: item.description_id || "",
+          },
+          fullDescription: {
+            en: item.full_description_en || "",
+            id: item.full_description_id || "",
+          },
+          tastingNotes: {
+            en: item.tasting_notes_en || [],
+            id: item.tasting_notes_id || [],
+          },
+          ingredients: {
+            en: item.ingredients_en || [],
+            id: item.ingredients_id || [],
+          },
+          servingGuide: {
+            en: item.serving_guide_en || "",
+            id: item.serving_guide_id || "",
+          },
+          options: item.options || [],
+          isAvailable: item.is_available ?? true,
+          createdAt: item.created_at,
+          updatedAt: item.updated_at,
+        }));
+      }
+    }
+  }
+
+  // Fallback to local store
+  return readLocalStore().products;
+}
+
+export async function saveProduct(product: DBProduct): Promise<DBProduct> {
+  const now = new Date().toISOString();
+  product.updatedAt = now;
+  if (!product.createdAt) product.createdAt = now;
+
+  if (isSupabaseConfigured()) {
+    const supabase = getSupabaseAdminClient();
+    if (supabase) {
+      const payload = {
+        id: product.id,
+        name: product.name,
+        price: product.price,
+        image_url: product.imageUrl,
+        image_alt: product.imageAlt || "",
+        description_en: product.description?.en || "",
+        description_id: product.description?.id || "",
+        full_description_en: product.fullDescription?.en || "",
+        full_description_id: product.fullDescription?.id || "",
+        tasting_notes_en: product.tastingNotes?.en || [],
+        tasting_notes_id: product.tastingNotes?.id || [],
+        ingredients_en: product.ingredients?.en || [],
+        ingredients_id: product.ingredients?.id || [],
+        serving_guide_en: product.servingGuide?.en || "",
+        serving_guide_id: product.servingGuide?.id || "",
+        options: product.options || [],
+        is_available: product.isAvailable ?? true,
+        updated_at: now,
+      };
+
+      const { error } = await supabase.from("products").upsert(payload);
+      if (error) {
+        console.error("Supabase product upsert error:", error);
+      }
+    }
+  }
+
+  // Also update local store
+  const store = readLocalStore();
+  const existingIdx = store.products.findIndex((p) => p.id === product.id);
+  if (existingIdx >= 0) {
+    store.products[existingIdx] = product;
+  } else {
+    store.products.unshift(product);
+  }
+  writeLocalStore(store);
+
+  return product;
+}
+
+export async function deleteProduct(id: string): Promise<boolean> {
+  if (isSupabaseConfigured()) {
+    const supabase = getSupabaseAdminClient();
+    if (supabase) {
+      const { error } = await supabase.from("products").delete().eq("id", id);
+      if (error) console.error("Supabase product delete error:", error);
+    }
+  }
+
+  const store = readLocalStore();
+  store.products = store.products.filter((p) => p.id !== id);
+  writeLocalStore(store);
+  return true;
+}
+
+export async function getTestimonials(): Promise<DBTestimonial[]> {
+  if (isSupabaseConfigured()) {
+    const supabase = getSupabaseAdminClient();
+    if (supabase) {
+      const { data, error } = await supabase
+        .from("testimonials")
+        .select("*")
+        .order("display_order", { ascending: true });
+
+      if (!error && data && data.length > 0) {
+        return data.map((item) => ({
+          id: item.id,
+          location: {
+            en: item.location_en || "",
+            id: item.location_id || "",
+          },
+          imageUrl: item.image_url,
+          imageAlt: item.image_alt || "",
+          chatImageUrl: item.chat_image_url || "/images/chat_testi.jpg",
+          chatImageAlt: item.chat_image_alt || "",
+          customerReview: {
+            en: item.customer_review_en || "",
+            id: item.customer_review_id || "",
+          },
+          conciergeReply: {
+            en: item.concierge_reply_en || "",
+            id: item.concierge_reply_id || "",
+          },
+          orderDetails: {
+            en: item.order_details_en || "",
+            id: item.order_details_id || "",
+          },
+          isPublished: item.is_published ?? true,
+          displayOrder: item.display_order || 0,
+          createdAt: item.created_at,
+          updatedAt: item.updated_at,
+        }));
+      }
+    }
+  }
+
+  return readLocalStore().testimonials;
+}
+
+export async function saveTestimonial(
+  testi: DBTestimonial
+): Promise<DBTestimonial> {
+  const now = new Date().toISOString();
+  testi.updatedAt = now;
+  if (!testi.createdAt) testi.createdAt = now;
+
+  if (isSupabaseConfigured()) {
+    const supabase = getSupabaseAdminClient();
+    if (supabase) {
+      const payload = {
+        id: testi.id,
+        location_en: testi.location?.en || "",
+        location_id: testi.location?.id || "",
+        image_url: testi.imageUrl,
+        image_alt: testi.imageAlt || "",
+        chat_image_url: testi.chatImageUrl || "/images/chat_testi.jpg",
+        chat_image_alt: testi.chatImageAlt || "",
+        customer_review_en: testi.customerReview?.en || "",
+        customer_review_id: testi.customerReview?.id || "",
+        concierge_reply_en: testi.conciergeReply?.en || "",
+        concierge_reply_id: testi.conciergeReply?.id || "",
+        order_details_en: testi.orderDetails?.en || "",
+        order_details_id: testi.orderDetails?.id || "",
+        is_published: testi.isPublished ?? true,
+        display_order: testi.displayOrder || 0,
+        updated_at: now,
+      };
+
+      const { error } = await supabase.from("testimonials").upsert(payload);
+      if (error) console.error("Supabase testimonial upsert error:", error);
+    }
+  }
+
+  const store = readLocalStore();
+  const existingIdx = store.testimonials.findIndex((t) => t.id === testi.id);
+  if (existingIdx >= 0) {
+    store.testimonials[existingIdx] = testi;
+  } else {
+    store.testimonials.unshift(testi);
+  }
+  writeLocalStore(store);
+
+  return testi;
+}
+
+export async function deleteTestimonial(id: string): Promise<boolean> {
+  if (isSupabaseConfigured()) {
+    const supabase = getSupabaseAdminClient();
+    if (supabase) {
+      const { error } = await supabase
+        .from("testimonials")
+        .delete()
+        .eq("id", id);
+      if (error) console.error("Supabase testimonial delete error:", error);
+    }
+  }
+
+  const store = readLocalStore();
+  store.testimonials = store.testimonials.filter((t) => t.id !== id);
+  writeLocalStore(store);
+  return true;
+}
+
+export async function getStoreSettings(): Promise<DBStoreSettings> {
+  if (isSupabaseConfigured()) {
+    const supabase = getSupabaseAdminClient();
+    if (supabase) {
+      const { data, error } = await supabase
+        .from("store_settings")
+        .select("value")
+        .eq("key", "general")
+        .single();
+
+      if (!error && data && data.value) {
+        return data.value as DBStoreSettings;
+      }
+    }
+  }
+
+  return readLocalStore().settings;
+}
+
+export async function saveStoreSettings(
+  settings: DBStoreSettings
+): Promise<DBStoreSettings> {
+  if (isSupabaseConfigured()) {
+    const supabase = getSupabaseAdminClient();
+    if (supabase) {
+      const { error } = await supabase
+        .from("store_settings")
+        .upsert({ key: "general", value: settings, updated_at: new Date().toISOString() });
+      if (error) console.error("Supabase settings upsert error:", error);
+    }
+  }
+
+  const store = readLocalStore();
+  store.settings = settings;
+  writeLocalStore(store);
+
+  return settings;
+}
+
+export async function getPageContent(): Promise<DBPageContent> {
+  if (isSupabaseConfigured()) {
+    const supabase = getSupabaseAdminClient();
+    if (supabase) {
+      const { data, error } = await supabase
+        .from("store_settings")
+        .select("value")
+        .eq("key", "page_content")
+        .single();
+
+      if (!error && data && data.value) {
+        return {
+          ...defaultPageContent,
+          ...(data.value as Partial<DBPageContent>),
+          hero: { ...defaultPageContent.hero, ...(data.value.hero || {}) },
+          howToOrder: { ...defaultPageContent.howToOrder, ...(data.value.howToOrder || {}) },
+          about: { ...defaultPageContent.about, ...(data.value.about || {}) },
+          atelier: { ...defaultPageContent.atelier, ...(data.value.atelier || {}) },
+        };
+      }
+    }
+  }
+
+  const store = readLocalStore();
+  if (store.content) {
+    return {
+      ...defaultPageContent,
+      ...store.content,
+      hero: { ...defaultPageContent.hero, ...(store.content.hero || {}) },
+      howToOrder: { ...defaultPageContent.howToOrder, ...(store.content.howToOrder || {}) },
+      about: { ...defaultPageContent.about, ...(store.content.about || {}) },
+      atelier: { ...defaultPageContent.atelier, ...(store.content.atelier || {}) },
+    };
+  }
+
+  return defaultPageContent;
+}
+
+export async function savePageContent(
+  content: Partial<DBPageContent>
+): Promise<DBPageContent> {
+  const current = await getPageContent();
+  const merged: DBPageContent = {
+    hero: { ...current.hero, ...(content.hero || {}) },
+    howToOrder: { ...current.howToOrder, ...(content.howToOrder || {}) },
+    about: { ...current.about, ...(content.about || {}) },
+    atelier: { ...(current.atelier || defaultPageContent.atelier), ...(content.atelier || {}) },
+  };
+
+  if (isSupabaseConfigured()) {
+    const supabase = getSupabaseAdminClient();
+    if (supabase) {
+      const { error } = await supabase
+        .from("store_settings")
+        .upsert({
+          key: "page_content",
+          value: merged,
+          updated_at: new Date().toISOString(),
+        });
+      if (error) console.error("Supabase content upsert error:", error);
+    }
+  }
+
+  const store = readLocalStore();
+  store.content = merged;
+  writeLocalStore(store);
+
+  return merged;
+}
+
+export async function resetPageContent(): Promise<DBPageContent> {
+  if (isSupabaseConfigured()) {
+    const supabase = getSupabaseAdminClient();
+    if (supabase) {
+      const { error } = await supabase
+        .from("store_settings")
+        .upsert({
+          key: "page_content",
+          value: defaultPageContent,
+          updated_at: new Date().toISOString(),
+        });
+      if (error) console.error("Supabase content reset error:", error);
+    }
+  }
+
+  const store = readLocalStore();
+  store.content = defaultPageContent;
+  writeLocalStore(store);
+
+  return defaultPageContent;
+}
+

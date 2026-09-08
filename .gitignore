@@ -1,0 +1,41 @@
+# Dependencies
+/node_modules
+/.pnp
+.pnp.js
+.yarn/install-state.gz
+
+# Next.js Build Output
+/.next/
+/out/
+/build
+/dist
+
+# Environment & Secret Keys (PENTING: Mencegah API key bocor ke GitHub)
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+*.pem
+
+# Pastikan file contoh/template tetap masuk ke Git
+!.env.example
+
+# Testing & Coverage
+/coverage
+
+# Debug & Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# TypeScript
+*.tsbuildinfo
+next-env.d.ts
+
+# Editor & Operating System files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

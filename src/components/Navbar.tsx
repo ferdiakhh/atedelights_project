@@ -1,0 +1,278 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import Link from "next/link";
+import Image from "next/image";
+import { useLanguage } from "@/context/LanguageContext";
+import { translations } from "@/data/translations";
+
+export default function Navbar() {
+  const { language, setLanguage } = useLanguage();
+  const t = translations.nav;
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  // Lock body scroll when mobile menu is open
+  useEffect(() => {
+    if (isMobileMenuOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [isMobileMenuOpen]);
+
+  const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, targetId?: string) => {
+    setIsMobileMenuOpen(false);
+    if (targetId && typeof window !== "undefined" && window.location.pathname === "/") {
+      e.preventDefault();
+      setTimeout(() => {
+        const el = document.getElementById(targetId);
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth" });
+          window.history.pushState(null, "", `#${targetId}`);
+        }
+      }, 100);
+    }
+  };
+
+  return (
+    <>
+      <nav className="bg-[#F9F8F5]/90 backdrop-blur-md border-b border-[#E5E2DC]/50 fixed top-0 w-full z-40 transition-all duration-300">
+        <div className="flex justify-between items-center px-4 sm:px-6 md:px-margin-desktop py-2.5 max-w-container-max mx-auto relative">
+          {/* Desktop Left: Navigation Links */}
+          <div className="hidden md:flex items-center">
+            <div className="flex gap-4 lg:gap-7 font-label-caps text-[10.5px] lg:text-[11px] tracking-[0.14em] lg:tracking-[0.18em] text-on-surface whitespace-nowrap">
+              <Link
+                className="hover:text-primary transition-colors duration-300 cursor-pointer"
+                href="/#collection"
+                onClick={(e) => handleNavClick(e, "collection")}
+              >
+                {t.collection[language]}
+              </Link>
+              <Link
+                className="hover:text-primary transition-colors duration-300 cursor-pointer"
+                href="/#how-to-order"
+                onClick={(e) => handleNavClick(e, "how-to-order")}
+              >
+                {t.howToOrder[language]}
+              </Link>
+              <Link
+                className="hover:text-primary transition-colors duration-300 cursor-pointer"
+                href="/#testimonials"
+                onClick={(e) => handleNavClick(e, "testimonials")}
+              >
+                {t.testimonials[language]}
+              </Link>
+              <Link
+                className="hover:text-primary transition-colors duration-300 cursor-pointer"
+                href="/about"
+              >
+                {t.atelier[language]}
+              </Link>
+            </div>
+          </div>
+
+          {/* Mobile Left: Hamburger Button (Clean & Frameless) */}
+          <div className="flex md:hidden items-center">
+            <button
+              onClick={() => setIsMobileMenuOpen(true)}
+              className="p-1.5 -ml-1.5 flex items-center justify-center text-on-surface hover:text-primary active:scale-90 transition-all cursor-pointer"
+              aria-label="Open navigation menu"
+            >
+              <span className="material-symbols-outlined text-[24px]">menu</span>
+            </button>
+          </div>
+
+          {/* Center Brand Logo (Desktop & Mobile) */}
+          <div className="absolute left-1/2 -translate-x-1/2 flex justify-center items-center pointer-events-auto">
+            <Link
+              href="/"
+              className="flex items-center justify-center hover:opacity-90 transition-opacity"
+            >
+              <Image
+                src="/images/ate_logo.jpg"
+                alt="Ate Cake Delights Logo"
+                width={120}
+                height={120}
+                priority
+                className="h-9 sm:h-11 md:h-[52px] w-auto object-contain mix-blend-multiply"
+              />
+            </Link>
+          </div>
+
+          {/* Right Controls */}
+          <div className="flex items-center justify-end gap-3 sm:gap-4 lg:gap-6 md:w-1/3">
+            {/* Location Badge (Always 1 Line) */}
+            <span className="hidden lg:block font-label-caps text-[11px] tracking-[0.18em] text-on-surface whitespace-nowrap flex-shrink-0">
+              {t.location}
+            </span>
+
+            {/* Minimalist Language Switcher (Text Only: ID / EN) */}
+            <div className="flex items-center font-label-caps text-[10px] sm:text-[11px] tracking-wider text-on-surface-variant flex-shrink-0">
+              <button
+                onClick={() => setLanguage("id")}
+                className={`hover:text-primary transition-colors cursor-pointer py-1 px-1 ${
+                  language === "id"
+                    ? "font-bold text-primary"
+                    : "opacity-40 hover:opacity-80"
+                }`}
+                aria-label="Bahasa Indonesia"
+              >
+                ID
+              </button>
+              <span className="opacity-25 text-[9px] mx-0.5">/</span>
+              <button
+                onClick={() => setLanguage("en")}
+                className={`hover:text-primary transition-colors cursor-pointer py-1 px-1 ${
+                  language === "en"
+                    ? "font-bold text-primary"
+                    : "opacity-40 hover:opacity-80"
+                }`}
+                aria-label="English"
+              >
+                EN
+              </button>
+            </div>
+
+            {/* Desktop Full CTA Button */}
+            <a
+              href="https://wa.me/?text=Halo%20Ate%20Cake%20Delights%20(%40atedelights.co)%2C%20saya%20ingin%20memesan%20kue."
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hidden md:inline-flex bg-primary text-white font-label-caps text-[11px] tracking-[0.18em] px-5 py-2.5 rounded-full hover:opacity-90 transition-opacity shadow-sm whitespace-nowrap flex-shrink-0"
+            >
+              {t.cta[language]}
+            </a>
+
+            {/* Mobile Sleek PESAN / ORDER Pill Button */}
+            <a
+              href="https://wa.me/?text=Halo%20Ate%20Cake%20Delights%20(%40atedelights.co)%2C%20saya%20ingin%20memesan%20kue."
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex md:hidden bg-primary text-white font-label-caps text-[10px] tracking-[0.2em] px-3.5 py-1.5 rounded-full shadow-2xs hover:opacity-90 active:scale-95 transition-all whitespace-nowrap flex-shrink-0"
+            >
+              {t.shortCta[language]}
+            </a>
+          </div>
+        </div>
+      </nav>
+
+      {/* Mobile Slide-Over Drawer Navigation */}
+      {isMobileMenuOpen && (
+        <div className="fixed inset-0 z-50 md:hidden flex">
+          {/* Backdrop */}
+          <div
+            className="fixed inset-0 bg-black/40 backdrop-blur-sm transition-opacity duration-300 animate-fade-in"
+            onClick={() => setIsMobileMenuOpen(false)}
+            aria-hidden="true"
+          />
+
+          {/* Drawer Menu Panel */}
+          <div className="relative z-50 w-[86%] max-w-sm bg-[#F9F8F5] h-full shadow-2xl flex flex-col justify-between p-6 sm:p-7 border-r border-[#E5E2DC] animate-slide-in-left overflow-y-auto">
+            {/* Drawer Top: DIRECTORY & [CLOSE] */}
+            <div>
+              <div className="flex items-center justify-between pb-6 border-b border-[#E5E2DC]">
+                <span className="font-label-caps text-[11px] tracking-[0.22em] text-on-surface-variant uppercase font-semibold">
+                  {t.drawerDirectory[language]}
+                </span>
+                <button
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="border border-[#D1CDC7] px-3 py-1 text-[10px] tracking-[0.16em] font-label-caps text-on-surface hover:bg-[#eae7e4] transition-colors flex items-center gap-1.5 cursor-pointer rounded-xs"
+                  aria-label="Close menu"
+                >
+                  <span className="text-[11px] leading-none">&times;</span>
+                  <span>[{t.drawerClose[language]}]</span>
+                </button>
+              </div>
+
+              {/* Numbered Editorial Navigation Links */}
+              <div className="flex flex-col gap-4 sm:gap-5 py-6 sm:py-7">
+                {t.drawerItems.map((item) => (
+                  <Link
+                    key={item.num}
+                    href={item.href}
+                    onClick={(e) => handleNavClick(e, item.targetId)}
+                    className="group flex items-baseline gap-3.5 text-on-surface hover:text-primary transition-colors cursor-pointer"
+                  >
+                    <span
+                      className="text-[14px] sm:text-[15px] text-neutral-400 group-hover:text-primary transition-colors select-none font-serif w-6 flex-shrink-0"
+                      style={{ fontFamily: "'Playfair Display', serif" }}
+                    >
+                      {item.num}
+                    </span>
+                    <span
+                      className="text-[23px] sm:text-[25px] leading-tight font-medium text-on-surface group-hover:text-primary transition-colors"
+                      style={{ fontFamily: "'Playfair Display', serif" }}
+                    >
+                      {item.title[language]}
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </div>
+
+            {/* Bottom Area: Trust Badges, Border Separator, CTA & Meta */}
+            <div className="mt-auto pt-4">
+              {/* 3 Trust Badges placed right above the border separator */}
+              <div className="space-y-1.5 pb-4 text-[11.5px] text-on-surface-variant font-body-md">
+                <p className="flex items-center gap-2">
+                  <span className="text-primary font-bold text-[10px]">✦</span>
+                  <span>
+                    {language === "id"
+                      ? "100% Bahan Halal & Berkualitas"
+                      : "100% Halal & Quality Ingredients"}
+                  </span>
+                </p>
+                <p className="flex items-center gap-2">
+                  <span className="text-primary font-bold text-[10px]">✦</span>
+                  <span>
+                    {language === "id"
+                      ? "Dipanggang Segar Setiap Hari"
+                      : "Freshly Baked Daily"}
+                  </span>
+                </p>
+                <p className="flex items-center gap-2">
+                  <span className="text-primary font-bold text-[10px]">✦</span>
+                  <span>
+                    {language === "id"
+                      ? "Pengiriman Seluruh Jabodetabek"
+                      : "Delivery around Jabodetabek"}
+                  </span>
+                </p>
+              </div>
+
+              {/* Border Separator & CTA Area */}
+              <div className="border-t border-[#E5E2DC] pt-4 flex flex-col gap-3.5">
+                <a
+                  href="https://wa.me/?text=Halo%20Ate%20Cake%20Delights%20(%40atedelights.co)%2C%20saya%20ingin%20memesan%20kue."
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full bg-primary text-white font-label-caps text-[10.5px] tracking-[0.2em] py-3 rounded-full text-center hover:opacity-90 active:scale-[0.99] transition-all shadow-sm flex items-center justify-center gap-2"
+                >
+                  <span>{t.cta[language]}</span>
+                  <span>&rarr;</span>
+                </a>
+
+                <div className="flex items-center justify-between text-[11px] text-on-surface-variant">
+                  <a
+                    href="https://instagram.com/atedelights.co"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-primary transition-colors underline"
+                  >
+                    @atedelights.co
+                  </a>
+                  <span className="font-label-caps text-[10px] tracking-wider">
+                    {t.location}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
