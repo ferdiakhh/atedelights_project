@@ -11,7 +11,7 @@ export default function Home() {
   return (
     <>
       <Navbar />
-      <main className="pt-[84px] sm:pt-[92px]">
+      <main className="pt-[76px] sm:pt-[86px]">
         <Hero />
         <CuratedSelection />
         <CustomCakeSection />

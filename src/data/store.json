@@ -91,64 +91,70 @@
       "name": "Slice Lemon Bars",
       "price": "IDR 45,000",
       "imageUrl": "/images/products/slice-cheesecake.jpg",
-      "imageAlt": "Slice Lemon Bars berlapis Lemon Custard, Crushed Biscuit, dan Lemon Cheesecake khas Ate Cake Delights",
+      "images": [
+        "/images/products/slice-cheesecake.jpg",
+        "https://kmjaealjbqeerusbaotm.supabase.co/storage/v1/object/public/bakes-media/uploads/1798712691536-loki-o1k6w9y.png"
+      ],
+      "imageAlt": "Slice Lemon Bars berlapis Lemon Custard, Crushed Biscuit, dan Lemon Cheesecake dari Ate Cake Delights",
       "description": {
-        "en": "Zesty three-layer delight of bright Lemon Custard, buttery Crushed Biscuit, and creamy Lemon Cheesecake.",
-        "id": "Perpaduan segar 3 lapis: Lemon Custard lembut, Crushed Biscuit gurih, dan Lemon Cheesecake creamy."
+        "id": "Dessert segar tiga lapis: Lemon Custard lembut, Crushed Biscuit renyah, dan Lemon Cheesecake creamy.",
+        "en": "Bright, refreshing triple-layer bar of Lemon Custard, Crushed Biscuit, and Lemon Cheesecake."
       },
       "fullDescription": {
-        "en": "A bright, refreshing treat crafted in three harmonious layers: tangy homemade Lemon Custard, crisp buttery Crushed Biscuit base, and velvety Lemon Cheesecake. Perfectly balanced sweetness with a lively citrus finish.",
-        "id": "Sajian manis-segar bertekstur lembut dengan 3 lapisan istimewa: Lemon Custard segar, dasar Crushed Biscuit yang gurih, dan Lemon Cheesecake yang creamy. Manisnya pas dengan sentuhan citrus yang menyegarkan."
+        "id": "Perpaduan segar asam-manis dan creamy yang pas di setiap gigitan. Terdiri dari tiga lapisan istimewa: Lemon Custard lembut, Crushed Biscuit gurih, dan Lemon Cheesecake halus. 100% halal.",
+        "en": "A refreshing harmony of tangy and creamy in every bite. Built in three distinct layers—velvety fresh Lemon Custard, buttery Crushed Biscuit base, and smooth Lemon Cheesecake—crafted 100% halal."
       },
       "tastingNotes": {
-        "en": [
-          "Bright Zesty Lemon Custard",
-          "Buttery Crushed Biscuit Base",
-          "Velvety Lemon Cheesecake",
-          "Balanced Sweet-Tart Finish"
-        ],
         "id": [
           "Lemon Custard Segar",
-          "Dasar Crushed Biscuit Gurih",
+          "Crushed Biscuit Gurih",
           "Lemon Cheesecake Creamy",
-          "Manis-Asam Seimbang"
+          "Ringan & Menyegarkan"
+        ],
+        "en": [
+          "Zesty Fresh Lemon Custard",
+          "Buttery Crushed Biscuit",
+          "Creamy Lemon Cheesecake",
+          "Light & Refreshing Finish"
         ]
       },
       "ingredients": {
-        "en": [
-          "Fresh Lemon Juice & Zest",
-          "Homemade Lemon Custard",
-          "Halal Cream Cheese",
-          "Buttery Crushed Biscuit",
-          "Pure Dairy Cream"
-        ],
         "id": [
           "Perasan & Parutan Lemon Segar",
-          "Lemon Custard Homemade",
-          "Cream Cheese Halal Pilihan",
-          "Crushed Biscuit Mentega",
+          "Cream Cheese Halal",
+          "Biskuit Mentega Renyah",
+          "Telur Segar",
           "Dairy Cream Murni"
+        ],
+        "en": [
+          "Fresh Lemon Juice & Zest",
+          "Halal Cream Cheese",
+          "Butter Crushed Biscuit",
+          "Farm Eggs",
+          "Pure Dairy Cream"
         ]
       },
       "servingGuide": {
-        "en": "Serve chilled straight from the refrigerator for clean layers and refreshing citrus brightness. Keeps fresh up to 3–4 days.",
-        "id": "Sajikan dingin langsung dari kulkas agar lapisan tetap rapi dan rasa lemonnya makin segar. Tahan 3–4 hari di dalam kulkas."
+        "id": "Sajikan dingin dari kulkas untuk potongan rapi dan aroma lemon paling segar. Simpan di kulkas hingga 3–4 hari.",
+        "en": "Serve chilled for the cleanest slice and brightest citrus aroma. Store refrigerated for up to 3–4 days."
       },
       "options": [
         {
           "name": {
-            "en": "Slice Lemon Bars",
-            "id": "Slice Lemon Bars"
+            "id": "Slice Lemon Bars",
+            "en": "Slice Lemon Bars"
           },
           "price": "IDR 45,000",
           "description": {
-            "en": "Layered Lemon Custard, Crushed Biscuit & Lemon Cheesecake",
-            "id": "Lapisan Lemon Custard, Crushed Biscuit & Lemon Cheesecake"
+            "id": "Lapisan Lemon Custard, Crushed Biscuit & Lemon Cheesecake",
+            "en": "Layered Lemon Custard, Crushed Biscuit & Lemon Cheesecake"
           }
         }
       ],
       "isAvailable": true,
-      "isVisible": true
+      "isVisible": true,
+      "createdAt": "2026-12-31T08:38:34.806054+00:00",
+      "updatedAt": "2026-12-31T10:25:04.684Z"
     },
     {
       "id": "baby-cheesecake-box",
@@ -281,84 +287,92 @@
       "name": "Cookies Pie",
       "price": "IDR 28,000",
       "imageUrl": "/images/products/baby-cheesecake-box.jpg",
-      "imageAlt": "Cookies Pie renyah dan lembut dengan pilihan isian Chocolate Callebaut, Lotus Biscoff, dan Cream Cheese",
+      "images": [
+        "/images/products/baby-cheesecake-box.jpg",
+        "https://kmjaealjbqeerusbaotm.supabase.co/storage/v1/object/public/bakes-media/uploads/1798712736069-loki-o1k6w9y.png"
+      ],
+      "imageAlt": "Cookies Pie renyah dengan isian lumer Chocolate Callebaut, Lotus Biscoff, dan Cream Cheese",
       "description": {
-        "en": "Golden buttery cookie pie filled with your choice of Chocolate Callebaut, Lotus Biscoff, or Cream Cheese.",
-        "id": "Cookies pie renyah di luar dan lembut di dalam dengan pilihan isian Chocolate Callebaut, Lotus Biscoff, atau Cream Cheese."
+        "id": "Cookies pie renyah-lembut dengan isian melimpah pilihan: Chocolate Callebaut, Lotus Biscoff, atau Cream Cheese.",
+        "en": "Buttery soft-baked cookie pie with indulgent fillings: Chocolate Callebaut, Lotus Biscoff, or Cream Cheese."
       },
       "fullDescription": {
-        "en": "A warm, comforting cookie pie baked golden with crisp edges and a gooey center. Choose from three indulgent halal fillings: Belgian Chocolate Callebaut, caramelized Lotus Biscoff, or velvety Cream Cheese.",
-        "id": "Cookies pie panggang keemasan yang renyah di pinggir dan lembut lumer di tengah. Tersedia dalam 3 pilihan isian favorit: Chocolate Callebaut Belgia, Lotus Biscoff karamel, atau Cream Cheese gurih lembut."
+        "id": "Kulit cookies mentega yang harum renyah di luar dan lembut di dalam, diisi melimpah pilihan Chocolate Callebaut, Lotus Biscoff karamel, atau Cream Cheese gurih. Dipanggang segar di setiap batch.",
+        "en": "Golden buttery cookie crust filled generously with your choice of Belgian Chocolate Callebaut, caramelized Lotus Biscoff, or creamy tangy Cream Cheese. Freshly baked for every batch."
       },
       "tastingNotes": {
-        "en": [
-          "Crisp Golden Cookie Crust",
-          "Soft Gooey Center",
-          "Belgian Callebaut / Biscoff / Cream Cheese",
-          "100% Halal Butter Bake"
-        ],
         "id": [
-          "Kulit Cookie Renyah Keemasan",
-          "Isian Lembut Lumer",
-          "Pilihan Callebaut / Biscoff / Cream Cheese",
-          "100% Bahan Halal Pilihan"
+          "Kulit Cookies Mentega Harum",
+          "Isian Lumer Melimpah",
+          "Cokelat Callebaut & Biscoff Asli",
+          "100% Halal"
+        ],
+        "en": [
+          "Golden Buttery Cookie Crust",
+          "Generous Melty Filling",
+          "Premium Callebaut & Biscoff",
+          "100% Halal"
         ]
       },
       "ingredients": {
-        "en": [
-          "Halal Cultured Butter",
-          "Premium Baking Flour",
-          "Brown Sugar & Pure Vanilla",
-          "Callebaut Chocolate / Lotus Biscoff / Halal Cream Cheese"
-        ],
         "id": [
-          "Mentega Halal Pilihan",
-          "Tepung Premium",
-          "Gula Palem & Vanila Murni",
-          "Cokelat Callebaut / Lotus Biscoff / Cream Cheese Halal"
+          "Mentega Halal & Tepung Pilihan",
+          "Cokelat Callebaut Belgia",
+          "Selai Lotus Biscoff",
+          "Cream Cheese Halal",
+          "Gula Palem & Vanila"
+        ],
+        "en": [
+          "Halal Butter & Pastry Flour",
+          "Belgian Callebaut Chocolate",
+          "Lotus Biscoff Spread",
+          "Halal Cream Cheese",
+          "Brown Sugar & Vanilla"
         ]
       },
       "servingGuide": {
-        "en": "Delicious at room temperature or gently warmed for 15–20 seconds in a microwave / 3 minutes in an oven for an extra gooey center.",
-        "id": "Nikmat disantap pada suhu ruang, atau hangatkan 15–20 detik di microwave / 3 menit di oven agar isian makin lumer."
+        "id": "Nikmat disantap di suhu ruang, atau hangatkan 15–20 detik di microwave/oven agar isiannya makin lumer.",
+        "en": "Delicious at room temperature, or warm gently for 15–20 seconds in a microwave/oven for an extra gooey center."
       },
       "options": [
         {
           "name": {
-            "en": "Chocolate Callebaut",
-            "id": "Chocolate Callebaut"
+            "id": "Chocolate Callebaut",
+            "en": "Chocolate Callebaut"
           },
           "price": "IDR 28,000",
           "description": {
-            "en": "Filled with rich Belgian Callebaut chocolate",
-            "id": "Isian cokelat Belgia Callebaut yang lumer legit"
+            "id": "Isian cokelat Callebaut Belgia yang pekat dan lumer",
+            "en": "Filled with rich Belgian Callebaut dark-milk chocolate"
           }
         },
         {
           "name": {
-            "en": "Lotus Biscoff",
-            "id": "Lotus Biscoff"
+            "id": "Lotus Biscoff",
+            "en": "Lotus Biscoff"
           },
           "price": "IDR 28,000",
           "description": {
-            "en": "Filled with spiced caramelized Lotus Biscoff spread",
-            "id": "Isian selai karamel Lotus Biscoff otentik"
+            "id": "Isian selai karamel Lotus Biscoff otentik",
+            "en": "Filled with authentic caramelized Lotus Biscoff spread"
           }
         },
         {
           "name": {
-            "en": "Cream Cheese",
-            "id": "Cream Cheese"
+            "id": "Cream Cheese",
+            "en": "Cream Cheese"
           },
           "price": "IDR 28,000",
           "description": {
-            "en": "Filled with smooth, lightly savory halal cream cheese",
-            "id": "Isian cream cheese halal lembut dan gurih pas"
+            "id": "Isian cream cheese halal lembut manis-gurih",
+            "en": "Filled with sweet-savory smooth halal cream cheese"
           }
         }
       ],
       "isAvailable": true,
-      "isVisible": true
+      "isVisible": true,
+      "createdAt": "2026-12-31T08:38:34.806054+00:00",
+      "updatedAt": "2026-12-31T10:25:39.386Z"
     },
     {
       "id": "banana-pudding",

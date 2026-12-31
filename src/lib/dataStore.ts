@@ -10,6 +10,7 @@ export interface DBProduct {
   name: string;
   price: string;
   imageUrl: string;
+  images?: string[];
   imageAlt: string;
   description: { en: string; id: string };
   fullDescription: { en: string; id: string };
@@ -227,6 +228,10 @@ export async function getProducts(): Promise<DBProduct[]> {
           name: item.name,
           price: item.price,
           imageUrl: item.image_url,
+          images:
+            Array.isArray(item.images) && item.images.length > 0
+              ? item.images
+              : [item.image_url].filter(Boolean),
           imageAlt: item.image_alt || "",
           description: {
             en: item.description_en || "",
@@ -261,6 +266,10 @@ export async function getProducts(): Promise<DBProduct[]> {
   // Fallback to local store
   return readLocalStore().products.map((p) => ({
     ...p,
+    images:
+      Array.isArray(p.images) && p.images.length > 0
+        ? p.images
+        : [p.imageUrl].filter(Boolean),
     isVisible: p.isVisible ?? true,
   }));
 }
@@ -270,6 +279,16 @@ export async function saveProduct(product: DBProduct): Promise<DBProduct> {
   product.updatedAt = now;
   if (!product.createdAt) product.createdAt = now;
   product.isVisible = product.isVisible ?? true;
+  const normalizedImages =
+    Array.isArray(product.images) && product.images.length > 0
+      ? product.images.map((u) => u.trim()).filter(Boolean)
+      : product.imageUrl
+      ? [product.imageUrl]
+      : [];
+  product.images = normalizedImages;
+  if (!product.imageUrl && normalizedImages.length > 0) {
+    product.imageUrl = normalizedImages[0];
+  }
 
   if (isSupabaseConfigured()) {
     const supabase = getSupabaseAdminClient();
@@ -295,26 +314,30 @@ export async function saveProduct(product: DBProduct): Promise<DBProduct> {
         updated_at: now,
       };
 
-      const payloadWithVisibility = {
+      const fullPayload: Record<string, unknown> = {
         ...basePayload,
         is_visible: product.isVisible ?? true,
+        images: normalizedImages,
       };
 
-      const { error } = await supabase
-        .from("products")
-        .upsert(payloadWithVisibility);
+      const { error } = await supabase.from("products").upsert(fullPayload);
       if (error) {
         const errorText =
           `${error.message || ""} ${error.details || ""} ${error.hint || ""}`.toLowerCase();
-        if (errorText.includes("is_visible")) {
-          console.warn(
-            "Supabase products.is_visible column missing; retrying upsert without is_visible. Run supabase_schema.sql migration to enable DB visibility persistence."
-          );
+        if (errorText.includes("images") || errorText.includes("is_visible")) {
+          const retryPayload: Record<string, unknown> = { ...fullPayload };
+          if (errorText.includes("images")) delete retryPayload.images;
+          if (errorText.includes("is_visible")) delete retryPayload.is_visible;
           const { error: retryError } = await supabase
             .from("products")
-            .upsert(basePayload);
+            .upsert(retryPayload);
           if (retryError) {
-            console.error("Supabase product upsert retry error:", retryError);
+            const { error: baseRetryError } = await supabase
+              .from("products")
+              .upsert(basePayload);
+            if (baseRetryError) {
+              console.error("Supabase product upsert retry error:", baseRetryError);
+            }
           }
         } else {
           console.error("Supabase product upsert error:", error);

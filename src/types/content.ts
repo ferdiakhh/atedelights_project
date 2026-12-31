@@ -17,6 +17,7 @@ export interface DBPageContent {
     chatBtn: { en: string; id: string };
     socialProof: { en: string; id: string };
     imageUrl: string;
+    images?: string[];
     imageAlt: string;
   };
   howToOrder: {
@@ -84,6 +85,12 @@ export const defaultPageContent: DBPageContent = {
       id: "50+ Order Batch 1 Sold Out",
     },
     imageUrl: "/images/products/slice-cheesecake.jpg",
+    images: [
+      "/images/products/slice-cheesecake.jpg",
+      "/images/products/baby-cheesecake-box.jpg",
+      "/images/products/tiramisu.jpg",
+      "/images/about_hampers.jpg",
+    ],
     imageAlt:
       "Signature Slice Basque Cheesecake with caramelized crust and creamy center by Ate Cake Delights Bekasi.",
   },

@@ -49,6 +49,17 @@ function mergePageContent(incoming?: Partial<DBPageContent>): DBPageContent {
         incoming?.hero?.socialProof
       ),
       imageUrl: incoming?.hero?.imageUrl || defaultPageContent.hero.imageUrl,
+      images:
+        Array.isArray(incoming?.hero?.images) && incoming.hero.images.length > 0
+          ? incoming.hero.images
+          : [
+              incoming?.hero?.imageUrl || defaultPageContent.hero.imageUrl,
+              ...(defaultPageContent.hero.images || []).filter(
+                (u) =>
+                  u !==
+                  (incoming?.hero?.imageUrl || defaultPageContent.hero.imageUrl)
+              ),
+            ],
       imageAlt: incoming?.hero?.imageAlt || defaultPageContent.hero.imageAlt,
     },
     howToOrder: {
@@ -638,12 +649,28 @@ export default function AdminContentPage() {
                       file,
                       "hero",
                       (url) =>
-                        setContent((prev) => ({
-                          ...prev,
-                          hero: { ...prev.hero, imageUrl: url },
-                        })),
-                      "Foto Hero berhasil diunggah! Jangan lupa klik Simpan."
+                        setContent((prev) => {
+                          const existing = prev.hero.images?.length
+                            ? prev.hero.images
+                            : prev.hero.imageUrl
+                            ? [prev.hero.imageUrl]
+                            : [];
+                          const nextImages = [
+                            url,
+                            ...existing.filter((u) => u !== url),
+                          ];
+                          return {
+                            ...prev,
+                            hero: {
+                              ...prev.hero,
+                              imageUrl: url,
+                              images: nextImages,
+                            },
+                          };
+                        }),
+                      "Foto Hero utama berhasil diunggah! Jangan lupa klik Simpan."
                     );
+                    e.target.value = "";
                   }}
                   disabled={uploadingKey === "hero"}
                   className="hidden"
@@ -657,26 +684,161 @@ export default function AdminContentPage() {
                   ) : (
                     <>
                       <span>📷</span>
-                      <span>Unggah Foto Hero Baru</span>
+                      <span>Ganti Foto Utama (#1)</span>
                     </>
                   )}
                 </div>
               </label>
 
+              {/* Multi-Photo Hero Carousel Manager */}
+              <div className="text-left pt-3 border-t border-[#E5E2DC] space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <span className="text-[11px] font-bold text-neutral-800 block">
+                      Galeri Carousel Hero ({(content.hero.images || []).length} foto)
+                    </span>
+                    <span className="text-[10px] text-neutral-500">
+                      Berganti otomatis tiap ~4 detik &amp; bisa di-swipe.
+                    </span>
+                  </div>
+                  <label className="cursor-pointer">
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        uploadImage(
+                          file,
+                          "hero-carousel-add",
+                          (url) =>
+                            setContent((prev) => {
+                              const current = prev.hero.images?.length
+                                ? prev.hero.images
+                                : prev.hero.imageUrl
+                                ? [prev.hero.imageUrl]
+                                : [];
+                              const next = [...current, url];
+                              return {
+                                ...prev,
+                                hero: {
+                                  ...prev.hero,
+                                  imageUrl: next[0] || url,
+                                  images: next,
+                                },
+                              };
+                            }),
+                          "Foto carousel Hero ditambahkan! Klik Simpan untuk menerapkan."
+                        );
+                        e.target.value = "";
+                      }}
+                      disabled={uploadingKey === "hero-carousel-add"}
+                      className="hidden"
+                    />
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-primary/10 hover:bg-primary/20 text-primary text-[11px] font-semibold transition-colors">
+                      {uploadingKey === "hero-carousel-add"
+                        ? "Mengunggah..."
+                        : "+ Tambah Slide"}
+                    </span>
+                  </label>
+                </div>
+
+                <div className="grid grid-cols-3 gap-2">
+                  {(content.hero.images || []).map((imgUrl, idx) => (
+                    <div
+                      key={`${imgUrl}-${idx}`}
+                      className="relative group rounded-lg overflow-hidden border border-[#D1CDC7] bg-neutral-50 aspect-square"
+                    >
+                      <Image
+                        src={imgUrl}
+                        alt={`Hero slide ${idx + 1}`}
+                        fill
+                        sizes="90px"
+                        unoptimized={imgUrl.startsWith("http")}
+                        className="object-cover"
+                      />
+                      <span className="absolute top-1 left-1 bg-black/65 text-white text-[9px] font-bold px-1.5 py-0.5 rounded">
+                        {idx === 0 ? "#1 Utama" : `#${idx + 1}`}
+                      </span>
+                      <div className="absolute inset-x-0 bottom-0 bg-black/65 p-1 flex items-center justify-between gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
+                        {idx > 0 ? (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setContent((prev) => {
+                                const list = [...(prev.hero.images || [])];
+                                const [picked] = list.splice(idx, 1);
+                                list.unshift(picked);
+                                return {
+                                  ...prev,
+                                  hero: {
+                                    ...prev.hero,
+                                    imageUrl: list[0],
+                                    images: list,
+                                  },
+                                };
+                              })
+                            }
+                            className="text-[9px] text-amber-200 hover:text-white font-semibold cursor-pointer"
+                          >
+                            Utama
+                          </button>
+                        ) : (
+                          <span className="text-[9px] text-emerald-300 font-semibold">
+                            Aktif
+                          </span>
+                        )}
+                        {(content.hero.images || []).length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setContent((prev) => {
+                                const next = (prev.hero.images || []).filter(
+                                  (_, i) => i !== idx
+                                );
+                                return {
+                                  ...prev,
+                                  hero: {
+                                    ...prev.hero,
+                                    imageUrl: next[0] || prev.hero.imageUrl,
+                                    images: next,
+                                  },
+                                };
+                              })
+                            }
+                            className="text-[9px] text-red-300 hover:text-red-100 font-semibold cursor-pointer"
+                          >
+                            Hapus
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
               {/* URL Direct Input */}
               <div className="text-left">
                 <label className="text-[11px] font-semibold text-neutral-600 block mb-1">
-                  Atau URL Foto (CDN/External):
+                  Atau URL Foto Utama (#1):
                 </label>
                 <input
                   type="text"
                   value={content.hero.imageUrl}
-                  onChange={(e) =>
-                    setContent((prev) => ({
-                      ...prev,
-                      hero: { ...prev.hero, imageUrl: e.target.value },
-                    }))
-                  }
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setContent((prev) => {
+                      const rest = (prev.hero.images || []).slice(1);
+                      return {
+                        ...prev,
+                        hero: {
+                          ...prev.hero,
+                          imageUrl: val,
+                          images: val ? [val, ...rest] : rest,
+                        },
+                      };
+                    });
+                  }}
                   placeholder="/images/products/slice-cheesecake.jpg"
                   className="w-full px-3 py-2 border border-[#E5E2DC] rounded-lg text-xs bg-neutral-50 focus:bg-white focus:outline-primary"
                 />

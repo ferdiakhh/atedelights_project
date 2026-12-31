@@ -141,6 +141,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
                   ...prev.hero.socialProof,
                   ...(incoming.hero?.socialProof || {}),
                 },
+                images:
+                  Array.isArray(incoming.hero?.images) &&
+                  incoming.hero.images.length > 0
+                    ? incoming.hero.images
+                    : prev.hero.images,
               },
               howToOrder: {
                 ...prev.howToOrder,

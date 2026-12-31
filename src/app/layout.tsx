@@ -1,21 +1,6 @@
 import type { Metadata } from "next";
-import { Playfair_Display, Inter } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/Providers";
-
-const playfair = Playfair_Display({
-  subsets: ["latin"],
-  variable: "--font-playfair",
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-});
-
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   title: "Ate Cake Delights — Freshly Baked & 100% Halal Patisserie (Bekasi & Jabodetabek)",
@@ -51,14 +36,24 @@ export default function RootLayout({
   return (
     <html lang="en" className="light scroll-smooth">
       <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link
+          rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossOrigin="anonymous"
+        />
+        {/* eslint-disable @next/next/no-page-custom-font -- Root App Router layout loads Google Fonts globally to avoid Next.js 16.3.5 Turbopack NextFontGoogleFontFileReplacer bug */}
+        <link
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&display=swap"
+          rel="stylesheet"
+        />
         <link
           href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
           rel="stylesheet"
         />
+        {/* eslint-enable @next/next/no-page-custom-font */}
       </head>
-      <body
-        className={`bg-[#F9F8F5] text-on-surface antialiased overflow-x-hidden font-body-md ${playfair.variable} ${inter.variable}`}
-      >
+      <body className="bg-[#F9F8F5] text-on-surface antialiased overflow-x-hidden font-body-md">
         <Providers>{children}</Providers>
       </body>
     </html>

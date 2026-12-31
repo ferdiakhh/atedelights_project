@@ -20,6 +20,7 @@ export default function AdminProductsPage() {
     name: "",
     price: "",
     imageUrl: "",
+    images: [],
     imageAlt: "",
     description: { en: "", id: "" },
     fullDescription: { en: "", id: "" },
@@ -94,8 +95,16 @@ export default function AdminProductsPage() {
   const handleOpenEdit = (p: DBProduct) => {
     setEditingProduct(p);
     setModalLang("id");
+    const existingImages =
+      Array.isArray(p.images) && p.images.length > 0
+        ? [...p.images]
+        : p.imageUrl
+        ? [p.imageUrl]
+        : [];
     setFormData({
       ...p,
+      images: existingImages,
+      imageUrl: existingImages[0] || p.imageUrl || "",
       description: { en: p.description?.en || "", id: p.description?.id || "" },
       fullDescription: {
         en: p.fullDescription?.en || "",
@@ -216,12 +225,24 @@ export default function AdminProductsPage() {
       });
       const data = await res.json();
       if (data.success && data.url) {
-        setFormData((prev) => ({
-          ...prev,
-          imageUrl: data.url,
-          imageAlt: prev.imageAlt || file.name,
-        }));
-        showToast("Foto berhasil diunggah!");
+        setFormData((prev) => {
+          const current =
+            Array.isArray(prev.images) && prev.images.length > 0
+              ? prev.images
+              : prev.imageUrl
+              ? [prev.imageUrl]
+              : [];
+          const nextImages = current.includes(data.url)
+            ? current
+            : [...current, data.url];
+          return {
+            ...prev,
+            imageUrl: nextImages[0] || data.url,
+            images: nextImages,
+            imageAlt: prev.imageAlt || file.name,
+          };
+        });
+        showToast("Foto berhasil ditambahkan ke galeri produk!");
       } else {
         alert(data.message || "Gagal mengunggah foto.");
       }
@@ -229,6 +250,7 @@ export default function AdminProductsPage() {
       alert("Terjadi kesalahan saat mengunggah foto.");
     } finally {
       setUploadingImage(false);
+      e.target.value = "";
     }
   };
 
@@ -729,53 +751,119 @@ export default function AdminProductsPage() {
                 </label>
               </div>
 
-              {/* Image Upload */}
-              <div>
-                <label className="block text-xs font-semibold text-neutral-700 uppercase tracking-wider mb-1.5">
-                  Foto Produk Kue
-                </label>
-                <div className="flex flex-col sm:flex-row gap-4 items-start">
-                  <div className="w-32 h-32 relative bg-neutral-100 rounded-lg overflow-hidden border border-[#D1CDC7] flex-shrink-0 flex items-center justify-center">
-                    {formData.imageUrl ? (
-                      <Image
-                        src={formData.imageUrl}
-                        alt="Preview"
-                        fill
-                        className="object-cover"
-                      />
-                    ) : (
-                      <span className="text-[11px] text-neutral-400 text-center px-2">
-                        Pratinjau Foto
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="flex-1 space-y-2 w-full">
-                    <input
-                      type="file"
-                      accept="image/*"
-                      onChange={handleImageUpload}
-                      disabled={uploadingImage}
-                      className="block w-full text-xs text-neutral-600 file:mr-3 file:py-2 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-primary file:text-white hover:file:bg-primary/90 cursor-pointer"
-                    />
-                    {uploadingImage && (
-                      <p className="text-[11px] text-primary font-medium animate-pulse">
-                        Mengunggah foto...
-                      </p>
-                    )}
+              {/* Multi-Photo Product Gallery Upload */}
+              <div className="space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <label className="block text-xs font-semibold text-neutral-700 uppercase tracking-wider">
+                      Galeri Foto Produk ({(formData.images || (formData.imageUrl ? [formData.imageUrl] : [])).length} foto)
+                    </label>
                     <p className="text-[11px] text-neutral-500">
-                      Atau tempelkan tautan URL gambar langsung:
+                      Unggah lebih dari 1 foto agar otomatis tampil sebagai carousel di etalase &amp; detail produk.
                     </p>
-                    <input
-                      type="text"
-                      placeholder="https://..."
-                      value={formData.imageUrl || ""}
-                      onChange={(e) =>
-                        setFormData({ ...formData, imageUrl: e.target.value })
-                      }
-                      className="w-full px-3 py-1.5 bg-[#FAF9F6] border border-[#D1CDC7] rounded-md text-xs text-neutral-900 focus:outline-none focus:border-primary"
-                    />
                   </div>
+                </div>
+
+                {/* Gallery Thumbnails */}
+                {((formData.images && formData.images.length > 0) || formData.imageUrl) && (
+                  <div className="grid grid-cols-3 sm:grid-cols-4 gap-2.5">
+                    {(formData.images && formData.images.length > 0
+                      ? formData.images
+                      : formData.imageUrl
+                      ? [formData.imageUrl]
+                      : []
+                    ).map((imgUrl, idx, arr) => (
+                      <div
+                        key={`${imgUrl}-${idx}`}
+                        className="relative group aspect-square rounded-lg overflow-hidden border border-[#D1CDC7] bg-neutral-100"
+                      >
+                        <Image
+                          src={imgUrl}
+                          alt={`Foto ${idx + 1}`}
+                          fill
+                          sizes="120px"
+                          unoptimized={imgUrl.startsWith("http")}
+                          className="object-cover"
+                        />
+                        <span className="absolute top-1 left-1 bg-black/65 text-white text-[9px] font-bold px-1.5 py-0.5 rounded">
+                          {idx === 0 ? "#1 Utama" : `#${idx + 1}`}
+                        </span>
+                        <div className="absolute inset-x-0 bottom-0 bg-black/70 px-1.5 py-1 flex items-center justify-between gap-1">
+                          {idx > 0 ? (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const next = [...arr];
+                                const [picked] = next.splice(idx, 1);
+                                next.unshift(picked);
+                                setFormData((prev) => ({
+                                  ...prev,
+                                  imageUrl: next[0],
+                                  images: next,
+                                }));
+                              }}
+                              className="text-[9px] text-amber-200 hover:text-white font-semibold cursor-pointer"
+                            >
+                              Jadikan #1
+                            </button>
+                          ) : (
+                            <span className="text-[9px] text-emerald-300 font-semibold">
+                              Utama
+                            </span>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const next = arr.filter((_, i) => i !== idx);
+                              setFormData((prev) => ({
+                                ...prev,
+                                imageUrl: next[0] || "",
+                                images: next,
+                              }));
+                            }}
+                            className="text-[9px] text-red-300 hover:text-red-100 font-semibold cursor-pointer"
+                          >
+                            Hapus
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                <div className="space-y-2">
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleImageUpload}
+                    disabled={uploadingImage}
+                    className="block w-full text-xs text-neutral-600 file:mr-3 file:py-2 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-primary file:text-white hover:file:bg-primary/90 cursor-pointer"
+                  />
+                  {uploadingImage && (
+                    <p className="text-[11px] text-primary font-medium animate-pulse">
+                      Mengunggah foto...
+                    </p>
+                  )}
+                  <p className="text-[11px] text-neutral-500">
+                    Atau ubah/tempelkan URL foto utama (#1):
+                  </p>
+                  <input
+                    type="text"
+                    placeholder="https://... atau /images/products/..."
+                    value={formData.imageUrl || ""}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setFormData((prev) => {
+                        const rest = (prev.images || []).slice(1);
+                        return {
+                          ...prev,
+                          imageUrl: val,
+                          images: val ? [val, ...rest] : rest,
+                        };
+                      });
+                    }}
+                    className="w-full px-3 py-1.5 bg-[#FAF9F6] border border-[#D1CDC7] rounded-md text-xs text-neutral-900 focus:outline-none focus:border-primary"
+                  />
                 </div>
               </div>
 

@@ -10,12 +10,16 @@ import {
   LocalizedProductOption,
   translations,
 } from "@/data/translations";
+import PhotoCarousel from "@/components/PhotoCarousel";
+import PhotoLightbox from "@/components/PhotoLightbox";
 
 interface ProductDrawerProps {
   product: LocalizedProduct | null;
   isOpen: boolean;
   onClose: () => void;
 }
+
+type AccordionKey = "ingredients" | "serving" | "schedule" | null;
 
 export default function ProductDrawer({
   product,
@@ -27,26 +31,30 @@ export default function ProductDrawer({
   const { addItem, setIsCartOpen } = useCart();
   const t = translations.drawer;
   const cartT = translations.cart;
-  const paymentT = translations.payment;
 
   const activeBatch = settings.activeBatch;
   const isBatchClosed = activeBatch?.status === "closed";
-  const paymentMethodsList = (content.howToOrder?.paymentMethods || [])
-    .map((m) => m.replace(/\s*\([^)]*\)\s*/g, "").trim())
-    .filter(Boolean);
-  const paymentMethodsText =
-    paymentMethodsList.length > 0
-      ? paymentMethodsList.join(" · ")
-      : "BSI · GoPay · ShopeePay";
+
+  const paymentMethodsFull =
+    content.howToOrder?.paymentMethods &&
+    content.howToOrder.paymentMethods.length > 0
+      ? content.howToOrder.paymentMethods
+      : translations.payment.methods;
+
+  const [isLightboxOpen, setIsLightboxOpen] = useState(false);
 
   const [selection, setSelection] = useState<{
     productId: string | null;
     option: LocalizedProductOption | null;
     quantity: number;
+    photoIndex: number;
+    openAccordion: AccordionKey;
   }>({
     productId: null,
     option: null,
     quantity: 1,
+    photoIndex: 0,
+    openAccordion: null,
   });
 
   const defaultOption =
@@ -59,9 +67,18 @@ export default function ProductDrawer({
 
   const selectedOption = isCurrentProduct ? selection.option : defaultOption;
   const quantity = isCurrentProduct ? selection.quantity : 1;
+  const photoIndex = isCurrentProduct ? selection.photoIndex : 0;
+  const openAccordion = isCurrentProduct ? selection.openAccordion : null;
 
   const handleClose = useCallback(() => {
-    setSelection({ productId: null, option: null, quantity: 1 });
+    setIsLightboxOpen(false);
+    setSelection({
+      productId: null,
+      option: null,
+      quantity: 1,
+      photoIndex: 0,
+      openAccordion: null,
+    });
     onClose();
   }, [onClose]);
 
@@ -71,6 +88,8 @@ export default function ProductDrawer({
       productId: product.id,
       option: opt,
       quantity: 1,
+      photoIndex,
+      openAccordion,
     });
   };
 
@@ -80,6 +99,19 @@ export default function ProductDrawer({
       productId: product.id,
       option: selectedOption,
       quantity: Math.min(99, Math.max(1, nextQty)),
+      photoIndex,
+      openAccordion,
+    });
+  };
+
+  const handleToggleAccordion = (key: Exclude<AccordionKey, null>) => {
+    if (!product) return;
+    setSelection({
+      productId: product.id,
+      option: selectedOption,
+      quantity,
+      photoIndex,
+      openAccordion: openAccordion === key ? null : key,
     });
   };
 
@@ -121,6 +153,13 @@ export default function ProductDrawer({
 
   if (!isOpen || !product) return null;
 
+  const productImages =
+    Array.isArray(product.images) && product.images.length > 0
+      ? product.images
+      : [product.imageUrl];
+  const hasMultipleImages = productImages.length > 1;
+  const hasMultipleOptions = (product.options?.length || 0) > 1;
+
   const currentPrice = selectedOption ? selectedOption.price : product.price;
   const unitPrice = parseIdrPrice(currentPrice);
   const lineTotal = unitPrice * quantity;
@@ -128,10 +167,21 @@ export default function ProductDrawer({
     ? selectedOption.name
     : { en: "Regular", id: "Standar" };
   const currentOptionName = currentOptionObj[language];
+
   const fullDesc =
     product.fullDescription?.[language] ||
     product.description?.[language] ||
     "";
+
+  const tastingNotesList = product.tastingNotes?.[language] || [];
+  const ingredientsList = product.ingredients?.[language] || [];
+  const servingGuideText = product.servingGuide
+    ? typeof product.servingGuide === "string"
+      ? product.servingGuide
+      : product.servingGuide[language] ||
+        product.servingGuide.id ||
+        product.servingGuide.en
+    : "";
 
   const waMessage = isBatchClosed
     ? t.waClosedMessage(language, product.name)
@@ -154,7 +204,7 @@ export default function ProductDrawer({
       },
       unitPrice,
       priceLabel: currentPrice,
-      imageUrl: product.imageUrl,
+      imageUrl: productImages[0] || product.imageUrl,
       quantity,
     });
     handleClose();
@@ -163,306 +213,458 @@ export default function ProductDrawer({
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
-      {/* Backdrop */}
+      {/* Backdrop (visible on tablet/desktop side-drawer) */}
       <div
-        className="fixed inset-0 bg-black/40 backdrop-blur-sm transition-opacity duration-300 animate-fade-in"
+        className="fixed inset-0 bg-black/45 backdrop-blur-xs transition-opacity duration-300 animate-fade-in"
         onClick={handleClose}
         aria-hidden="true"
       />
 
-      {/* Drawer Panel */}
-      <div className="relative z-50 w-full max-w-xl bg-[#F9F8F5] h-full shadow-2xl flex flex-col overflow-hidden border-l border-[#E5E2DC] animate-slide-in">
-        {/* Top Sticky Bar */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#E5E2DC] bg-[#F9F8F5]/95 backdrop-blur-md sticky top-0 z-10">
-          <div className="flex items-center gap-2.5">
-            <span className="w-2 h-2 rounded-full bg-primary" />
-            <span className="font-label-caps text-[11px] tracking-[0.2em] text-on-surface">
-              {t.badge[language]}
-            </span>
-          </div>
-          <button
-            onClick={handleClose}
-            className="w-9 h-9 rounded-full flex items-center justify-center hover:bg-[#eae7e4] text-on-surface transition-colors cursor-pointer"
-            aria-label="Close detail drawer"
-          >
-            <span className="text-xl leading-none">&times;</span>
-          </button>
-        </div>
-
-        {/* Scrollable Body */}
-        <div className="flex-1 overflow-y-auto px-6 py-6 space-y-7">
-          {/* Main Photo Banner */}
-          <div className="relative h-72 sm:h-80 w-full rounded-xl overflow-hidden border border-[#E5E2DC] bg-white shadow-sm">
-            <Image
-              src={product.imageUrl}
+      {/* Full-Screen Detail View on Mobile (100dvh) / Sleek Side Drawer on Desktop */}
+      <div className="relative z-50 w-full sm:max-w-[480px] h-[100dvh] bg-[#F9F8F5] shadow-2xl flex flex-col overflow-hidden sm:border-l border-[#E5E2DC] animate-slide-in">
+        {/* Scrollable Content (Photo Full-Bleed Edge-to-Edge at Top) */}
+        <div className="flex-1 overflow-y-auto overscroll-contain">
+          {/* Full-Bleed Hero Photo Carousel */}
+          <div className="relative h-[300px] sm:h-[320px] w-full bg-[#f0eee9] overflow-hidden group">
+            <PhotoCarousel
+              images={productImages}
               alt={product.imageAlt}
-              fill
               priority
-              sizes="(max-width: 768px) 100vw, 550px"
-              className="object-cover"
-              unoptimized={product.imageUrl?.startsWith("http")}
+              sizes="(max-width: 640px) 100vw, 480px"
+              autoPlayMs={hasMultipleImages && !isLightboxOpen ? 4200 : 0}
+              interactive
+              showDots={hasMultipleImages}
+              showArrows={hasMultipleImages}
+              dotPosition="bottom-center"
+              activeIndex={photoIndex}
+              onImageClick={() => setIsLightboxOpen(true)}
+              onIndexChange={(idx) =>
+                setSelection({
+                  productId: product.id,
+                  option: selectedOption,
+                  quantity,
+                  photoIndex: idx,
+                  openAccordion,
+                })
+              }
             />
-            <div className="absolute top-3 left-3 bg-white/90 backdrop-blur-md px-3 py-1 rounded-full border border-[#E5E2DC] shadow-sm">
-              <span className="font-label-caps text-[9px] tracking-[0.18em] text-primary font-semibold">
-                {t.dropTag[language]}
-              </span>
-            </div>
-          </div>
 
-          {/* Title & Pricing */}
-          <div>
-            <span className="font-label-caps text-[10px] tracking-[0.2em] text-on-surface-variant block mb-1.5">
-              {t.seriesTag[language]}
-            </span>
-            <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
-              <h2
-                className="font-headline-lg text-3xl sm:text-4xl text-on-surface"
-                style={{ fontFamily: "'Playfair Display', serif" }}
-              >
-                {product.name}
-              </h2>
-              <span className="font-body-md text-xl sm:text-2xl font-semibold text-primary">
-                {currentPrice}
-              </span>
-            </div>
-            <p className="font-body-md text-[14px] text-on-surface-variant mt-2 leading-relaxed">
-              {fullDesc}
-            </p>
-          </div>
-
-          {/* Pre-Order Batch Schedule Card */}
-          {activeBatch?.enabled && (
-            <div className="bg-[#FAF7F2] border border-[#E5DFD5] p-3.5 rounded-lg space-y-2 text-xs shadow-2xs">
-              <div className="flex items-center justify-between gap-2">
-                <div className="space-y-0.5">
-                  <div className="flex items-center gap-1.5">
-                    <span
-                      className={`w-2 h-2 rounded-full ${
-                        activeBatch.status === "open"
-                          ? "bg-emerald-500 animate-pulse"
-                          : "bg-amber-500"
-                      }`}
-                    />
-                    <span className="font-label-caps text-[10px] tracking-[0.16em] text-primary font-bold uppercase">
-                      {isBatchClosed
-                        ? language === "id"
-                          ? "PO MINGGU INI ISTIRAHAT"
-                          : "WEEKLY PO RESTING"
-                        : `${activeBatch.name} · ${
-                            activeBatch.status === "open"
-                              ? language === "id"
-                                ? "SLOT TERSEDIA"
-                                : "SLOT OPEN"
-                              : language === "id"
-                              ? "SLOT PENUH"
-                              : "LIMITED"
-                          }`}
-                    </span>
-                  </div>
-                  <span className="text-[12px] text-on-surface font-medium block">
-                    {language === "id" ? "Jadwal Kirim:" : "Dispatch Day:"}{" "}
-                    <strong className="text-neutral-900">
-                      {activeBatch.deliveryWindow}
-                    </strong>
-                  </span>
-                </div>
-                <span className="text-[10px] text-on-surface-variant font-mono bg-white px-2.5 py-1 rounded border border-[#E5E2DC] flex-shrink-0">
-                  Order: {activeBatch.orderWindow}
-                </span>
-              </div>
-
-              {isBatchClosed && (
-                <p className="text-[12px] text-on-surface-variant leading-relaxed pt-2 border-t border-[#E5DFD5]">
-                  {t.closedNote[language]}
-                </p>
-              )}
-            </div>
-          )}
-
-          {/* Portion / Size Selector */}
-          {product.options && product.options.length > 0 && (
-            <div className="space-y-3">
-              <label className="font-label-caps text-[11px] tracking-[0.18em] text-on-surface block uppercase">
-                {t.formatLabel[language]}
-              </label>
-              <div className="grid grid-cols-1 gap-2.5">
-                {product.options.map((opt) => {
-                  const isSelected = selectedOption?.name.en === opt.name.en;
-                  return (
-                    <button
-                      key={opt.name.en}
-                      onClick={() => handleSelectOption(opt)}
-                      className={`flex items-center justify-between p-3.5 rounded-lg border text-left transition-all cursor-pointer ${
-                        isSelected
-                          ? "border-primary bg-white shadow-sm ring-1 ring-primary/30"
-                          : "border-[#E5E2DC] bg-[#fcfbfa] hover:border-primary/40"
-                      }`}
-                    >
-                      <div>
-                        <span className="font-body-md text-[14px] font-medium text-on-surface block">
-                          {opt.name[language]}
-                        </span>
-                        {opt.description && (
-                          <span className="font-body-md text-[12px] text-on-surface-variant">
-                            {opt.description[language]}
-                          </span>
-                        )}
-                      </div>
-                      <span
-                        className={`font-body-md text-[14px] font-semibold ${
-                          isSelected ? "text-primary" : "text-on-surface"
-                        }`}
-                      >
-                        {opt.price}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          {/* Tasting Notes */}
-          {product.tastingNotes && (
-            <div className="space-y-2.5">
-              <span className="font-label-caps text-[11px] tracking-[0.18em] text-on-surface block uppercase">
-                {t.tastingLabel[language]}
-              </span>
-              <div className="flex flex-wrap gap-2">
-                {product.tastingNotes[language].map((note) => (
-                  <span
-                    key={note}
-                    className="bg-white border border-[#E5E2DC] px-3 py-1.5 rounded-full text-[12px] font-body-md text-on-surface shadow-2xs"
-                  >
-                    ✦ {note}
-                  </span>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Ingredients */}
-          {product.ingredients && (
-            <div className="border-t border-[#E5E2DC] pt-5 space-y-2">
-              <span className="font-label-caps text-[11px] tracking-[0.18em] text-on-surface block uppercase">
-                {t.ingredientsLabel[language]}
-              </span>
-              <p className="font-body-md text-[13px] text-on-surface-variant leading-relaxed">
-                {product.ingredients[language].join(" · ")}
-              </p>
-            </div>
-          )}
-
-          {/* Serving Guide */}
-          {product.servingGuide && (
-            <div className="bg-[#f0edea] border border-[#e2ded9] p-4 rounded-lg space-y-1.5">
-              <span className="font-label-caps text-[10px] tracking-[0.18em] text-on-surface font-semibold block uppercase">
-                {t.servingLabel[language]}
-              </span>
-              <p className="font-body-md text-[12px] text-on-surface-variant leading-relaxed">
-                {typeof product.servingGuide === "string"
-                  ? product.servingGuide
-                  : product.servingGuide[language] ||
-                    product.servingGuide.id ||
-                    product.servingGuide.en}
-              </p>
-            </div>
-          )}
-
-          {/* Payment Methods Note */}
-          <div className="bg-white border border-[#E5E2DC] p-3.5 rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <span className="font-label-caps text-[10px] tracking-[0.16em] text-on-surface-variant uppercase font-semibold">
-              {paymentT.label[language]}
-            </span>
-            <span className="font-body-md text-[12.5px] font-medium text-primary">
-              {paymentMethodsText}
-            </span>
-          </div>
-        </div>
-
-        {/* Bottom CTA Action Bar */}
-        <div className="border-t border-[#E5E2DC] p-5 bg-[#F9F8F5] sticky bottom-0 z-10 flex flex-col gap-2.5 shadow-lg">
-          <div className="flex justify-between items-center text-[12px] text-on-surface-variant px-1">
-            <span>
-              {isBatchClosed
-                ? language === "id"
-                  ? `PO Istirahat · Pembayaran: ${paymentMethodsText}`
-                  : `PO Resting · Payment: ${paymentMethodsText}`
-                : activeBatch?.name || t.dispatchTag[language]}
-            </span>
-            {!isBatchClosed && (
-              <span className="font-semibold text-primary">
-                {activeBatch?.deliveryWindow
-                  ? `${language === "id" ? "Kirim:" : "Delivery:"} ${
-                      activeBatch.deliveryWindow
-                    }`
-                  : t.dispatchDetail[language]}
-              </span>
-            )}
-          </div>
-
-          <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3">
-            {/* Quantity Stepper */}
-            <div className="flex items-center justify-between sm:justify-start gap-3">
-              <span className="sm:hidden font-label-caps text-[10px] tracking-[0.16em] text-on-surface-variant uppercase">
-                {cartT.qtyLabel[language]}
-              </span>
-              <div className="flex items-center border border-[#D9D5CE] bg-white rounded-full p-1 shadow-2xs flex-shrink-0">
-                <button
-                  type="button"
-                  onClick={() => handleUpdateQuantity(quantity - 1)}
-                  disabled={quantity <= 1}
-                  className="w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-on-surface hover:bg-[#F2EFEA] disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer text-base font-medium"
-                  aria-label={
-                    language === "id" ? "Kurangi jumlah" : "Decrease quantity"
-                  }
-                >
-                  &minus;
-                </button>
-                <span className="w-8 text-center font-body-md text-[14px] font-semibold text-on-surface select-none tabular-nums">
-                  {quantity}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => handleUpdateQuantity(quantity + 1)}
-                  className="w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-on-surface hover:bg-[#F2EFEA] transition-colors cursor-pointer text-base font-medium"
-                  aria-label={
-                    language === "id" ? "Tambah jumlah" : "Increase quantity"
-                  }
-                >
-                  +
-                </button>
-              </div>
-            </div>
-
-            {/* Primary Add to Order Bag CTA */}
+            {/* Top-Left Floating Frosted Back Button (Mobile) / Close on Desktop */}
             <button
               type="button"
-              onClick={handleAddToCart}
-              className="flex-1 bg-primary text-[#F9F8F5] font-label-caps text-[10.5px] sm:text-[11px] tracking-[0.15em] sm:tracking-[0.18em] py-3.5 sm:py-4 px-4 rounded-full text-center hover:opacity-95 active:scale-[0.99] transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer"
+              onClick={handleClose}
+              className="absolute top-3.5 left-3.5 z-30 h-9 px-3 sm:w-9 sm:px-0 rounded-full bg-white/90 hover:bg-white text-[#1c1b1b] shadow-md backdrop-blur-md border border-white/60 inline-flex items-center justify-center gap-1.5 transition-transform active:scale-95 cursor-pointer"
+              aria-label={language === "id" ? "Kembali ke menu" : "Back to menu"}
+            >
+              <span className="text-base leading-none">←</span>
+              <span className="sm:hidden font-label-caps text-[9.5px] tracking-[0.14em] font-semibold uppercase">
+                {language === "id" ? "Kembali" : "Back"}
+              </span>
+            </button>
+
+            {/* Top-Right Compact Halal Trust Badge */}
+            <div className="absolute top-3.5 right-3.5 z-20 inline-flex items-center gap-1.5 bg-white/90 backdrop-blur-md px-2.5 py-1.5 rounded-full border border-white/60 shadow-xs">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+              <span className="font-label-caps text-[9px] tracking-[0.14em] text-[#1c1b1b] font-semibold uppercase">
+                100% Halal
+              </span>
+            </div>
+
+            {/* Bottom-Right Subtle Fullscreen Expand Cue */}
+            <button
+              type="button"
+              onClick={() => setIsLightboxOpen(true)}
+              aria-label={language === "id" ? "Lihat foto penuh" : "View full photo"}
+              className="absolute bottom-3 right-3 z-20 w-8 h-8 rounded-full bg-black/40 hover:bg-black/60 text-white backdrop-blur-xs border border-white/25 flex items-center justify-center transition-colors cursor-pointer"
             >
               <span className="material-symbols-outlined text-[16px]">
-                shopping_bag
-              </span>
-              <span>{cartT.addToCart[language]}</span>
-              <span className="opacity-50">&middot;</span>
-              <span className="whitespace-nowrap font-semibold tabular-nums">
-                {formatIdr(lineTotal)}
+                open_in_full
               </span>
             </button>
           </div>
 
-          {/* Subtle Secondary Direct 1-Item WhatsApp Link */}
-          <a
-            href={`https://wa.me/${whatsappNumber}?text=${waMessage}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-center font-body-md text-[12px] text-on-surface-variant hover:text-primary transition-colors py-0.5 underline decoration-[#D5D0C8] underline-offset-4 hover:decoration-primary"
-          >
-            {cartT.directWa[language]}
-          </a>
+          {/* Compact Thumbnail Strip (Only if >1 photo) */}
+          {hasMultipleImages && (
+            <div className="px-4 sm:px-6 pt-3 flex items-center gap-2 overflow-x-auto no-scrollbar">
+              {productImages.map((imgUrl, idx) => {
+                const isActive = idx === photoIndex % productImages.length;
+                return (
+                  <button
+                    key={`${imgUrl}-${idx}`}
+                    type="button"
+                    onClick={() =>
+                      setSelection({
+                        productId: product.id,
+                        option: selectedOption,
+                        quantity,
+                        photoIndex: idx,
+                        openAccordion,
+                      })
+                    }
+                    className={`relative w-11 h-11 rounded-lg overflow-hidden flex-shrink-0 border-2 transition-all cursor-pointer ${
+                      isActive
+                        ? "border-primary ring-1 ring-primary/30 opacity-100"
+                        : "border-[#DCE7F5] opacity-60 hover:opacity-100"
+                    }`}
+                  >
+                    <Image
+                      src={imgUrl}
+                      alt={`${product.name} ${idx + 1}`}
+                      fill
+                      sizes="44px"
+                      className="object-cover"
+                      unoptimized={imgUrl.startsWith("http")}
+                    />
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          {/* Main Product Details Body */}
+          <div className="px-5 sm:px-6 pt-5 pb-6 space-y-5">
+            {/* 1. Title & Price — Clean, Zero Duplicate Subtitle */}
+            <div className="space-y-2.5">
+              <div className="flex items-baseline justify-between gap-3">
+                <h2
+                  className="font-headline-lg text-[26px] sm:text-[30px] leading-[1.15] text-[#1c1b1b] tracking-tight min-w-0"
+                  style={{ fontFamily: "'Playfair Display', serif" }}
+                >
+                  {product.name}
+                </h2>
+                <span className="font-body-md text-[18px] sm:text-[21px] font-bold text-primary whitespace-nowrap flex-shrink-0">
+                  {currentPrice}
+                </span>
+              </div>
+
+              {/* 2. Appetizing Description directly connected to title */}
+              {fullDesc && (
+                <p className="font-body-md text-[13.5px] text-on-surface-variant leading-relaxed">
+                  {fullDesc}
+                </p>
+              )}
+            </div>
+
+            {/* 3. Sensory Flavor Strip (Strictly 1 Neat Horizontal Row) */}
+            {tastingNotesList.length > 0 && (
+              <div className="-mx-5 sm:-mx-6 px-5 sm:px-6 flex flex-nowrap items-center gap-1.5 overflow-x-auto no-scrollbar">
+                {tastingNotesList.map((note) => (
+                  <span
+                    key={note}
+                    className="inline-flex items-center gap-1 bg-white border border-[#DCE7F5] px-2.5 py-1 rounded-full text-[11px] font-medium text-[#1c1b1b] whitespace-nowrap flex-shrink-0 shadow-2xs"
+                  >
+                    <span className="text-primary text-[9px]">✦</span>
+                    <span>{note}</span>
+                  </span>
+                ))}
+              </div>
+            )}
+
+            {/* 4. Variant / Flavor Selector (ONLY rendered when product has >1 option) */}
+            {hasMultipleOptions && product.options && (
+              <div className="space-y-2">
+                <label className="font-label-caps text-[10px] tracking-[0.18em] text-primary font-semibold block uppercase">
+                  {language === "id" ? "Pilih Varian Rasa" : "Choose Your Flavor"}
+                </label>
+                <div className="grid grid-cols-1 gap-2">
+                  {product.options.map((opt) => {
+                    const isSelected = selectedOption?.name.en === opt.name.en;
+                    return (
+                      <button
+                        key={opt.name.en}
+                        type="button"
+                        onClick={() => handleSelectOption(opt)}
+                        className={`flex items-center justify-between gap-3 px-3.5 py-3 rounded-xl border text-left transition-all cursor-pointer ${
+                          isSelected
+                            ? "border-primary bg-white shadow-xs ring-1 ring-primary/25"
+                            : "border-[#E5E2DC] bg-white/60 hover:border-primary/40 hover:bg-white"
+                        }`}
+                      >
+                        <div className="flex items-start gap-2.5 min-w-0 flex-1">
+                          <span
+                            className={`mt-0.5 w-4 h-4 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition-colors ${
+                              isSelected
+                                ? "border-primary bg-primary"
+                                : "border-[#C9C5BD] bg-white"
+                            }`}
+                          >
+                            {isSelected && (
+                              <span className="w-1.5 h-1.5 rounded-full bg-white" />
+                            )}
+                          </span>
+                          <div className="min-w-0">
+                            <span className="font-body-md text-[13.5px] font-semibold text-[#1c1b1b] block leading-snug">
+                              {opt.name[language]}
+                            </span>
+                            {opt.description?.[language] && (
+                              <span className="font-body-md text-[11.5px] text-on-surface-variant block leading-snug mt-0.5">
+                                {opt.description[language]}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                        <span
+                          className={`font-body-md text-[13.5px] font-bold whitespace-nowrap flex-shrink-0 ${
+                            isSelected ? "text-primary" : "text-[#1c1b1b]"
+                          }`}
+                        >
+                          {opt.price}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* 5. Clean 1-Line PO Status Strip */}
+            {activeBatch?.enabled && (
+              <div
+                className={`rounded-xl px-3.5 py-2.5 border flex items-center gap-2 text-[12px] leading-snug ${
+                  isBatchClosed
+                    ? "bg-[#FFF8DF] border-[#EBD89A] text-[#1c1b1b]"
+                    : activeBatch.status === "open"
+                    ? "bg-[#EFF4FB] border-[#D4E2F4] text-[#1c1b1b]"
+                    : "bg-amber-50 border-amber-200 text-amber-950"
+                }`}
+              >
+                <span
+                  className={`w-2 h-2 rounded-full flex-shrink-0 ${
+                    activeBatch.status === "open"
+                      ? "bg-emerald-500 animate-pulse"
+                      : "bg-amber-500"
+                  }`}
+                />
+                <span className="min-w-0">
+                  {isBatchClosed ? (
+                    <>
+                      <strong className="font-semibold text-primary">
+                        {language === "id"
+                          ? "PO Istirahat Minggu Ini"
+                          : "Weekly PO Resting"}
+                      </strong>{" "}
+                      ·{" "}
+                      {language === "id"
+                        ? "Bisa simpan untuk batch berikutnya"
+                        : "Save to inquire next batch"}
+                    </>
+                  ) : activeBatch.status === "open" ? (
+                    <>
+                      <strong className="font-semibold text-primary uppercase">
+                        {activeBatch.name}
+                      </strong>{" "}
+                      · {language === "id" ? "Kirim" : "Delivery"}{" "}
+                      <strong>{activeBatch.deliveryWindow}</strong>
+                    </>
+                  ) : (
+                    <>
+                      <strong className="font-semibold uppercase">
+                        {activeBatch.name}
+                      </strong>{" "}
+                      ·{" "}
+                      {language === "id"
+                        ? "Slot Penuh — Tanya batch berikutnya"
+                        : "Sold Out — Inquire next batch"}
+                    </>
+                  )}
+                </span>
+              </div>
+            )}
+
+            {/* 6. Grouped White Card with 3 Crisp 1-Line Accordions */}
+            <div className="bg-white rounded-2xl border border-[#EAE6DF] px-4 divide-y divide-[#F1EDE6] shadow-2xs">
+              {/* Accordion 1: Ingredients */}
+              {ingredientsList.length > 0 && (
+                <div>
+                  <button
+                    type="button"
+                    onClick={() => handleToggleAccordion("ingredients")}
+                    className="w-full py-3.5 flex items-center justify-between gap-2 text-left cursor-pointer group"
+                  >
+                    <span className="flex items-center gap-2.5 text-[13px] font-semibold text-[#1c1b1b] group-hover:text-primary transition-colors">
+                      <span className="text-primary text-xs">✦</span>
+                      <span>
+                        {language === "id"
+                          ? "Bahan & Kehalalan"
+                          : "Halal Ingredients"}
+                      </span>
+                    </span>
+                    <span
+                      className={`text-on-surface-variant text-xs transition-transform duration-200 ${
+                        openAccordion === "ingredients" ? "rotate-180" : ""
+                      }`}
+                    >
+                      ▾
+                    </span>
+                  </button>
+                  {openAccordion === "ingredients" && (
+                    <div className="pb-3.5 pl-5 text-[12.5px] text-on-surface-variant leading-relaxed">
+                      {ingredientsList.join(" · ")}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Accordion 2: Serving & Storage */}
+              {servingGuideText && (
+                <div>
+                  <button
+                    type="button"
+                    onClick={() => handleToggleAccordion("serving")}
+                    className="w-full py-3.5 flex items-center justify-between gap-2 text-left cursor-pointer group"
+                  >
+                    <span className="flex items-center gap-2.5 text-[13px] font-semibold text-[#1c1b1b] group-hover:text-primary transition-colors">
+                      <span className="text-xs">❄️</span>
+                      <span>
+                        {language === "id"
+                          ? "Saran Penyajian & Daya Tahan"
+                          : "Serving & Storage"}
+                      </span>
+                    </span>
+                    <span
+                      className={`text-on-surface-variant text-xs transition-transform duration-200 ${
+                        openAccordion === "serving" ? "rotate-180" : ""
+                      }`}
+                    >
+                      ▾
+                    </span>
+                  </button>
+                  {openAccordion === "serving" && (
+                    <div className="pb-3.5 pl-5 text-[12.5px] text-on-surface-variant leading-relaxed">
+                      {servingGuideText}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Accordion 3: Shipping & Payment */}
+              <div>
+                <button
+                  type="button"
+                  onClick={() => handleToggleAccordion("schedule")}
+                  className="w-full py-3.5 flex items-center justify-between gap-2 text-left cursor-pointer group"
+                >
+                  <span className="flex items-center gap-2.5 text-[13px] font-semibold text-[#1c1b1b] group-hover:text-primary transition-colors">
+                    <span className="text-xs">💳</span>
+                    <span>
+                      {language === "id"
+                        ? "Pengiriman & Pembayaran"
+                        : "Delivery & Payment"}
+                    </span>
+                  </span>
+                  <span
+                    className={`text-on-surface-variant text-xs transition-transform duration-200 ${
+                      openAccordion === "schedule" ? "rotate-180" : ""
+                    }`}
+                  >
+                    ▾
+                  </span>
+                </button>
+                {openAccordion === "schedule" && (
+                  <div className="pb-3.5 pl-5 space-y-1.5 text-[12.5px] text-on-surface-variant leading-relaxed">
+                    {activeBatch?.orderWindow && (
+                      <p>
+                        <strong className="text-[#1c1b1b]">
+                          {language === "id" ? "Jadwal Order:" : "Order Window:"}
+                        </strong>{" "}
+                        {activeBatch.orderWindow}
+                      </p>
+                    )}
+                    {activeBatch?.deliveryWindow && (
+                      <p>
+                        <strong className="text-[#1c1b1b]">
+                          {language === "id" ? "Jadwal Kirim:" : "Delivery:"}
+                        </strong>{" "}
+                        {activeBatch.deliveryWindow} (Gojek/Grab · Bekasi &amp; Jabodetabek)
+                      </p>
+                    )}
+                    <p>
+                      <strong className="text-[#1c1b1b]">
+                        {language === "id" ? "Pembayaran:" : "Payment:"}
+                      </strong>{" "}
+                      {paymentMethodsFull.join(", ")}
+                    </p>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Ergonomic 1-Row Thumb-Zone Bottom Action Bar */}
+        <div className="border-t border-[#E5E2DC] px-4 sm:px-6 pt-3 pb-4 bg-white/95 backdrop-blur-md sticky bottom-0 z-20 shadow-[0_-8px_24px_-12px_rgba(13,59,132,0.12)]">
+          <div className="flex items-center gap-2.5">
+            {/* Compact Quantity Stepper */}
+            <div className="inline-flex items-center h-12 rounded-full border border-[#DCE7F5] bg-[#F9F8F5] px-1 flex-shrink-0">
+              <button
+                type="button"
+                onClick={() => handleUpdateQuantity(quantity - 1)}
+                disabled={quantity <= 1}
+                aria-label="Decrease quantity"
+                className="w-8 h-8 rounded-full flex items-center justify-center text-[#1c1b1b] hover:bg-white transition-colors disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer text-base font-medium"
+              >
+                &minus;
+              </button>
+              <span className="w-7 text-center font-body-md text-[14px] font-bold text-[#1c1b1b] select-none">
+                {quantity}
+              </span>
+              <button
+                type="button"
+                onClick={() => handleUpdateQuantity(quantity + 1)}
+                aria-label="Increase quantity"
+                className="w-8 h-8 rounded-full flex items-center justify-center text-[#1c1b1b] hover:bg-white transition-colors cursor-pointer text-base font-medium"
+              >
+                +
+              </button>
+            </div>
+
+            {/* Primary Add-to-Bag CTA */}
+            <button
+              type="button"
+              onClick={handleAddToCart}
+              className="flex-1 h-12 bg-primary text-white font-label-caps font-semibold text-[10.5px] sm:text-[11px] tracking-[0.14em] px-4 rounded-full text-center hover:opacity-95 active:scale-[0.99] transition-all shadow-md shadow-primary/20 flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
+            >
+              <span className="material-symbols-outlined text-[17px]">
+                shopping_bag
+              </span>
+              <span>
+                {language === "id" ? "Tambah" : "Add"} ·{" "}
+                {unitPrice > 0 ? formatIdr(lineTotal) : currentPrice}
+              </span>
+            </button>
+          </div>
+
+          {/* Subtle Single-Item Direct WA Micro-Link */}
+          <div className="mt-2 text-center">
+            <a
+              href={`https://wa.me/${whatsappNumber}?text=${waMessage}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-block text-[11px] font-body-md text-on-surface-variant hover:text-primary transition-colors underline decoration-[#D8D3CA] underline-offset-4"
+            >
+              {cartT.directWa[language]}
+            </a>
+          </div>
         </div>
       </div>
+
+      {/* Full-Screen Photo Lightbox */}
+      <PhotoLightbox
+        images={productImages}
+        alt={product.name}
+        isOpen={isLightboxOpen}
+        activeIndex={photoIndex}
+        onIndexChange={(idx) =>
+          setSelection({
+            productId: product.id,
+            option: selectedOption,
+            quantity,
+            photoIndex: idx,
+            openAccordion,
+          })
+        }
+        onClose={() => setIsLightboxOpen(false)}
+      />
     </div>
   );
 }

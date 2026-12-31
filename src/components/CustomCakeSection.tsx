@@ -35,7 +35,7 @@ export default function CustomCakeSection() {
   return (
     <section
       id="custom-cake"
-      className="scroll-mt-20 sm:scroll-mt-24 py-14 lg:py-22 px-margin-mobile md:px-margin-desktop bg-[#FAF9F6] border-t border-[#E5E2DC]"
+      className="scroll-mt-20 sm:scroll-mt-24 py-12 sm:py-14 lg:py-20 px-4 sm:px-6 md:px-margin-desktop bg-[#FDF8EA] border-t border-[#EFE3BE]"
     >
       <div className="max-w-container-max mx-auto">
         {/* Section Header */}
@@ -92,9 +92,9 @@ export default function CustomCakeSection() {
             return (
               <article
                 key={item.id}
-                className="flex flex-col h-full group bg-white border border-[#E5E2DC] rounded-sm p-4 transition-all duration-300 hover:shadow-lg hover:border-primary/40"
+                className="flex flex-col h-full group bg-white border border-[#EFE3BE] rounded-[22px] p-3.5 sm:p-4 shadow-[0_8px_24px_-14px_rgba(13,59,132,0.1)] transition-all duration-300 hover:shadow-[0_16px_34px_-14px_rgba(13,59,132,0.18)] hover:border-primary/40"
               >
-                <div className="relative h-64 sm:h-72 overflow-hidden mb-5 bg-[#f5f3f0]">
+                <div className="relative h-64 sm:h-72 overflow-hidden mb-4 bg-[#f5f3f0] rounded-[16px]">
                   <Image
                     src={itemImage}
                     alt={itemName || "Custom Cake"}
@@ -157,7 +157,7 @@ export default function CustomCakeSection() {
         </div>
 
         {/* Bottom General Custom Cake Consultation Banner */}
-        <div className="mt-10 lg:mt-12 bg-white border border-[#E5E2DC] rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6 shadow-2xs">
+        <div className="mt-10 lg:mt-12 bg-white border border-[#EFE3BE] rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6 shadow-xs">
           <div className="text-center md:text-left max-w-xl">
             <span className="font-label-caps text-[10px] tracking-[0.2em] text-primary font-semibold uppercase block mb-1.5">
               {language === "id"

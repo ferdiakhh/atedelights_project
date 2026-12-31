@@ -17,6 +17,7 @@ CREATE TABLE IF NOT EXISTS public.products (
     name TEXT NOT NULL,
     price TEXT NOT NULL,
     image_url TEXT NOT NULL,
+    images JSONB DEFAULT '[]'::jsonb,
     image_alt TEXT DEFAULT '',
     description_en TEXT DEFAULT '',
     description_id TEXT DEFAULT '',
@@ -35,8 +36,9 @@ CREATE TABLE IF NOT EXISTS public.products (
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
 );
 
--- Migrasi idempotent untuk database yang sudah berjalan sebelum fitur arsip (Opsi A)
+-- Migrasi idempotent untuk database yang sudah berjalan sebelum fitur arsip (Opsi A) & multi-foto
 ALTER TABLE public.products ADD COLUMN IF NOT EXISTS is_visible BOOLEAN DEFAULT true;
+ALTER TABLE public.products ADD COLUMN IF NOT EXISTS images JSONB DEFAULT '[]'::jsonb;
 
 -- 3. TABEL ULASAN PELANGGAN (TESTIMONIALS / CONCIERGE LOGS)
 CREATE TABLE IF NOT EXISTS public.testimonials (

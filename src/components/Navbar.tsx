@@ -102,18 +102,35 @@ export default function Navbar() {
           (isBatchClosed ? (
             <aside
               aria-label="Announcement"
-              className="bg-[#F5EFE2] text-on-surface text-[10px] sm:text-[11px] font-body-md py-1.5 px-3 sm:px-4 text-center border-b border-[#E5DCCB] flex items-center justify-center gap-2 sm:gap-2.5 relative overflow-hidden"
+              className="bg-[#FFF7DC] text-[#1c1b1b] text-[10.5px] sm:text-[11px] font-body-md py-1.5 px-3 sm:px-4 text-center border-b border-[#EBDCA6] flex items-center justify-center gap-1.5 sm:gap-2.5 relative overflow-hidden"
             >
               <span className="w-1.5 h-1.5 rounded-full bg-amber-500 flex-shrink-0" />
-              <div className="flex items-center gap-1.5 sm:gap-2 truncate">
-                <span className="font-medium text-on-surface truncate">
-                  {closedAnnouncementNote}
+
+              {/* Mobile (< sm): Concise centered line with zero mid-word cutoff */}
+              <div className="flex sm:hidden items-center justify-center gap-1.5 min-w-0">
+                <span className="font-medium text-[#1c1b1b] whitespace-nowrap">
+                  {language === "id" ? "PO Istirahat" : "PO Resting"}
                 </span>
-                <span className="opacity-35 hidden sm:inline">·</span>
+                <span className="opacity-35">·</span>
                 <Link
                   href="/#custom-cake"
                   onClick={(e) => handleNavClick(e, "custom-cake")}
-                  className="underline decoration-primary/50 text-primary hover:opacity-80 font-label-caps text-[9.5px] sm:text-[10px] tracking-[0.12em] font-semibold flex-shrink-0"
+                  className="underline decoration-primary/50 text-primary hover:opacity-80 font-label-caps text-[9.5px] tracking-[0.1em] font-semibold whitespace-nowrap"
+                >
+                  {language === "id" ? "Custom Cake Buka →" : "Custom Cake Open →"}
+                </Link>
+              </div>
+
+              {/* Tablet & Desktop (sm:+): Full announcement note + links */}
+              <div className="hidden sm:flex items-center gap-2 min-w-0 truncate">
+                <span className="font-medium text-[#1c1b1b] truncate">
+                  {closedAnnouncementNote}
+                </span>
+                <span className="opacity-35">·</span>
+                <Link
+                  href="/#custom-cake"
+                  onClick={(e) => handleNavClick(e, "custom-cake")}
+                  className="underline decoration-primary/50 text-primary hover:opacity-80 font-label-caps text-[10px] tracking-[0.12em] font-semibold flex-shrink-0"
                 >
                   {language === "id" ? "Custom Cake Buka →" : "Custom Cake Open →"}
                 </Link>
@@ -122,7 +139,7 @@ export default function Navbar() {
                   href={waCtaLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hidden md:inline underline decoration-on-surface/40 text-on-surface-variant hover:text-primary font-label-caps text-[10px] tracking-[0.12em] flex-shrink-0"
+                  className="hidden md:inline underline decoration-[#1c1b1b]/40 text-on-surface-variant hover:text-primary font-label-caps text-[10px] tracking-[0.12em] flex-shrink-0"
                 >
                   {language === "id" ? "Tanya Jadwal PO" : "Inquire Next Batch"}
                 </a>
@@ -131,16 +148,41 @@ export default function Navbar() {
           ) : (
             <aside
               aria-label="Announcement"
-              className="bg-neutral-900 text-[#F9F8F5] text-[10px] sm:text-[11px] font-label-caps tracking-[0.12em] sm:tracking-[0.16em] py-1.5 px-3 sm:px-4 text-center border-b border-neutral-800 flex items-center justify-center gap-1.5 sm:gap-2.5 relative overflow-hidden"
+              className="bg-[#0d3b84] text-[#F9F8F5] text-[10px] sm:text-[11px] font-label-caps tracking-[0.1em] sm:tracking-[0.15em] py-1.5 px-3 sm:px-4 text-center border-b border-[#0a2f6b] flex items-center justify-center gap-1.5 sm:gap-2.5 relative overflow-hidden"
             >
               <span
                 className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${
                   activeBatch.status === "open"
-                    ? "bg-emerald-400 animate-pulse"
-                    : "bg-amber-400"
+                    ? "bg-emerald-300 animate-pulse"
+                    : "bg-amber-300"
                 }`}
               />
-              <div className="flex items-center gap-1 sm:gap-2 truncate">
+
+              {/* Mobile (< sm): Concise centered status without clipping */}
+              <div className="flex sm:hidden items-center justify-center gap-1.5 min-w-0 truncate">
+                <strong className="text-white uppercase font-bold whitespace-nowrap">
+                  {activeBatch.name}{" "}
+                  {activeBatch.status === "open"
+                    ? language === "id"
+                      ? "DIBUKA"
+                      : "OPEN"
+                    : language === "id"
+                    ? "SLOT PENUH"
+                    : "SOLD OUT"}
+                </strong>
+                {activeBatch.status === "open" && (
+                  <>
+                    <span className="opacity-50">·</span>
+                    <span className="text-[#DCE8F8] font-medium truncate">
+                      {language === "id" ? "Kirim" : "Delivery"}{" "}
+                      {activeBatch.deliveryWindow}
+                    </span>
+                  </>
+                )}
+              </div>
+
+              {/* Tablet & Desktop (sm:+): Full schedule details + WA link */}
+              <div className="hidden sm:flex items-center gap-2 min-w-0 truncate">
                 <strong className="text-white uppercase font-bold">
                   {activeBatch.name}{" "}
                   {activeBatch.status === "open"
@@ -151,18 +193,18 @@ export default function Navbar() {
                     ? "SLOT PENUH"
                     : "SOLD OUT"}
                 </strong>
-                <span className="opacity-40">·</span>
-                <span className="text-neutral-300">
+                <span className="opacity-45">·</span>
+                <span className="text-[#DCE8F8]">
                   Order: {activeBatch.orderWindow}
                 </span>
-                <span className="opacity-40">·</span>
-                <span className="text-neutral-300">
+                <span className="opacity-45">·</span>
+                <span className="text-[#DCE8F8]">
                   Delivery: {activeBatch.deliveryWindow}
                 </span>
                 {activeBatch.customNote && (
                   <>
-                    <span className="opacity-40 hidden md:inline">·</span>
-                    <span className="text-amber-300 hidden md:inline">
+                    <span className="opacity-45 hidden md:inline">·</span>
+                    <span className="text-[#FFE89E] hidden md:inline truncate">
                       {activeBatch.customNote}
                     </span>
                   </>
@@ -173,7 +215,7 @@ export default function Navbar() {
                   href={waCtaLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="ml-1 underline text-amber-200 hover:text-white flex-shrink-0 text-[10px] font-semibold hidden sm:inline"
+                  className="ml-1 underline text-[#FFF4C4] hover:text-white flex-shrink-0 text-[10px] font-semibold hidden sm:inline"
                 >
                   {language === "id" ? "Pesan via WA →" : "Order via WA →"}
                 </a>
@@ -181,8 +223,8 @@ export default function Navbar() {
             </aside>
           ))}
 
-        <nav className="bg-[#F9F8F5]/90 backdrop-blur-md border-b border-[#E5E2DC]/50 w-full transition-all duration-300">
-          <div className="flex justify-between items-center px-4 sm:px-6 md:px-margin-desktop py-2.5 max-w-container-max mx-auto relative">
+        <nav className="bg-[#F9F8F5]/95 backdrop-blur-md border-b border-[#E5E2DC]/60 w-full transition-all duration-300">
+          <div className="flex justify-between items-center px-4 sm:px-6 md:px-margin-desktop py-2 md:py-2.5 max-w-container-max mx-auto relative">
             {/* Desktop Left: Navigation Links */}
             <div className="hidden md:flex items-center">
               <div className="flex gap-3 lg:gap-5 xl:gap-6 font-label-caps text-[9.5px] lg:text-[10.5px] xl:text-[11px] tracking-[0.1em] lg:tracking-[0.14em] text-on-surface whitespace-nowrap">
@@ -248,7 +290,7 @@ export default function Navbar() {
                   width={120}
                   height={120}
                   priority
-                  className="h-9 sm:h-11 md:h-[52px] w-auto object-contain mix-blend-multiply"
+                  className="h-9 sm:h-10 md:h-[50px] w-auto object-contain mix-blend-multiply"
                 />
               </Link>
             </div>
@@ -260,11 +302,11 @@ export default function Navbar() {
                 {t.location}
               </span>
 
-              {/* Minimalist Language Switcher (Text Only: ID / EN) */}
-              <div className="flex items-center font-label-caps text-[10px] sm:text-[11px] tracking-wider text-on-surface-variant flex-shrink-0">
+              {/* Desktop Minimalist Language Switcher (Hidden on Mobile; moved to Drawer) */}
+              <div className="hidden md:flex items-center font-label-caps text-[11px] tracking-wider text-on-surface-variant flex-shrink-0">
                 <button
                   onClick={() => setLanguage("id")}
-                  className={`hover:text-primary transition-colors cursor-pointer py-1 px-0.5 sm:px-1 ${
+                  className={`hover:text-primary transition-colors cursor-pointer py-1 px-1 ${
                     language === "id"
                       ? "font-bold text-primary"
                       : "opacity-40 hover:opacity-80"
@@ -276,7 +318,7 @@ export default function Navbar() {
                 <span className="opacity-25 text-[9px] mx-0.5">/</span>
                 <button
                   onClick={() => setLanguage("en")}
-                  className={`hover:text-primary transition-colors cursor-pointer py-1 px-0.5 sm:px-1 ${
+                  className={`hover:text-primary transition-colors cursor-pointer py-1 px-1 ${
                     language === "en"
                       ? "font-bold text-primary"
                       : "opacity-40 hover:opacity-80"
@@ -287,25 +329,25 @@ export default function Navbar() {
                 </button>
               </div>
 
-              {/* Order Bag Button (Desktop & Mobile) */}
+              {/* Order Bag Button (Desktop & Mobile — sole right action on mobile) */}
               <button
                 type="button"
                 onClick={() => {
                   setIsMobileMenuOpen(false);
                   setIsCartOpen(true);
                 }}
-                className="relative p-1.5 sm:p-2 rounded-full text-on-surface hover:text-primary hover:bg-[#eae7e4]/60 active:scale-95 transition-all cursor-pointer flex items-center justify-center flex-shrink-0"
+                className="relative p-1.5 sm:p-2 -mr-1 md:mr-0 rounded-full text-on-surface hover:text-primary hover:bg-[#eae7e4]/60 active:scale-95 transition-all cursor-pointer flex items-center justify-center flex-shrink-0"
                 aria-label={
                   language === "id"
                     ? `Buka keranjang pesanan (${totalItems} item)`
                     : `Open order bag (${totalItems} items)`
                 }
               >
-                <span className="material-symbols-outlined text-[21px] sm:text-[22px]">
+                <span className="material-symbols-outlined text-[22px]">
                   shopping_bag
                 </span>
                 {totalItems > 0 && (
-                  <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-primary text-[#F9F8F5] text-[10px] font-bold flex items-center justify-center leading-none shadow-xs">
+                  <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-primary text-[#F9F8F5] text-[10px] font-bold flex items-center justify-center leading-none shadow-sm">
                     {totalItems > 99 ? "99+" : totalItems}
                   </span>
                 )}
@@ -319,16 +361,6 @@ export default function Navbar() {
                 className="hidden md:inline-flex bg-primary text-white font-label-caps text-[11px] tracking-[0.18em] px-5 py-2.5 rounded-full hover:opacity-90 transition-opacity shadow-sm whitespace-nowrap flex-shrink-0"
               >
                 {t.cta[language]}
-              </a>
-
-              {/* Mobile Sleek PESAN / ORDER Pill Button */}
-              <a
-                href={waCtaLink}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex md:hidden bg-primary text-white font-label-caps text-[9.5px] sm:text-[10px] tracking-[0.14em] sm:tracking-[0.2em] px-2.5 sm:px-3.5 py-1.5 rounded-full shadow-2xs hover:opacity-90 active:scale-95 transition-all whitespace-nowrap flex-shrink-0"
-              >
-                {t.shortCta[language]}
               </a>
             </div>
           </div>
@@ -349,13 +381,13 @@ export default function Navbar() {
           <div className="relative z-50 w-[86%] max-w-sm bg-[#F9F8F5] h-full shadow-2xl flex flex-col justify-between p-6 sm:p-7 border-r border-[#E5E2DC] animate-slide-in-left overflow-y-auto">
             {/* Drawer Top: DIRECTORY & [CLOSE] */}
             <div>
-              <div className="flex items-center justify-between pb-6 border-b border-[#E5E2DC]">
+              <div className="flex items-center justify-between pb-5 border-b border-[#E5E2DC]">
                 <span className="font-label-caps text-[11px] tracking-[0.22em] text-on-surface-variant uppercase font-semibold">
                   {t.drawerDirectory[language]}
                 </span>
                 <button
                   onClick={() => setIsMobileMenuOpen(false)}
-                  className="border border-[#D1CDC7] px-3 py-1 text-[10px] tracking-[0.16em] font-label-caps text-on-surface hover:bg-[#eae7e4] transition-colors flex items-center gap-1.5 cursor-pointer rounded-xs"
+                  className="border border-[#D1CDC7] px-3 py-1 text-[10px] tracking-[0.16em] font-label-caps text-on-surface hover:bg-[#eae7e4] transition-colors flex items-center gap-1.5 cursor-pointer rounded-sm"
                   aria-label="Close menu"
                 >
                   <span className="text-[11px] leading-none">&times;</span>
@@ -364,7 +396,7 @@ export default function Navbar() {
               </div>
 
               {/* Numbered Editorial Navigation Links */}
-              <div className="flex flex-col gap-4 sm:gap-5 py-6 sm:py-7">
+              <div className="flex flex-col gap-4 sm:gap-5 py-6">
                 {t.drawerItems.map((item) => (
                   <Link
                     key={item.num}
@@ -389,8 +421,45 @@ export default function Navbar() {
               </div>
             </div>
 
-            {/* Bottom Area: Trust Badges, Border Separator, CTA & Meta */}
-            <div className="mt-auto pt-4">
+            {/* Bottom Area: Language Switcher, Trust Badges, CTA & Meta */}
+            <div className="mt-auto pt-3">
+              {/* Sleek Segmented ID | EN Language Switcher */}
+              <div className="flex items-center justify-between py-3.5 mb-3.5 border-y border-[#E5E2DC]">
+                <span className="font-label-caps text-[10px] tracking-[0.16em] text-on-surface-variant font-semibold uppercase">
+                  Bahasa / Language
+                </span>
+                <div
+                  className="inline-flex items-center p-0.5 rounded-full bg-[#E8F0FA] border border-[#C7DAF0]"
+                  role="group"
+                  aria-label="Language switcher"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setLanguage("id")}
+                    aria-pressed={language === "id"}
+                    className={`px-3.5 py-1 rounded-full font-label-caps text-[10px] tracking-[0.14em] font-semibold transition-all cursor-pointer ${
+                      language === "id"
+                        ? "bg-primary text-white shadow-sm"
+                        : "text-primary/70 hover:text-primary"
+                    }`}
+                  >
+                    ID
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setLanguage("en")}
+                    aria-pressed={language === "en"}
+                    className={`px-3.5 py-1 rounded-full font-label-caps text-[10px] tracking-[0.14em] font-semibold transition-all cursor-pointer ${
+                      language === "en"
+                        ? "bg-primary text-white shadow-sm"
+                        : "text-primary/70 hover:text-primary"
+                    }`}
+                  >
+                    EN
+                  </button>
+                </div>
+              </div>
+
               {/* 3 Trust Badges placed right above the border separator */}
               <div className="space-y-1.5 pb-4 text-[11.5px] text-on-surface-variant font-body-md">
                 <p className="flex items-center gap-2">

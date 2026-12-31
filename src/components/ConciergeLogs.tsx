@@ -77,7 +77,7 @@ export default function ConciergeLogs() {
   };
 
   return (
-    <section id="testimonials" className="scroll-mt-16 sm:scroll-mt-20 py-12 lg:py-20 border-t border-b border-[#E5E2DC] bg-[#FAF9F6] overflow-hidden">
+    <section id="testimonials" className="scroll-mt-16 sm:scroll-mt-20 py-12 lg:py-20 border-t border-b border-[#D8E5F6] bg-[#EFF4FB] overflow-hidden">
       <div className="w-full">
         {/* Section Header with Title & Desktop Navigation Arrows */}
         <div className="px-4 sm:px-6 md:px-margin-desktop max-w-container-max mx-auto flex flex-col sm:flex-row sm:items-end justify-between mb-8 lg:mb-10 gap-4">
@@ -123,7 +123,7 @@ export default function ConciergeLogs() {
           {logs.map((log) => (
             <div
               key={log.id}
-              className="w-[84vw] max-w-[360px] sm:max-w-none sm:w-[540px] lg:w-[600px] shrink-0 snap-start bg-[#F9F8F5] border border-[#E5E2DC] p-4 sm:p-5 lg:p-6 rounded-2xl shadow-xs transition-all duration-300 hover:border-primary/40 hover:shadow-md flex flex-col justify-between"
+              className="w-[84vw] max-w-[360px] sm:max-w-none sm:w-[540px] lg:w-[600px] shrink-0 snap-start bg-white border border-[#DCE7F5] p-4 sm:p-5 lg:p-6 rounded-2xl shadow-xs transition-all duration-300 hover:border-primary/40 hover:shadow-md flex flex-col justify-between"
             >
               {/* 1. Card Top Bar: Verified Location & WhatsApp Badge (Full Card Width) */}
               <div className="flex items-center justify-between gap-2 pb-3 mb-3.5 border-b border-[#EAE6DF]">

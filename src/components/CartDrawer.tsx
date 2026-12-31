@@ -168,7 +168,7 @@ export default function CartDrawer() {
           />
 
           {/* Drawer Panel */}
-          <div className="relative z-50 w-full max-w-lg bg-[#F9F8F5] h-full shadow-2xl flex flex-col overflow-hidden border-l border-[#E5E2DC] animate-slide-in">
+          <div className="relative z-50 w-full sm:max-w-[480px] bg-[#F9F8F5] h-[100dvh] shadow-2xl flex flex-col overflow-hidden sm:border-l border-[#E5E2DC] animate-slide-in">
             {/* Top Sticky Header */}
             <div className="flex items-center justify-between px-6 py-4 border-b border-[#E5E2DC] bg-[#F9F8F5]/95 backdrop-blur-md sticky top-0 z-10">
               <div>

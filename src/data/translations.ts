@@ -16,6 +16,7 @@ export interface LocalizedProduct {
   name: string;
   price: string;
   imageUrl: string;
+  images?: string[];
   imageAlt: string;
   description: LocalizedText;
   fullDescription: LocalizedText;
