@@ -36,6 +36,9 @@ export default function Hero() {
   const imageAlt =
     heroContent?.imageAlt ||
     "Handcrafted Basque Cheesecake and artisanal halal pastries by Ate Cake Delights.";
+  const socialProof =
+    heroContent?.socialProof?.[language] ||
+    translations.socialProof.batchSoldOut[language];
 
   const bName = activeBatch?.name || "PO BATCH";
   const dWin =
@@ -74,7 +77,7 @@ export default function Hero() {
           <div className="inline-flex items-center gap-1.5 bg-white border border-[#E5E2DC] px-3 py-1 rounded-full shadow-2xs mb-3">
             <span className="text-amber-500 text-[10px]">★</span>
             <span className="font-label-caps text-[9.5px] tracking-[0.14em] text-on-surface font-semibold">
-              {translations.socialProof.batchSoldOut[language]}
+              {socialProof}
             </span>
           </div>
 
@@ -95,6 +98,7 @@ export default function Hero() {
               priority
               sizes="(max-width: 640px) 240px, 280px"
               className="object-cover"
+              unoptimized={imageUrl.startsWith("http")}
             />
           </div>
 
@@ -137,7 +141,7 @@ export default function Hero() {
             <div className="inline-flex items-center gap-2 bg-white border border-[#E5E2DC] px-3.5 py-1.5 rounded-full shadow-2xs w-fit mb-5">
               <span className="text-amber-500 text-xs">★</span>
               <span className="font-label-caps text-[10px] tracking-[0.15em] text-primary font-semibold">
-                {translations.socialProof.batchSoldOut[language]}
+                {socialProof}
               </span>
               <span className="text-on-surface-variant/40 text-xs">·</span>
               <span className="font-label-caps text-[10px] tracking-[0.14em] text-on-surface-variant">
@@ -180,6 +184,7 @@ export default function Hero() {
                 priority
                 sizes="50vw"
                 className="object-cover"
+                unoptimized={imageUrl.startsWith("http")}
               />
             </div>
           </div>

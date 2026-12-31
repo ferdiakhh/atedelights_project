@@ -8,7 +8,7 @@ import { translations } from "@/data/translations";
 
 export default function Footer() {
   const { language } = useLanguage();
-  const { settings, whatsappNumber, instagramHandle } = useStore();
+  const { content, settings, whatsappNumber, instagramHandle } = useStore();
   const t = translations.footer;
   const paymentT = translations.payment;
 
@@ -17,6 +17,14 @@ export default function Footer() {
 
   const operatingHoursText =
     settings.operatingHours?.[language] || t.hours[language];
+
+  const paymentMethodsList = (content.howToOrder?.paymentMethods || [])
+    .map((m) => m.replace(/\s*\([^)]*\)\s*/g, "").trim())
+    .filter(Boolean);
+  const paymentMethodsText =
+    paymentMethodsList.length > 0
+      ? paymentMethodsList.join(" · ")
+      : "BSI · GoPay · ShopeePay";
 
   const waText = isBatchClosed
     ? language === "en"
@@ -93,7 +101,7 @@ export default function Footer() {
           </a>
           <p className="mt-3 opacity-85 leading-relaxed">{operatingHoursText}</p>
           <p className="opacity-80 text-[13px]">
-            {paymentT.label[language]}: BSI · GoPay · ShopeePay
+            {paymentT.label[language]}: {paymentMethodsText}
           </p>
         </div>
 

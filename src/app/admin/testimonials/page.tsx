@@ -150,7 +150,7 @@ export default function AdminTestimonialsPage() {
       } else {
         alert(data.message || "Gagal mengunggah foto.");
       }
-    } catch (err) {
+    } catch {
       alert("Terjadi kesalahan saat mengunggah foto.");
     } finally {
       if (field === "imageUrl") setUploadingProductImg(false);
@@ -162,19 +162,42 @@ export default function AdminTestimonialsPage() {
     e.preventDefault();
     setSaving(true);
 
+    const payload: Partial<DBTestimonial> = {
+      ...formData,
+      location: {
+        id: formData.location?.id?.trim() || "",
+        en: formData.location?.en?.trim() || formData.location?.id?.trim() || "",
+      },
+      customerReview: {
+        id: formData.customerReview?.id?.trim() || "",
+        en:
+          formData.customerReview?.en?.trim() ||
+          formData.customerReview?.id?.trim() ||
+          "",
+      },
+      orderDetails: {
+        id: formData.orderDetails?.id?.trim() || "",
+        en:
+          formData.orderDetails?.en?.trim() ||
+          formData.orderDetails?.id?.trim() ||
+          "",
+      },
+      displayOrder: Number(formData.displayOrder) || 1,
+    };
+
     try {
       let res;
       if (editingTesti) {
         res = await fetch(`/api/testimonials/${editingTesti.id}`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(formData),
+          body: JSON.stringify(payload),
         });
       } else {
         res = await fetch("/api/testimonials", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(formData),
+          body: JSON.stringify(payload),
         });
       }
 
@@ -190,7 +213,7 @@ export default function AdminTestimonialsPage() {
       } else {
         alert(data.message || "Gagal menyimpan ulasan.");
       }
-    } catch (err) {
+    } catch {
       alert("Terjadi kesalahan saat menyimpan data.");
     } finally {
       setSaving(false);
@@ -471,8 +494,7 @@ export default function AdminTestimonialsPage() {
                   </label>
                   <input
                     type="text"
-                    required
-                    placeholder="e.g. VERIFIED ORDER · SOUTH JAKARTA"
+                    placeholder="e.g. VERIFIED ORDER · SOUTH JAKARTA (opsional)"
                     value={formData.location?.en || ""}
                     onChange={(e) =>
                       setFormData({
@@ -488,45 +510,110 @@ export default function AdminTestimonialsPage() {
                 </div>
               </div>
 
-              {/* Review Text Quote */}
-              <div>
-                <label className="block text-xs font-semibold text-neutral-700 uppercase tracking-wider mb-1.5">
-                  Teks Ulasan / Pujian Pelanggan (Indonesia)
-                </label>
-                <textarea
-                  rows={2}
-                  required
-                  placeholder="misal: Min, basque cheesecake-nya beneran melting banget tengahnya!"
-                  value={formData.customerReview?.id || ""}
-                  onChange={(e) =>
-                    setFormData({
-                      ...formData,
-                      customerReview: {
-                        en: formData.customerReview?.en || "",
-                        id: e.target.value,
-                      },
-                    })
-                  }
-                  className="w-full px-3 py-2 bg-[#FAF9F6] border border-[#D1CDC7] rounded-lg text-xs text-neutral-900 focus:outline-none focus:border-primary"
-                />
+              {/* Review Text Quote (ID & EN) */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-semibold text-neutral-700 uppercase tracking-wider mb-1.5">
+                    Teks Ulasan / Pujian (Indonesia) *
+                  </label>
+                  <textarea
+                    rows={3}
+                    required
+                    placeholder="misal: Min, basque cheesecake-nya beneran melting banget tengahnya!"
+                    value={formData.customerReview?.id || ""}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        customerReview: {
+                          en: formData.customerReview?.en || "",
+                          id: e.target.value,
+                        },
+                      })
+                    }
+                    className="w-full px-3 py-2 bg-[#FAF9F6] border border-[#D1CDC7] rounded-lg text-xs text-neutral-900 focus:outline-none focus:border-primary"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-neutral-700 uppercase tracking-wider mb-1.5">
+                    Customer Review Quote (English)
+                  </label>
+                  <textarea
+                    rows={3}
+                    placeholder="e.g. The Basque cheesecake center is so velvety and melting! (kosongkan = ikuti ID)"
+                    value={formData.customerReview?.en || ""}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        customerReview: {
+                          en: e.target.value,
+                          id: formData.customerReview?.id || "",
+                        },
+                      })
+                    }
+                    className="w-full px-3 py-2 bg-[#FAF9F6] border border-[#D1CDC7] rounded-lg text-xs text-neutral-900 focus:outline-none focus:border-primary"
+                  />
+                </div>
               </div>
 
-              {/* Order Details & Courier info */}
-              <div>
+              {/* Order Details & Courier info (ID & EN) */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-semibold text-neutral-700 uppercase tracking-wider mb-1.5">
+                    Detail Pesanan & Pengiriman (Indonesia)
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="misal: Pesanan: 1x Basque Cheesecake · Kurir Instan"
+                    value={formData.orderDetails?.id || ""}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        orderDetails: {
+                          en: formData.orderDetails?.en || "",
+                          id: e.target.value,
+                        },
+                      })
+                    }
+                    className="w-full px-3 py-2 bg-[#FAF9F6] border border-[#D1CDC7] rounded-lg text-xs text-neutral-900 focus:outline-none focus:border-primary"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-neutral-700 uppercase tracking-wider mb-1.5">
+                    Order Details & Delivery (English)
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="e.g. Ordered: 1x Basque Cheesecake · Instant Courier (kosongkan = ikuti ID)"
+                    value={formData.orderDetails?.en || ""}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        orderDetails: {
+                          en: e.target.value,
+                          id: formData.orderDetails?.id || "",
+                        },
+                      })
+                    }
+                    className="w-full px-3 py-2 bg-[#FAF9F6] border border-[#D1CDC7] rounded-lg text-xs text-neutral-900 focus:outline-none focus:border-primary"
+                  />
+                </div>
+              </div>
+
+              {/* Display Order */}
+              <div className="max-w-xs">
                 <label className="block text-xs font-semibold text-neutral-700 uppercase tracking-wider mb-1.5">
-                  Detail Pesanan & Pengiriman
+                  Urutan Slide Carousel
                 </label>
                 <input
-                  type="text"
-                  placeholder="misal: Pesanan: 1x Basque Cheesecake (Whole 16cm) · Kurir Instan"
-                  value={formData.orderDetails?.id || ""}
+                  type="number"
+                  min={1}
+                  value={formData.displayOrder ?? 1}
                   onChange={(e) =>
                     setFormData({
                       ...formData,
-                      orderDetails: {
-                        en: formData.orderDetails?.en || "",
-                        id: e.target.value,
-                      },
+                      displayOrder: Math.max(1, Number(e.target.value) || 1),
                     })
                   }
                   className="w-full px-3 py-2 bg-[#FAF9F6] border border-[#D1CDC7] rounded-lg text-xs text-neutral-900 focus:outline-none focus:border-primary"

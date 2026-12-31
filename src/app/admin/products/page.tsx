@@ -31,8 +31,11 @@ export default function AdminProductsPage() {
     isVisible: true,
   });
 
-  const [tastingNotesInput, setTastingNotesInput] = useState("");
-  const [ingredientsInput, setIngredientsInput] = useState("");
+  const [modalLang, setModalLang] = useState<"id" | "en">("id");
+  const [tastingNotesInputId, setTastingNotesInputId] = useState("");
+  const [tastingNotesInputEn, setTastingNotesInputEn] = useState("");
+  const [ingredientsInputId, setIngredientsInputId] = useState("");
+  const [ingredientsInputEn, setIngredientsInputEn] = useState("");
 
   useEffect(() => {
     loadProducts();
@@ -60,6 +63,7 @@ export default function AdminProductsPage() {
 
   const handleOpenAdd = () => {
     setEditingProduct(null);
+    setModalLang("id");
     setFormData({
       name: "",
       price: "",
@@ -80,25 +84,51 @@ export default function AdminProductsPage() {
       isAvailable: true,
       isVisible: true,
     });
-    setTastingNotesInput("");
-    setIngredientsInput("");
+    setTastingNotesInputId("");
+    setTastingNotesInputEn("");
+    setIngredientsInputId("");
+    setIngredientsInputEn("");
     setIsModalOpen(true);
   };
 
   const handleOpenEdit = (p: DBProduct) => {
     setEditingProduct(p);
+    setModalLang("id");
     setFormData({
       ...p,
-      description: { ...p.description },
-      fullDescription: { ...p.fullDescription },
-      tastingNotes: { ...p.tastingNotes },
-      ingredients: { ...p.ingredients },
-      servingGuide: { ...p.servingGuide },
-      options: p.options ? [...p.options] : [],
+      description: { en: p.description?.en || "", id: p.description?.id || "" },
+      fullDescription: {
+        en: p.fullDescription?.en || "",
+        id: p.fullDescription?.id || "",
+      },
+      tastingNotes: {
+        en: [...(p.tastingNotes?.en || [])],
+        id: [...(p.tastingNotes?.id || [])],
+      },
+      ingredients: {
+        en: [...(p.ingredients?.en || [])],
+        id: [...(p.ingredients?.id || [])],
+      },
+      servingGuide: {
+        en: p.servingGuide?.en || "",
+        id: p.servingGuide?.id || "",
+      },
+      options: p.options
+        ? p.options.map((opt) => ({
+            ...opt,
+            name: { en: opt.name?.en || "", id: opt.name?.id || "" },
+            description: {
+              en: opt.description?.en || "",
+              id: opt.description?.id || "",
+            },
+          }))
+        : [],
       isVisible: p.isVisible ?? true,
     });
-    setTastingNotesInput((p.tastingNotes?.id || []).join(", "));
-    setIngredientsInput((p.ingredients?.id || []).join(", "));
+    setTastingNotesInputId((p.tastingNotes?.id || []).join(", "));
+    setTastingNotesInputEn((p.tastingNotes?.en || []).join(", "));
+    setIngredientsInputId((p.ingredients?.id || []).join(", "));
+    setIngredientsInputEn((p.ingredients?.en || []).join(", "));
     setIsModalOpen(true);
   };
 
@@ -195,7 +225,7 @@ export default function AdminProductsPage() {
       } else {
         alert(data.message || "Gagal mengunggah foto.");
       }
-    } catch (err) {
+    } catch {
       alert("Terjadi kesalahan saat mengunggah foto.");
     } finally {
       setUploadingImage(false);
@@ -218,7 +248,7 @@ export default function AdminProductsPage() {
 
   const handleUpdateOption = (
     index: number,
-    field: "name_id" | "name_en" | "price" | "desc_id",
+    field: "name_id" | "name_en" | "price" | "desc_id" | "desc_en",
     val: string
   ) => {
     setFormData((prev) => {
@@ -229,12 +259,12 @@ export default function AdminProductsPage() {
       if (field === "name_id") {
         opts[index] = {
           ...currentOpt,
-          name: { en: currentOpt.name?.en || val, id: val },
+          name: { en: currentOpt.name?.en ?? "", id: val },
         };
       } else if (field === "name_en") {
         opts[index] = {
           ...currentOpt,
-          name: { en: val, id: currentOpt.name?.id || val },
+          name: { en: val, id: currentOpt.name?.id ?? "" },
         };
       } else if (field === "price") {
         opts[index] = {
@@ -244,7 +274,12 @@ export default function AdminProductsPage() {
       } else if (field === "desc_id") {
         opts[index] = {
           ...currentOpt,
-          description: { en: currentOpt.description?.en || val, id: val },
+          description: { en: currentOpt.description?.en ?? "", id: val },
+        };
+      } else if (field === "desc_en") {
+        opts[index] = {
+          ...currentOpt,
+          description: { en: val, id: currentOpt.description?.id ?? "" },
         };
       }
 
@@ -268,27 +303,59 @@ export default function AdminProductsPage() {
 
     setSaving(true);
 
-    // Process tasting notes & ingredients
-    const tNotes = tastingNotesInput
+    // Process bilingual tasting notes & ingredients (graceful fallback EN -> ID)
+    const tNotesId = tastingNotesInputId
       .split(",")
       .map((s) => s.trim())
       .filter(Boolean);
-    const ingrs = ingredientsInput
+    const tNotesEnRaw = tastingNotesInputEn
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const ingrsId = ingredientsInputId
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const ingrsEnRaw = ingredientsInputEn
       .split(",")
       .map((s) => s.trim())
       .filter(Boolean);
 
+    const descId = formData.description?.id?.trim() || "";
+    const descEn = formData.description?.en?.trim() || descId;
+    const fullDescId = formData.fullDescription?.id?.trim() || "";
+    const fullDescEn = formData.fullDescription?.en?.trim() || fullDescId;
+    const servingId = formData.servingGuide?.id?.trim() || "";
+    const servingEn = formData.servingGuide?.en?.trim() || servingId;
+
+    const normalizedOptions = (formData.options || []).map((opt) => {
+      const optNameId = opt.name?.id?.trim() || opt.name?.en?.trim() || "";
+      const optNameEn = opt.name?.en?.trim() || optNameId;
+      const optDescId =
+        opt.description?.id?.trim() || opt.description?.en?.trim() || "";
+      const optDescEn = opt.description?.en?.trim() || optDescId;
+      return {
+        ...opt,
+        name: { id: optNameId, en: optNameEn },
+        description: { id: optDescId, en: optDescEn },
+      };
+    });
+
     const payload: Partial<DBProduct> = {
       ...formData,
       isVisible: formData.isVisible ?? true,
+      description: { id: descId, en: descEn },
+      fullDescription: { id: fullDescId, en: fullDescEn },
       tastingNotes: {
-        en: tNotes,
-        id: tNotes,
+        id: tNotesId.length > 0 ? tNotesId : tNotesEnRaw,
+        en: tNotesEnRaw.length > 0 ? tNotesEnRaw : tNotesId,
       },
       ingredients: {
-        en: ingrs,
-        id: ingrs,
+        id: ingrsId.length > 0 ? ingrsId : ingrsEnRaw,
+        en: ingrsEnRaw.length > 0 ? ingrsEnRaw : ingrsId,
       },
+      servingGuide: { id: servingId, en: servingEn },
+      options: normalizedOptions,
     };
 
     try {
@@ -319,7 +386,7 @@ export default function AdminProductsPage() {
       } else {
         alert(data.message || "Gagal menyimpan produk.");
       }
-    } catch (err) {
+    } catch {
       alert("Terjadi kesalahan saat menyimpan data.");
     } finally {
       setSaving(false);
@@ -757,30 +824,131 @@ export default function AdminProductsPage() {
                 </div>
               </div>
 
+              {/* Full Descriptions (ID & EN) */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-semibold text-neutral-700 uppercase tracking-wider mb-1.5">
+                    Deskripsi Lengkap (Indonesia)
+                  </label>
+                  <textarea
+                    rows={3}
+                    placeholder="Ceritakan detail tekstur, aroma, dan keistimewaan kue ini di laci detail produk..."
+                    value={formData.fullDescription?.id || ""}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        fullDescription: {
+                          en: formData.fullDescription?.en ?? "",
+                          id: e.target.value,
+                        },
+                      })
+                    }
+                    className="w-full px-3 py-2 bg-[#FAF9F6] border border-[#D1CDC7] rounded-lg text-xs text-neutral-900 focus:outline-none focus:border-primary leading-relaxed"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-neutral-700 uppercase tracking-wider mb-1.5">
+                    Deskripsi Lengkap (English)
+                  </label>
+                  <textarea
+                    rows={3}
+                    placeholder="Full story, texture, and flavor notes shown in product drawer (blank = fallback to ID)"
+                    value={formData.fullDescription?.en || ""}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        fullDescription: {
+                          en: e.target.value,
+                          id: formData.fullDescription?.id ?? "",
+                        },
+                      })
+                    }
+                    className="w-full px-3 py-2 bg-[#FAF9F6] border border-[#D1CDC7] rounded-lg text-xs text-neutral-900 focus:outline-none focus:border-primary leading-relaxed"
+                  />
+                </div>
+              </div>
+
+              {/* Language Toggle for Detailed Bilingual Fields */}
+              <div className="pt-2 border-t border-[#E5E2DC] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <span className="text-xs font-bold text-neutral-800 block">
+                    Detail Bilingual (Rasa, Bahan, Penyajian & Varian)
+                  </span>
+                  <span className="text-[11px] text-neutral-500">
+                    Pilih bahasa editor. Jika kolom English dikosongkan, otomatis mengikuti teks Indonesia saat disimpan.
+                  </span>
+                </div>
+                <div className="inline-flex rounded-lg border border-[#D1CDC7] bg-[#FAF9F6] p-0.5 self-start sm:self-auto flex-shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setModalLang("id")}
+                    className={`px-3 py-1.5 rounded-md text-[11px] font-semibold transition-all cursor-pointer ${
+                      modalLang === "id"
+                        ? "bg-primary text-white shadow-xs"
+                        : "text-neutral-600 hover:text-neutral-900"
+                    }`}
+                  >
+                    Bahasa Indonesia (ID)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setModalLang("en")}
+                    className={`px-3 py-1.5 rounded-md text-[11px] font-semibold transition-all cursor-pointer ${
+                      modalLang === "en"
+                        ? "bg-primary text-white shadow-xs"
+                        : "text-neutral-600 hover:text-neutral-900"
+                    }`}
+                  >
+                    English (EN)
+                  </button>
+                </div>
+              </div>
+
               {/* Tasting Notes & Ingredients */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-semibold text-neutral-700 uppercase tracking-wider mb-1.5">
-                    Karakter Rasa (Pisahkan dengan Koma)
+                    Karakter Rasa ({modalLang.toUpperCase()}) · Pisahkan Koma
                   </label>
                   <input
                     type="text"
-                    placeholder="misal: Molten Velvet Center, Scorched Caramel Crust"
-                    value={tastingNotesInput}
-                    onChange={(e) => setTastingNotesInput(e.target.value)}
+                    placeholder={
+                      modalLang === "id"
+                        ? "misal: Tengah Lumer Lembut, Kerak Karamel"
+                        : "e.g. Molten Velvet Center, Scorched Caramel Crust"
+                    }
+                    value={
+                      modalLang === "id" ? tastingNotesInputId : tastingNotesInputEn
+                    }
+                    onChange={(e) =>
+                      modalLang === "id"
+                        ? setTastingNotesInputId(e.target.value)
+                        : setTastingNotesInputEn(e.target.value)
+                    }
                     className="w-full px-3 py-2 bg-[#FAF9F6] border border-[#D1CDC7] rounded-lg text-xs text-neutral-900 focus:outline-none focus:border-primary"
                   />
                 </div>
 
                 <div>
                   <label className="block text-xs font-semibold text-neutral-700 uppercase tracking-wider mb-1.5">
-                    Bahan Halal Utama (Pisahkan dengan Koma)
+                    Bahan Halal Utama ({modalLang.toUpperCase()}) · Pisahkan Koma
                   </label>
                   <input
                     type="text"
-                    placeholder="misal: French Cream Cheese, Free-Range Eggs"
-                    value={ingredientsInput}
-                    onChange={(e) => setIngredientsInput(e.target.value)}
+                    placeholder={
+                      modalLang === "id"
+                        ? "misal: Cream Cheese Halal, Telur Pilihan"
+                        : "e.g. Halal Cream Cheese, Free-Range Eggs"
+                    }
+                    value={
+                      modalLang === "id" ? ingredientsInputId : ingredientsInputEn
+                    }
+                    onChange={(e) =>
+                      modalLang === "id"
+                        ? setIngredientsInputId(e.target.value)
+                        : setIngredientsInputEn(e.target.value)
+                    }
                     className="w-full px-3 py-2 bg-[#FAF9F6] border border-[#D1CDC7] rounded-lg text-xs text-neutral-900 focus:outline-none focus:border-primary"
                   />
                 </div>
@@ -790,18 +958,30 @@ export default function AdminProductsPage() {
               <div>
                 <label className="block text-xs font-semibold text-neutral-700 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
                   <span>🍽️</span>
-                  <span>Saran Penyajian & Penyimpanan</span>
+                  <span>
+                    Saran Penyajian & Penyimpanan ({modalLang.toUpperCase()})
+                  </span>
                 </label>
                 <textarea
                   rows={2}
-                  placeholder="misal: Paling nikmat dinikmati saat dingin, atau diamkan 10–15 menit di suhu ruang. Tahan hingga 4 hari di dalam kulkas."
-                  value={formData.servingGuide?.id || ""}
+                  placeholder={
+                    modalLang === "id"
+                      ? "misal: Paling nikmat dinikmati saat dingin, atau diamkan 10–15 menit di suhu ruang. Tahan hingga 4 hari di dalam kulkas."
+                      : "e.g. Best enjoyed chilled or rested 10–15 mins at room temperature. Keeps up to 4 days refrigerated."
+                  }
+                  value={formData.servingGuide?.[modalLang] || ""}
                   onChange={(e) =>
                     setFormData({
                       ...formData,
                       servingGuide: {
-                        en: formData.servingGuide?.en || e.target.value,
-                        id: e.target.value,
+                        en:
+                          modalLang === "en"
+                            ? e.target.value
+                            : formData.servingGuide?.en ?? "",
+                        id:
+                          modalLang === "id"
+                            ? e.target.value
+                            : formData.servingGuide?.id ?? "",
                       },
                     })
                   }
@@ -817,7 +997,7 @@ export default function AdminProductsPage() {
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
                     <label className="block text-xs font-semibold text-neutral-800 uppercase tracking-wider">
-                      Pilihan Ukuran & Porsi (Varian)
+                      Pilihan Ukuran & Porsi (Varian · {modalLang.toUpperCase()})
                     </label>
                     <p className="text-[11px] text-neutral-500">
                       Varian ini akan tampil sebagai kartu pilihan saat pelanggan mengklik kue di etalase depan.
@@ -847,7 +1027,7 @@ export default function AdminProductsPage() {
                       >
                         <div className="flex items-center justify-between gap-2 border-b border-[#E5E2DC] pb-2">
                           <span className="text-[10.5px] font-bold text-primary uppercase tracking-wider">
-                            Varian #{idx + 1}
+                            Varian #{idx + 1} · {modalLang.toUpperCase()}
                           </span>
                           {(formData.options || []).length > 1 && (
                             <button
@@ -863,15 +1043,23 @@ export default function AdminProductsPage() {
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                           <div>
                             <label className="text-[10px] font-semibold text-neutral-700 uppercase block mb-1">
-                              Nama Varian / Porsi *
+                              Nama Varian / Porsi ({modalLang.toUpperCase()}) {modalLang === "id" ? "*" : ""}
                             </label>
                             <input
                               type="text"
-                              required
-                              placeholder="misal: Per Potong (Single Slice) atau Kotak Isi 6"
-                              value={opt.name?.id || ""}
+                              required={modalLang === "id"}
+                              placeholder={
+                                modalLang === "id"
+                                  ? "misal: Per Potong (Single Slice) atau Kotak Isi 6"
+                                  : "e.g. Single Slice or Box of 6 (blank = fallback to ID)"
+                              }
+                              value={opt.name?.[modalLang] || ""}
                               onChange={(e) =>
-                                handleUpdateOption(idx, "name_id", e.target.value)
+                                handleUpdateOption(
+                                  idx,
+                                  modalLang === "id" ? "name_id" : "name_en",
+                                  e.target.value
+                                )
                               }
                               className="w-full px-2.5 py-1.5 bg-white border border-[#D1CDC7] rounded-md text-xs text-neutral-900 focus:outline-none focus:border-primary"
                             />
@@ -896,14 +1084,22 @@ export default function AdminProductsPage() {
 
                         <div>
                           <label className="text-[10px] font-semibold text-neutral-700 uppercase block mb-1">
-                            Keterangan Kemasan / Jumlah Porsi
+                            Keterangan Kemasan / Jumlah Porsi ({modalLang.toUpperCase()})
                           </label>
                           <input
                             type="text"
-                            placeholder="misal: Dikemas rapi dalam kotak individual atau Cocok untuk 6–8 porsi"
-                            value={opt.description?.id || ""}
+                            placeholder={
+                              modalLang === "id"
+                                ? "misal: Dikemas rapi dalam kotak individual atau Cocok untuk 6–8 porsi"
+                                : "e.g. Neatly packed in individual box (blank = fallback to ID)"
+                            }
+                            value={opt.description?.[modalLang] || ""}
                             onChange={(e) =>
-                              handleUpdateOption(idx, "desc_id", e.target.value)
+                              handleUpdateOption(
+                                idx,
+                                modalLang === "id" ? "desc_id" : "desc_en",
+                                e.target.value
+                              )
                             }
                             className="w-full px-2.5 py-1.5 bg-white border border-[#D1CDC7] rounded-md text-xs text-neutral-900 focus:outline-none focus:border-primary"
                           />

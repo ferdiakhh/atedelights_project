@@ -5,11 +5,14 @@ import Link from "next/link";
 import Image from "next/image";
 import { useLanguage } from "@/context/LanguageContext";
 import { useStore } from "@/context/StoreContext";
+import { useCart } from "@/context/CartContext";
 import { translations } from "@/data/translations";
+import CartDrawer from "@/components/CartDrawer";
 
 export default function Navbar() {
   const { language, setLanguage } = useLanguage();
   const { settings, whatsappNumber, instagramHandle } = useStore();
+  const { totalItems, setIsCartOpen } = useCart();
   const t = translations.nav;
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
@@ -17,15 +20,24 @@ export default function Navbar() {
   const isBatchClosed = activeBatch?.status === "closed";
   const cleanIgHandle = instagramHandle.replace(/^@/, "");
 
-  // Lock body scroll when mobile menu is open
+  // Ref-counted body scroll lock when mobile menu is open
   useEffect(() => {
-    if (isMobileMenuOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
+    if (!isMobileMenuOpen) return;
+    const prevCount = Number(document.body.dataset.scrollLocks || "0");
+    document.body.dataset.scrollLocks = String(prevCount + 1);
+    document.body.style.overflow = "hidden";
+
     return () => {
-      document.body.style.overflow = "";
+      const nextCount = Math.max(
+        0,
+        Number(document.body.dataset.scrollLocks || "1") - 1
+      );
+      if (nextCount === 0) {
+        delete document.body.dataset.scrollLocks;
+        document.body.style.overflow = "";
+      } else {
+        document.body.dataset.scrollLocks = String(nextCount);
+      }
     };
   }, [isMobileMenuOpen]);
 
@@ -242,9 +254,9 @@ export default function Navbar() {
             </div>
 
             {/* Right Controls */}
-            <div className="flex items-center justify-end gap-3 sm:gap-4 lg:gap-6 md:w-1/3">
+            <div className="flex items-center justify-end gap-1.5 sm:gap-3.5 lg:gap-5 md:w-1/3">
               {/* Location Badge (Always 1 Line) */}
-              <span className="hidden lg:block font-label-caps text-[11px] tracking-[0.18em] text-on-surface whitespace-nowrap flex-shrink-0">
+              <span className="hidden xl:block font-label-caps text-[11px] tracking-[0.18em] text-on-surface whitespace-nowrap flex-shrink-0">
                 {t.location}
               </span>
 
@@ -252,7 +264,7 @@ export default function Navbar() {
               <div className="flex items-center font-label-caps text-[10px] sm:text-[11px] tracking-wider text-on-surface-variant flex-shrink-0">
                 <button
                   onClick={() => setLanguage("id")}
-                  className={`hover:text-primary transition-colors cursor-pointer py-1 px-1 ${
+                  className={`hover:text-primary transition-colors cursor-pointer py-1 px-0.5 sm:px-1 ${
                     language === "id"
                       ? "font-bold text-primary"
                       : "opacity-40 hover:opacity-80"
@@ -264,7 +276,7 @@ export default function Navbar() {
                 <span className="opacity-25 text-[9px] mx-0.5">/</span>
                 <button
                   onClick={() => setLanguage("en")}
-                  className={`hover:text-primary transition-colors cursor-pointer py-1 px-1 ${
+                  className={`hover:text-primary transition-colors cursor-pointer py-1 px-0.5 sm:px-1 ${
                     language === "en"
                       ? "font-bold text-primary"
                       : "opacity-40 hover:opacity-80"
@@ -274,6 +286,30 @@ export default function Navbar() {
                   EN
                 </button>
               </div>
+
+              {/* Order Bag Button (Desktop & Mobile) */}
+              <button
+                type="button"
+                onClick={() => {
+                  setIsMobileMenuOpen(false);
+                  setIsCartOpen(true);
+                }}
+                className="relative p-1.5 sm:p-2 rounded-full text-on-surface hover:text-primary hover:bg-[#eae7e4]/60 active:scale-95 transition-all cursor-pointer flex items-center justify-center flex-shrink-0"
+                aria-label={
+                  language === "id"
+                    ? `Buka keranjang pesanan (${totalItems} item)`
+                    : `Open order bag (${totalItems} items)`
+                }
+              >
+                <span className="material-symbols-outlined text-[21px] sm:text-[22px]">
+                  shopping_bag
+                </span>
+                {totalItems > 0 && (
+                  <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-primary text-[#F9F8F5] text-[10px] font-bold flex items-center justify-center leading-none shadow-xs">
+                    {totalItems > 99 ? "99+" : totalItems}
+                  </span>
+                )}
+              </button>
 
               {/* Desktop Full CTA Button */}
               <a
@@ -290,7 +326,7 @@ export default function Navbar() {
                 href={waCtaLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex md:hidden bg-primary text-white font-label-caps text-[10px] tracking-[0.2em] px-3.5 py-1.5 rounded-full shadow-2xs hover:opacity-90 active:scale-95 transition-all whitespace-nowrap flex-shrink-0"
+                className="flex md:hidden bg-primary text-white font-label-caps text-[9.5px] sm:text-[10px] tracking-[0.14em] sm:tracking-[0.2em] px-2.5 sm:px-3.5 py-1.5 rounded-full shadow-2xs hover:opacity-90 active:scale-95 transition-all whitespace-nowrap flex-shrink-0"
               >
                 {t.shortCta[language]}
               </a>
@@ -413,6 +449,9 @@ export default function Navbar() {
           </div>
         </div>
       )}
+
+      {/* Site-Wide Multi-Item Order Bag Drawer & Floating Pill */}
+      <CartDrawer />
     </>
   );
 }

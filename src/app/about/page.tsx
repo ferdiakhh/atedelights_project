@@ -15,6 +15,9 @@ export default function AboutPage() {
 
   const aboutData = content.about;
   const hampersWaMessage = t.hampersWaMessage(language);
+  const ingredientsImage =
+    aboutData.ingredientsImage || "/images/about_ingredients.jpg";
+  const hampersImage = aboutData.hampersImage || "/images/about_hampers.jpg";
 
   return (
     <>
@@ -166,11 +169,12 @@ export default function AboutPage() {
             {/* Ingredients Photo */}
             <div className="lg:col-span-6 relative h-[360px] sm:h-[440px] rounded-2xl overflow-hidden border border-[#E5E2DC] bg-white shadow-sm">
               <Image
-                src="/images/about_ingredients.jpg"
+                src={ingredientsImage}
                 alt="Artisanal halal pastry ingredients: premium cream cheese, cultured butter, farm eggs, and pure chocolate."
                 fill
                 sizes="(max-width: 1024px) 100vw, 50vw"
                 className="object-cover"
+                unoptimized={ingredientsImage.startsWith("http")}
               />
             </div>
 
@@ -235,11 +239,12 @@ export default function AboutPage() {
           <div className="bg-white border border-[#E5E2DC] rounded-3xl p-6 sm:p-10 lg:p-12 shadow-sm overflow-hidden grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             <div className="lg:col-span-5 relative h-[300px] sm:h-[360px] rounded-2xl overflow-hidden border border-[#E5E2DC] bg-[#FAF9F6]">
               <Image
-                src="/images/about_hampers.jpg"
+                src={hampersImage}
                 alt="Bespoke celebration cake and gift box tied with cobalt ribbon by Ate Cake Delights."
                 fill
                 sizes="(max-width: 1024px) 100vw, 40vw"
                 className="object-cover"
+                unoptimized={hampersImage.startsWith("http")}
               />
             </div>
 

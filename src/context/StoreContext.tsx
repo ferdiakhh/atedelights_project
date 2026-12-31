@@ -116,13 +116,165 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
             setContent((prev) => ({
               ...prev,
               ...incoming,
-              hero: { ...prev.hero, ...(incoming.hero || {}) },
+              hero: {
+                ...prev.hero,
+                ...(incoming.hero || {}),
+                tag: { ...prev.hero.tag, ...(incoming.hero?.tag || {}) },
+                titleLine1: {
+                  ...prev.hero.titleLine1,
+                  ...(incoming.hero?.titleLine1 || {}),
+                },
+                titleLine2: {
+                  ...prev.hero.titleLine2,
+                  ...(incoming.hero?.titleLine2 || {}),
+                },
+                desc: { ...prev.hero.desc, ...(incoming.hero?.desc || {}) },
+                exploreBtn: {
+                  ...prev.hero.exploreBtn,
+                  ...(incoming.hero?.exploreBtn || {}),
+                },
+                chatBtn: {
+                  ...prev.hero.chatBtn,
+                  ...(incoming.hero?.chatBtn || {}),
+                },
+                socialProof: {
+                  ...prev.hero.socialProof,
+                  ...(incoming.hero?.socialProof || {}),
+                },
+              },
               howToOrder: {
                 ...prev.howToOrder,
                 ...(incoming.howToOrder || {}),
+                badge: {
+                  ...prev.howToOrder.badge,
+                  ...(incoming.howToOrder?.badge || {}),
+                },
+                quote: {
+                  ...prev.howToOrder.quote,
+                  ...(incoming.howToOrder?.quote || {}),
+                },
+                step1Title: {
+                  ...prev.howToOrder.step1Title,
+                  ...(incoming.howToOrder?.step1Title || {}),
+                },
+                step1Desc: {
+                  ...prev.howToOrder.step1Desc,
+                  ...(incoming.howToOrder?.step1Desc || {}),
+                },
+                step2Title: {
+                  ...prev.howToOrder.step2Title,
+                  ...(incoming.howToOrder?.step2Title || {}),
+                },
+                step2Desc: {
+                  ...prev.howToOrder.step2Desc,
+                  ...(incoming.howToOrder?.step2Desc || {}),
+                },
+                step3Title: {
+                  ...prev.howToOrder.step3Title,
+                  ...(incoming.howToOrder?.step3Title || {}),
+                },
+                step3Desc: {
+                  ...prev.howToOrder.step3Desc,
+                  ...(incoming.howToOrder?.step3Desc || {}),
+                },
+                cta: {
+                  ...prev.howToOrder.cta,
+                  ...(incoming.howToOrder?.cta || {}),
+                },
+                imageUrl:
+                  incoming.howToOrder?.imageUrl || prev.howToOrder.imageUrl,
+                imageAlt:
+                  incoming.howToOrder?.imageAlt || prev.howToOrder.imageAlt,
+                paymentMethods:
+                  incoming.howToOrder?.paymentMethods ??
+                  prev.howToOrder.paymentMethods,
               },
-              about: { ...prev.about, ...(incoming.about || {}) },
-              atelier: { ...prev.atelier, ...(incoming.atelier || {}) },
+              customCake: {
+                ...prev.customCake,
+                ...(incoming.customCake || {}),
+                enabled:
+                  incoming.customCake?.enabled ?? prev.customCake.enabled,
+                tag: {
+                  ...prev.customCake.tag,
+                  ...(incoming.customCake?.tag || {}),
+                },
+                title: {
+                  ...prev.customCake.title,
+                  ...(incoming.customCake?.title || {}),
+                },
+                subtitle: {
+                  ...prev.customCake.subtitle,
+                  ...(incoming.customCake?.subtitle || {}),
+                },
+                note: {
+                  ...prev.customCake.note,
+                  ...(incoming.customCake?.note || {}),
+                },
+                cta: {
+                  ...prev.customCake.cta,
+                  ...(incoming.customCake?.cta || {}),
+                },
+                items: incoming.customCake?.items ?? prev.customCake.items,
+              },
+              about: {
+                ...prev.about,
+                ...(incoming.about || {}),
+                tag: { ...prev.about.tag, ...(incoming.about?.tag || {}) },
+                title: {
+                  ...prev.about.title,
+                  ...(incoming.about?.title || {}),
+                },
+                lead: { ...prev.about.lead, ...(incoming.about?.lead || {}) },
+                quote: {
+                  ...prev.about.quote,
+                  ...(incoming.about?.quote || {}),
+                },
+                originTitle: {
+                  ...prev.about.originTitle,
+                  ...(incoming.about?.originTitle || {}),
+                },
+                originText1: {
+                  ...prev.about.originText1,
+                  ...(incoming.about?.originText1 || {}),
+                },
+                originText2: {
+                  ...prev.about.originText2,
+                  ...(incoming.about?.originText2 || {}),
+                },
+                hampersTitle: {
+                  ...prev.about.hampersTitle,
+                  ...(incoming.about?.hampersTitle || {}),
+                },
+                hampersDesc: {
+                  ...prev.about.hampersDesc,
+                  ...(incoming.about?.hampersDesc || {}),
+                },
+                ingredientsImage:
+                  incoming.about?.ingredientsImage ||
+                  prev.about.ingredientsImage,
+                hampersImage:
+                  incoming.about?.hampersImage || prev.about.hampersImage,
+              },
+              atelier: {
+                ...prev.atelier,
+                ...(incoming.atelier || {}),
+                badge: {
+                  ...prev.atelier.badge,
+                  ...(incoming.atelier?.badge || {}),
+                },
+                title: {
+                  ...prev.atelier.title,
+                  ...(incoming.atelier?.title || {}),
+                },
+                quote: {
+                  ...prev.atelier.quote,
+                  ...(incoming.atelier?.quote || {}),
+                },
+                desc: {
+                  ...prev.atelier.desc,
+                  ...(incoming.atelier?.desc || {}),
+                },
+              },
             }));
           }
         }

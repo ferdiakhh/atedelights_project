@@ -30,7 +30,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
         if (!data.authenticated && !isLoginPage) {
           router.replace("/admin/login");
         }
-      } catch (err) {
+      } catch {
         if (!isLoginPage) {
           router.replace("/admin/login");
         }
@@ -72,6 +72,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
     { href: "/admin/products", label: "Koleksi Kue & Stok", icon: "🎂" },
     { href: "/admin/content", label: "Konten & Foto Web", icon: "✍️" },
     { href: "/admin/testimonials", label: "Ulasan & Chat WA", icon: "💬" },
+    { href: "/admin/journal", label: "Visual Journal", icon: "📸" },
     { href: "/admin/settings", label: "Pengaturan Toko", icon: "⚙️" },
   ];
 

@@ -28,6 +28,12 @@ export default function AtelierRitual() {
     hto?.step3Title?.[language] || fallback.step3Title[language];
   const step3Desc = hto?.step3Desc?.[language] || fallback.step3Desc[language];
   const cta = hto?.cta?.[language] || fallback.cta[language];
+  const imageUrl = hto?.imageUrl || "/images/products/baby-cheesecake-box.jpg";
+  const imageAlt =
+    hto?.imageAlt ||
+    "Ate Cake Delights freshly baked weekly pre-order bakes";
+  const paymentMethods =
+    hto?.paymentMethods?.length ? hto.paymentMethods : paymentT.methods;
 
   const bName = activeBatch?.name || "PO BATCH";
   const waConsultMessage = isBatchClosed
@@ -57,11 +63,12 @@ export default function AtelierRitual() {
         {/* Visual Storytelling Photo */}
         <div className="h-[360px] sm:h-[440px] lg:h-[520px] relative overflow-hidden rounded-sm shadow-sm">
           <Image
-            src="https://lh3.googleusercontent.com/aida-public/AB6AXuCAPFIHLmP_Y5RAbi5Kai_JGWTYdlO3Az-iBV3P1J8HlZKNaHLrC_oTq4oWCMYJ8DdHXo5UWAFoXhYILltYqsI-2tw3cdIosu3Enj68mTpCwza-P12m-vG3JRi6CBcgtIkLxRpTMHT6CWmhMeHbfczeu2goMH-_kPqOlqYozmQRJQm-At_thlRv1iFu28U18zSRaOC_wuOefTfyclbV6sLb2KmF5TrLc3K1ZFWhfuBSINNrFvU6c5j4uA"
-            alt="Warm black and white photography of professional baker crafting dough with care."
+            src={imageUrl}
+            alt={imageAlt}
             fill
             sizes="(max-width: 1024px) 100vw, 50vw"
             className="object-cover"
+            unoptimized={imageUrl.startsWith("http")}
           />
         </div>
 
@@ -144,7 +151,7 @@ export default function AtelierRitual() {
               {paymentT.label[language]}
             </span>
             <div className="flex flex-wrap gap-2">
-              {paymentT.methods.map((method) => (
+              {paymentMethods.map((method) => (
                 <span
                   key={method}
                   className="bg-white border border-[#E5E2DC] px-3 py-1 rounded-full text-[12px] font-body-md text-on-surface font-medium shadow-2xs"

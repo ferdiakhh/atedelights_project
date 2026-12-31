@@ -72,9 +72,13 @@ export interface DBStoreSettings {
   };
 }
 
-import { DBPageContent, defaultPageContent } from "@/types/content";
+import {
+  DBPageContent,
+  CustomCakeContentItem,
+  defaultPageContent,
+} from "@/types/content";
 export { defaultPageContent };
-export type { DBPageContent };
+export type { DBPageContent, CustomCakeContentItem };
 
 interface LocalStoreSchema {
   products: DBProduct[];
@@ -140,7 +144,7 @@ function getDefaultStore(): LocalStoreSchema {
     id: j.id,
     imageUrl: j.imageUrl,
     imageAlt: j.imageAlt,
-    caption: "",
+    caption: j.caption || "",
     displayOrder: idx + 1,
   }));
 
@@ -455,6 +459,94 @@ export async function deleteTestimonial(id: string): Promise<boolean> {
   return true;
 }
 
+export async function getJournalItems(): Promise<DBJournalItem[]> {
+  if (isSupabaseConfigured()) {
+    const supabase = getSupabaseAdminClient();
+    if (supabase) {
+      const { data, error } = await supabase
+        .from("journal_items")
+        .select("*")
+        .order("display_order", { ascending: true });
+
+      if (!error && data && data.length > 0) {
+        return data.map((item) => ({
+          id: item.id,
+          imageUrl: item.image_url,
+          imageAlt: item.image_alt || "",
+          caption: item.caption || "",
+          displayOrder: item.display_order || 0,
+        }));
+      }
+    }
+  }
+
+  const localJournal = readLocalStore().journal || [];
+  return [...localJournal].sort(
+    (a, b) => (a.displayOrder || 0) - (b.displayOrder || 0)
+  );
+}
+
+export async function saveJournalItem(
+  item: DBJournalItem
+): Promise<DBJournalItem> {
+  const normalized: DBJournalItem = {
+    id: item.id,
+    imageUrl: item.imageUrl,
+    imageAlt: item.imageAlt || "",
+    caption: item.caption || "",
+    displayOrder: typeof item.displayOrder === "number" ? item.displayOrder : 0,
+  };
+
+  if (isSupabaseConfigured()) {
+    const supabase = getSupabaseAdminClient();
+    if (supabase) {
+      const payload = {
+        id: normalized.id,
+        image_url: normalized.imageUrl,
+        image_alt: normalized.imageAlt,
+        caption: normalized.caption || "",
+        display_order: normalized.displayOrder,
+      };
+
+      const { error } = await supabase.from("journal_items").upsert(payload);
+      if (error) console.error("Supabase journal upsert error:", error);
+    }
+  }
+
+  const store = readLocalStore();
+  if (!Array.isArray(store.journal)) {
+    store.journal = [];
+  }
+  const existingIdx = store.journal.findIndex((j) => j.id === normalized.id);
+  if (existingIdx >= 0) {
+    store.journal[existingIdx] = normalized;
+  } else {
+    store.journal.push(normalized);
+  }
+  store.journal.sort((a, b) => (a.displayOrder || 0) - (b.displayOrder || 0));
+  writeLocalStore(store);
+
+  return normalized;
+}
+
+export async function deleteJournalItem(id: string): Promise<boolean> {
+  if (isSupabaseConfigured()) {
+    const supabase = getSupabaseAdminClient();
+    if (supabase) {
+      const { error } = await supabase
+        .from("journal_items")
+        .delete()
+        .eq("id", id);
+      if (error) console.error("Supabase journal delete error:", error);
+    }
+  }
+
+  const store = readLocalStore();
+  store.journal = (store.journal || []).filter((j) => j.id !== id);
+  writeLocalStore(store);
+  return true;
+}
+
 export async function getStoreSettings(): Promise<DBStoreSettings> {
   const defaultBatch: DBActiveBatch = {
     enabled: true,
@@ -540,6 +632,80 @@ export async function saveStoreSettings(
   return settings;
 }
 
+function mergePageContent(
+  base: DBPageContent,
+  incoming?: Partial<DBPageContent> | null
+): DBPageContent {
+  const src = incoming || {};
+  const srcHero = src.hero || ({} as Partial<DBPageContent["hero"]>);
+  const srcHowToOrder =
+    src.howToOrder || ({} as Partial<DBPageContent["howToOrder"]>);
+  const srcCustomCake =
+    src.customCake || ({} as Partial<DBPageContent["customCake"]>);
+  const srcAbout = src.about || ({} as Partial<DBPageContent["about"]>);
+  const srcAtelier = src.atelier || ({} as Partial<DBPageContent["atelier"]>);
+
+  const baseCustomCake = base.customCake || defaultPageContent.customCake;
+
+  return {
+    hero: {
+      ...base.hero,
+      ...srcHero,
+      socialProof: {
+        ...(base.hero.socialProof || defaultPageContent.hero.socialProof),
+        ...(srcHero.socialProof || {}),
+      },
+    },
+    howToOrder: {
+      ...base.howToOrder,
+      ...srcHowToOrder,
+      paymentMethods: Array.isArray(srcHowToOrder.paymentMethods)
+        ? srcHowToOrder.paymentMethods
+        : base.howToOrder.paymentMethods ||
+          defaultPageContent.howToOrder.paymentMethods,
+    },
+    customCake: {
+      ...baseCustomCake,
+      ...srcCustomCake,
+      enabled:
+        typeof srcCustomCake.enabled === "boolean"
+          ? srcCustomCake.enabled
+          : baseCustomCake.enabled,
+      tag: {
+        ...baseCustomCake.tag,
+        ...(srcCustomCake.tag || {}),
+      },
+      title: {
+        ...baseCustomCake.title,
+        ...(srcCustomCake.title || {}),
+      },
+      subtitle: {
+        ...baseCustomCake.subtitle,
+        ...(srcCustomCake.subtitle || {}),
+      },
+      note: {
+        ...baseCustomCake.note,
+        ...(srcCustomCake.note || {}),
+      },
+      cta: {
+        ...baseCustomCake.cta,
+        ...(srcCustomCake.cta || {}),
+      },
+      items: Array.isArray(srcCustomCake.items)
+        ? srcCustomCake.items
+        : baseCustomCake.items,
+    },
+    about: {
+      ...base.about,
+      ...srcAbout,
+    },
+    atelier: {
+      ...(base.atelier || defaultPageContent.atelier),
+      ...srcAtelier,
+    },
+  };
+}
+
 export async function getPageContent(): Promise<DBPageContent> {
   if (isSupabaseConfigured()) {
     const supabase = getSupabaseAdminClient();
@@ -551,28 +717,17 @@ export async function getPageContent(): Promise<DBPageContent> {
         .single();
 
       if (!error && data && data.value) {
-        return {
-          ...defaultPageContent,
-          ...(data.value as Partial<DBPageContent>),
-          hero: { ...defaultPageContent.hero, ...(data.value.hero || {}) },
-          howToOrder: { ...defaultPageContent.howToOrder, ...(data.value.howToOrder || {}) },
-          about: { ...defaultPageContent.about, ...(data.value.about || {}) },
-          atelier: { ...defaultPageContent.atelier, ...(data.value.atelier || {}) },
-        };
+        return mergePageContent(
+          defaultPageContent,
+          data.value as Partial<DBPageContent>
+        );
       }
     }
   }
 
   const store = readLocalStore();
   if (store.content) {
-    return {
-      ...defaultPageContent,
-      ...store.content,
-      hero: { ...defaultPageContent.hero, ...(store.content.hero || {}) },
-      howToOrder: { ...defaultPageContent.howToOrder, ...(store.content.howToOrder || {}) },
-      about: { ...defaultPageContent.about, ...(store.content.about || {}) },
-      atelier: { ...defaultPageContent.atelier, ...(store.content.atelier || {}) },
-    };
+    return mergePageContent(defaultPageContent, store.content);
   }
 
   return defaultPageContent;
@@ -582,12 +737,7 @@ export async function savePageContent(
   content: Partial<DBPageContent>
 ): Promise<DBPageContent> {
   const current = await getPageContent();
-  const merged: DBPageContent = {
-    hero: { ...current.hero, ...(content.hero || {}) },
-    howToOrder: { ...current.howToOrder, ...(content.howToOrder || {}) },
-    about: { ...current.about, ...(content.about || {}) },
-    atelier: { ...(current.atelier || defaultPageContent.atelier), ...(content.atelier || {}) },
-  };
+  const merged = mergePageContent(current, content);
 
   if (isSupabaseConfigured()) {
     const supabase = getSupabaseAdminClient();

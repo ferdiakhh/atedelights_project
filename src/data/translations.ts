@@ -471,6 +471,195 @@ export const translations = {
       );
     },
   },
+  cart: {
+    title: { en: "YOUR ORDER BAG", id: "KERANJANG PESANAN" },
+    badge: { en: "MULTI-ITEM ORDER", id: "PESANAN MULTI-MENU" },
+    emptyTitle: {
+      en: "Your order bag is empty",
+      id: "Keranjang pesanan masih kosong",
+    },
+    emptyDesc: {
+      en: "Browse our freshly baked cheesecakes, lemon bars, tiramisu, and cookies pies to build your order.",
+      id: "Pilih Basque cheesecake, lemon bars, tiramisu, atau cookies pie favorit Sobat Manis untuk mulai menyusun pesanan.",
+    },
+    browseBtn: { en: "EXPLORE MENU", id: "LIHAT MENU" },
+    qtyLabel: { en: "Quantity", id: "Jumlah" },
+    addToCart: { en: "ADD TO ORDER BAG", id: "TAMBAH KE KERANJANG" },
+    addedFeedback: { en: "Added to order bag!", id: "Masuk ke keranjang!" },
+    directWa: {
+      en: "Or order this item directly via WhatsApp →",
+      id: "Atau pesan langsung 1 menu ini via WhatsApp →",
+    },
+    subtotalLabel: { en: "Estimated Subtotal", id: "Estimasi Subtotal" },
+    shippingNote: {
+      en: "Excludes Gojek/Grab delivery fee from Bekasi (confirmed on WA).",
+      id: "Belum termasuk ongkir Gojek/Grab dari Bekasi (dikonfirmasi di WA).",
+    },
+    deliveryDayLabel: {
+      en: "Preferred Delivery Day",
+      id: "Pilih Hari Pengiriman",
+    },
+    deliveryDays: { en: ["Friday", "Saturday"], id: ["Jumat", "Sabtu"] },
+    paymentLabel: {
+      en: "Preferred Payment Method",
+      id: "Pilih Metode Pembayaran",
+    },
+    paymentOptions: ["BSI", "GoPay", "ShopeePay"],
+    nameLabel: { en: "Your Name (Optional)", id: "Nama Pemesan (Opsional)" },
+    namePlaceholder: { en: "e.g. Nadia", id: "misal: Nadia" },
+    areaLabel: {
+      en: "Delivery Area (Optional)",
+      id: "Area Pengiriman (Opsional)",
+    },
+    areaPlaceholder: {
+      en: "e.g. Galaxy Bekasi / Jakarta Timur",
+      id: "misal: Galaxy Bekasi / Jakarta Timur",
+    },
+    noteLabel: {
+      en: "Order Notes (Optional)",
+      id: "Catatan Tambahan (Opsional)",
+    },
+    notePlaceholder: {
+      en: "e.g. greeting card message, preferred time",
+      id: "misal: kartu ucapan, jam kirim",
+    },
+    checkoutBtn: {
+      en: "SEND ORDER VIA WHATSAPP",
+      id: "KIRIM PESANAN VIA WHATSAPP",
+    },
+    checkoutClosedBtn: {
+      en: "SEND DRAFT FOR NEXT BATCH VIA WA",
+      id: "KIRIM DAFTAR PESANAN BATCH BERIKUTNYA",
+    },
+    closedNotice: {
+      en: "Regular PO is resting this week — you can still send this list to Minte to book early or ask for the next batch!",
+      id: "Minggu ini PO reguler sedang istirahat — kamu tetap bisa kirim daftar ini ke Minte untuk tanya jadwal batch berikutnya!",
+    },
+    clearBtn: { en: "Clear Bag", id: "Kosongkan" },
+    viewBag: { en: "View Bag", id: "Lihat Keranjang" },
+    waCheckoutMessage: (params: {
+      lang: Language;
+      items: Array<{
+        productName: string;
+        optionName: string;
+        quantity: number;
+        unitPrice: number;
+      }>;
+      subtotal: number;
+      batchName?: string;
+      isClosed?: boolean;
+      deliveryDay?: string;
+      paymentMethod?: string;
+      customerName?: string;
+      deliveryArea?: string;
+      note?: string;
+    }): string => {
+      const {
+        lang,
+        items,
+        subtotal,
+        batchName,
+        isClosed,
+        deliveryDay,
+        paymentMethod,
+        customerName,
+        deliveryArea,
+        note,
+      } = params;
+
+      const formatAmount = (amount: number) =>
+        "IDR " +
+        Math.round(Number.isFinite(amount) ? amount : 0).toLocaleString(
+          "en-US"
+        );
+
+      const itemLines = items.map((item, idx) => {
+        const hasDistinctOption =
+          item.optionName &&
+          item.optionName.trim().toLowerCase() !==
+            item.productName.trim().toLowerCase();
+        const label = hasDistinctOption
+          ? `${item.productName} (${item.optionName})`
+          : item.productName;
+        const lineTotal = formatAmount(item.unitPrice * item.quantity);
+        return `${idx + 1}. ${label} x${item.quantity} — ${lineTotal}`;
+      });
+
+      const subtotalFormatted = formatAmount(subtotal);
+      const bName = batchName?.trim() || "PO BATCH 4";
+      const details: string[] = [];
+
+      if (lang === "en") {
+        if (deliveryDay?.trim()) {
+          details.push(`• Preferred Delivery Day: ${deliveryDay.trim()}`);
+        }
+        if (paymentMethod?.trim()) {
+          details.push(`• Payment Method: ${paymentMethod.trim()}`);
+        }
+        if (customerName?.trim()) {
+          details.push(`• Name: ${customerName.trim()}`);
+        }
+        if (deliveryArea?.trim()) {
+          details.push(`• Delivery Area: ${deliveryArea.trim()}`);
+        }
+        if (note?.trim()) {
+          details.push(`• Notes: ${note.trim()}`);
+        }
+
+        const header = isClosed
+          ? "Hello Ate Cake Delights (@atedelights.bks),\n\nI saw that regular PO is resting this week. I would like to share my draft order list for the next batch:"
+          : `Hello Ate Cake Delights (@atedelights.bks),\n\nI would like to place an order for ${bName}:`;
+
+        const footer = isClosed
+          ? "Could you let me know when the next batch opens and confirm availability? Thank you!"
+          : "Please confirm slot availability and total including Gojek/Grab delivery. Thank you!";
+
+        const parts = [
+          header,
+          itemLines.join("\n"),
+          `Estimated Subtotal: ${subtotalFormatted} (excl. Gojek/Grab delivery fee)`,
+          ...(details.length > 0 ? [details.join("\n")] : []),
+          footer,
+        ];
+
+        return encodeURIComponent(parts.join("\n\n"));
+      }
+
+      if (deliveryDay?.trim()) {
+        details.push(`• Hari Pengiriman: ${deliveryDay.trim()}`);
+      }
+      if (paymentMethod?.trim()) {
+        details.push(`• Metode Pembayaran: ${paymentMethod.trim()}`);
+      }
+      if (customerName?.trim()) {
+        details.push(`• Nama Pemesan: ${customerName.trim()}`);
+      }
+      if (deliveryArea?.trim()) {
+        details.push(`• Area Pengiriman: ${deliveryArea.trim()}`);
+      }
+      if (note?.trim()) {
+        details.push(`• Catatan: ${note.trim()}`);
+      }
+
+      const header = isClosed
+        ? "Halo Ate Cake Delights (@atedelights.bks),\n\nHalo Minte, saya tahu PO reguler minggu ini sedang istirahat. Saya ingin kirim daftar pesanan untuk batch berikutnya:"
+        : `Halo Ate Cake Delights (@atedelights.bks),\n\nHalo Minte, saya ingin memesan untuk ${bName}:`;
+
+      const footer = isClosed
+        ? "Boleh info jadwal PO batch berikutnya dan ketersediaan slotnya ya? Terima kasih!"
+        : "Mohon konfirmasi ketersediaan slot dan total beserta ongkir Gojek/Grab-nya ya. Terima kasih!";
+
+      const parts = [
+        header,
+        itemLines.join("\n"),
+        `Estimasi Subtotal: ${subtotalFormatted} (belum termasuk ongkir Gojek/Grab)`,
+        ...(details.length > 0 ? [details.join("\n")] : []),
+        footer,
+      ];
+
+      return encodeURIComponent(parts.join("\n\n"));
+    },
+  },
 };
 
 export const localizedProducts: LocalizedProduct[] = [

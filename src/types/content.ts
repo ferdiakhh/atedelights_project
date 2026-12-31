@@ -1,3 +1,12 @@
+export interface CustomCakeContentItem {
+  id: string;
+  name: { en: string; id: string };
+  size: string;
+  desc: { en: string; id: string };
+  badge: { en: string; id: string };
+  imageUrl: string;
+}
+
 export interface DBPageContent {
   hero: {
     tag: { en: string; id: string };
@@ -6,6 +15,7 @@ export interface DBPageContent {
     desc: { en: string; id: string };
     exploreBtn: { en: string; id: string };
     chatBtn: { en: string; id: string };
+    socialProof: { en: string; id: string };
     imageUrl: string;
     imageAlt: string;
   };
@@ -19,6 +29,18 @@ export interface DBPageContent {
     step3Title: { en: string; id: string };
     step3Desc: { en: string; id: string };
     cta: { en: string; id: string };
+    imageUrl: string;
+    imageAlt: string;
+    paymentMethods: string[];
+  };
+  customCake: {
+    enabled: boolean;
+    tag: { en: string; id: string };
+    title: { en: string; id: string };
+    subtitle: { en: string; id: string };
+    note: { en: string; id: string };
+    cta: { en: string; id: string };
+    items: CustomCakeContentItem[];
   };
   about: {
     tag: { en: string; id: string };
@@ -26,6 +48,8 @@ export interface DBPageContent {
     lead: { en: string; id: string };
     heroImage: string;
     heroImageAlt?: string;
+    ingredientsImage: string;
+    hampersImage: string;
     quote: { en: string; id: string };
     originTitle: { en: string; id: string };
     originText1: { en: string; id: string };
@@ -55,6 +79,10 @@ export const defaultPageContent: DBPageContent = {
     },
     exploreBtn: { en: "EXPLORE COLLECTION", id: "LIHAT MENU" },
     chatBtn: { en: "Chat with Us →", id: "Chat Pemesanan →" },
+    socialProof: {
+      en: "50+ Batch 1 Orders Sold Out",
+      id: "50+ Order Batch 1 Sold Out",
+    },
     imageUrl: "/images/products/slice-cheesecake.jpg",
     imageAlt:
       "Signature Slice Basque Cheesecake with caramelized crust and creamy center by Ate Cake Delights Bekasi.",
@@ -93,6 +121,85 @@ export const defaultPageContent: DBPageContent = {
       en: "Consult or Order via WhatsApp →",
       id: "Konsultasi Pesanan via WhatsApp →",
     },
+    imageUrl: "/images/products/baby-cheesecake-box.jpg",
+    imageAlt: "Ate Cake Delights freshly baked weekly pre-order bakes",
+    paymentMethods: ["BSI (Bank Syariah Indonesia)", "GoPay", "ShopeePay"],
+  },
+  customCake: {
+    enabled: true,
+    tag: {
+      en: "BESPOKE CELEBRATION CAKES",
+      id: "CUSTOM CAKE & PERAYAAN SPESIAL",
+    },
+    title: {
+      en: "Custom Cake for Your Sweetest Moments",
+      id: "Custom Cake untuk Momen Terindah Sobat Manis",
+    },
+    subtitle: {
+      en: "Celebrating a birthday, Mother's Day, or gifting someone special? Consult your custom Basque cheesecake anytime via WhatsApp—even when our weekly PO is resting.",
+      id: "Merayakan ulang tahun, Hari Ibu, atau berbagi bingkisan spesial? Konsultasikan custom Basque cheesecake Anda kapan saja via WhatsApp—tetap bisa pesan walau PO mingguan sedang libur.",
+    },
+    note: {
+      en: "Open for consultation anytime via WhatsApp · Delivery Bekasi & Jabodetabek via Gojek/Grab",
+      id: "Bisa konsultasi kapan saja via WhatsApp · Kirim Bekasi & Jabodetabek via Gojek/Grab",
+    },
+    cta: {
+      en: "Consult Custom Cake via WhatsApp →",
+      id: "Konsultasi Custom Cake via WhatsApp →",
+    },
+    items: [
+      {
+        id: "basque-strawberry-d12",
+        name: {
+          en: "Basque Strawberry Cheesecake",
+          id: "Basque Strawberry Cheesecake",
+        },
+        size: "D12 cm",
+        desc: {
+          en: "Whole 12cm creamy Basque cheesecake topped with fresh strawberries, luscious strawberry jam, satin ribbon, and signature ATE topper.",
+          id: "Basque cheesecake utuh diameter 12cm dengan stroberi segar, selai stroberi lembut, pita satin manis, dan topper khas ATE.",
+        },
+        badge: {
+          en: "BESTSELLER GIFT",
+          id: "FAVORIT KADO",
+        },
+        imageUrl: "/images/about_hampers.jpg",
+      },
+      {
+        id: "cookies-cream-d10",
+        name: {
+          en: "Cookies & Cream Basque Burnt Cheesecake",
+          id: "Cookies & Cream Basque Burnt Cheesecake",
+        },
+        size: "D10 cm",
+        desc: {
+          en: "Whole 10cm caramelized Basque burnt cheesecake crowned with creamy cookies & cream, slate-blue ribbon, and signature ATE topper.",
+          id: "Basque burnt cheesecake diameter 10cm dengan crown cookies & cream creamy, pita biru slate elegan, dan topper khas ATE.",
+        },
+        badge: {
+          en: "INTIMATE CELEBRATION",
+          id: "PERAYAAN INTIM",
+        },
+        imageUrl: "/images/products/slice-cheesecake.jpg",
+      },
+      {
+        id: "special-edition-box",
+        name: {
+          en: "Special Edition Celebration Box",
+          id: "Special Edition Celebration Box",
+        },
+        size: "Bento / Gift",
+        desc: {
+          en: "Lotus Biscoff Basque slice adorned with fresh strawberries—thoughtfully curated for Mother's Day, birthdays, and meaningful gifting.",
+          id: "Slice Basque Lotus Biscoff spesial dengan stroberi segar—cocok untuk Hari Ibu, ulang tahun, dan kado manis.",
+        },
+        badge: {
+          en: "LIMITED GIFT BOX",
+          id: "EDISI SPESIAL",
+        },
+        imageUrl: "/images/products/baby-cheesecake-box.jpg",
+      },
+    ],
   },
   about: {
     tag: {
@@ -110,6 +217,8 @@ export const defaultPageContent: DBPageContent = {
     heroImage: "/images/about_hero.jpg",
     heroImageAlt:
       "Warm minimalist baking studio of Ate Cake Delights in Bekasi with fresh ingredients and morning light.",
+    ingredientsImage: "/images/about_ingredients.jpg",
+    hampersImage: "/images/about_hampers.jpg",
     quote: {
       en: "“Dessert is not merely a sweet treat, but a warm little celebration of life’s best moments.”",
       id: "“Kue bukan sekadar makanan penutup, melainkan perayaan kecil yang hangat atas momen-momen terbaik dalam hidup.”",

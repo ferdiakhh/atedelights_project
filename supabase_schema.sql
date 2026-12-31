@@ -185,6 +185,10 @@ INSERT INTO public.store_settings (key, value) VALUES
     },
     "exploreBtn": { "en": "EXPLORE CATALOG", "id": "LIHAT KATALOG" },
     "chatBtn": { "en": "Chat with Us →", "id": "Chat Pemesanan →" },
+    "socialProof": {
+      "en": "50+ Batch 1 Orders Sold Out",
+      "id": "50+ Order Batch 1 Sold Out"
+    },
     "imageUrl": "/images/products/slice-cheesecake.jpg",
     "imageAlt": "Slice Basque Cheesecake dengan lapisan karamel khas dan bagian tengah creamy lumer dari Ate Cake Delights Bekasi."
   },
@@ -212,7 +216,86 @@ INSERT INTO public.store_settings (key, value) VALUES
     "cta": {
       "en": "Chat @atedelights.bks on WhatsApp →",
       "id": "Chat @atedelights.bks via WhatsApp →"
-    }
+    },
+    "imageUrl": "/images/products/baby-cheesecake-box.jpg",
+    "imageAlt": "Ate Cake Delights freshly baked weekly pre-order bakes",
+    "paymentMethods": ["BSI (Bank Syariah Indonesia)", "GoPay", "ShopeePay"]
+  },
+  "customCake": {
+    "enabled": true,
+    "tag": {
+      "en": "BESPOKE CELEBRATION CAKES",
+      "id": "CUSTOM CAKE & PERAYAAN SPESIAL"
+    },
+    "title": {
+      "en": "Custom Cake for Your Sweetest Moments",
+      "id": "Custom Cake untuk Momen Terindah Sobat Manis"
+    },
+    "subtitle": {
+      "en": "Celebrating a birthday, Mother''s Day, or gifting someone special? Consult your custom Basque cheesecake anytime via WhatsApp—even when our weekly PO is resting.",
+      "id": "Merayakan ulang tahun, Hari Ibu, atau berbagi bingkisan spesial? Konsultasikan custom Basque cheesecake Anda kapan saja via WhatsApp—tetap bisa pesan walau PO mingguan sedang libur."
+    },
+    "note": {
+      "en": "Open for consultation anytime via WhatsApp · Delivery Bekasi & Jabodetabek via Gojek/Grab",
+      "id": "Bisa konsultasi kapan saja via WhatsApp · Kirim Bekasi & Jabodetabek via Gojek/Grab"
+    },
+    "cta": {
+      "en": "Consult Custom Cake via WhatsApp →",
+      "id": "Konsultasi Custom Cake via WhatsApp →"
+    },
+    "items": [
+      {
+        "id": "basque-strawberry-d12",
+        "name": {
+          "en": "Basque Strawberry Cheesecake",
+          "id": "Basque Strawberry Cheesecake"
+        },
+        "size": "D12 cm",
+        "desc": {
+          "en": "Whole 12cm creamy Basque cheesecake topped with fresh strawberries, luscious strawberry jam, satin ribbon, and signature ATE topper.",
+          "id": "Basque cheesecake utuh diameter 12cm dengan stroberi segar, selai stroberi lembut, pita satin manis, dan topper khas ATE."
+        },
+        "badge": {
+          "en": "BESTSELLER GIFT",
+          "id": "FAVORIT KADO"
+        },
+        "imageUrl": "/images/about_hampers.jpg"
+      },
+      {
+        "id": "cookies-cream-d10",
+        "name": {
+          "en": "Cookies & Cream Basque Burnt Cheesecake",
+          "id": "Cookies & Cream Basque Burnt Cheesecake"
+        },
+        "size": "D10 cm",
+        "desc": {
+          "en": "Whole 10cm caramelized Basque burnt cheesecake crowned with creamy cookies & cream, slate-blue ribbon, and signature ATE topper.",
+          "id": "Basque burnt cheesecake diameter 10cm dengan crown cookies & cream creamy, pita biru slate elegan, dan topper khas ATE."
+        },
+        "badge": {
+          "en": "INTIMATE CELEBRATION",
+          "id": "PERAYAAN INTIM"
+        },
+        "imageUrl": "/images/products/slice-cheesecake.jpg"
+      },
+      {
+        "id": "special-edition-box",
+        "name": {
+          "en": "Special Edition Celebration Box",
+          "id": "Special Edition Celebration Box"
+        },
+        "size": "Bento / Gift",
+        "desc": {
+          "en": "Lotus Biscoff Basque slice adorned with fresh strawberries—thoughtfully curated for Mother''s Day, birthdays, and meaningful gifting.",
+          "id": "Slice Basque Lotus Biscoff spesial dengan stroberi segar—cocok untuk Hari Ibu, ulang tahun, dan kado manis."
+        },
+        "badge": {
+          "en": "LIMITED GIFT BOX",
+          "id": "EDISI SPESIAL"
+        },
+        "imageUrl": "/images/products/baby-cheesecake-box.jpg"
+      }
+    ]
   },
   "about": {
     "tag": {
@@ -229,6 +312,8 @@ INSERT INTO public.store_settings (key, value) VALUES
     },
     "heroImage": "/images/about_hero.jpg",
     "heroImageAlt": "Suasana dapur butik halal Ate Cake Delights Bekasi dengan bahan-bahan berkualitas pilihan.",
+    "ingredientsImage": "/images/about_ingredients.jpg",
+    "hampersImage": "/images/about_hampers.jpg",
     "quote": {
       "en": "“Dessert is not merely something sweet, but a warm celebration shared with the people you love.”",
       "id": "“Kue bukan sekadar camilan manis, melainkan perayaan hangat yang dibagi bersama orang tersayang.”"
