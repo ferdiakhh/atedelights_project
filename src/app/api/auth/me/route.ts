@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
+import { isAdminRequest } from "@/lib/auth";
 import { isSupabaseConfigured } from "@/lib/supabaseClient";
 
 export async function GET(req: NextRequest) {
-  const session = req.cookies.get("admin_session");
-  const isAuthenticated = session?.value === "authenticated";
+  const isAuthenticated = isAdminRequest(req);
 
   return NextResponse.json({
     authenticated: isAuthenticated,

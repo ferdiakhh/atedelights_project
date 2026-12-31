@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
+import { requireAdminAuth } from "@/lib/auth";
 import { getProducts, saveProduct, deleteProduct } from "@/lib/dataStore";
 
 export async function PUT(req: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const authError = requireAdminAuth(req);
+  if (authError) return authError;
+
   const params = await props.params;
   try {
     const id = params.id;
@@ -35,6 +39,9 @@ export async function PUT(req: NextRequest, props: { params: Promise<{ id: strin
 }
 
 export async function DELETE(req: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const authError = requireAdminAuth(req);
+  if (authError) return authError;
+
   const params = await props.params;
   try {
     const id = params.id;

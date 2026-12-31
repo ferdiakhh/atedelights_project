@@ -8,6 +8,7 @@ export default function AdminProductsPage() {
   const [products, setProducts] = useState<DBProduct[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
+  const [visibilityFilter, setVisibilityFilter] = useState<"all" | "active" | "archived">("all");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<DBProduct | null>(null);
   const [uploadingImage, setUploadingImage] = useState(false);
@@ -27,6 +28,7 @@ export default function AdminProductsPage() {
     servingGuide: { en: "", id: "" },
     options: [],
     isAvailable: true,
+    isVisible: true,
   });
 
   const [tastingNotesInput, setTastingNotesInput] = useState("");
@@ -76,6 +78,7 @@ export default function AdminProductsPage() {
         },
       ],
       isAvailable: true,
+      isVisible: true,
     });
     setTastingNotesInput("");
     setIngredientsInput("");
@@ -92,10 +95,44 @@ export default function AdminProductsPage() {
       ingredients: { ...p.ingredients },
       servingGuide: { ...p.servingGuide },
       options: p.options ? [...p.options] : [],
+      isVisible: p.isVisible ?? true,
     });
     setTastingNotesInput((p.tastingNotes?.id || []).join(", "));
     setIngredientsInput((p.ingredients?.id || []).join(", "));
     setIsModalOpen(true);
+  };
+
+  const handleToggleVisibility = async (product: DBProduct) => {
+    const nextVisible = !(product.isVisible !== false);
+    setProducts((prev) =>
+      prev.map((p) => (p.id === product.id ? { ...p, isVisible: nextVisible } : p))
+    );
+
+    try {
+      const res = await fetch(`/api/products/${product.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ isVisible: nextVisible }),
+      });
+      if (!res.ok) {
+        setProducts((prev) =>
+          prev.map((p) => (p.id === product.id ? { ...p, isVisible: !nextVisible } : p))
+        );
+        showToast(`Gagal mengubah status etalase "${product.name}".`);
+        return;
+      }
+      showToast(
+        nextVisible
+          ? `"${product.name}" sekarang aktif & tampil di etalase web.`
+          : `"${product.name}" diarsipkan & disembunyikan dari etalase web.`
+      );
+    } catch (err) {
+      console.error(err);
+      setProducts((prev) =>
+        prev.map((p) => (p.id === product.id ? { ...p, isVisible: !nextVisible } : p))
+      );
+      showToast(`Gagal mengubah status etalase "${product.name}".`);
+    }
   };
 
   const handleToggleStock = async (product: DBProduct) => {
@@ -243,6 +280,7 @@ export default function AdminProductsPage() {
 
     const payload: Partial<DBProduct> = {
       ...formData,
+      isVisible: formData.isVisible ?? true,
       tastingNotes: {
         en: tNotes,
         id: tNotes,
@@ -288,9 +326,16 @@ export default function AdminProductsPage() {
     }
   };
 
-  const filteredProducts = products.filter((p) =>
-    p.name.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const activeCount = products.filter((p) => p.isVisible !== false).length;
+  const archivedCount = products.filter((p) => p.isVisible === false).length;
+
+  const filteredProducts = products.filter((p) => {
+    const matchesSearch = p.name.toLowerCase().includes(searchTerm.toLowerCase());
+    if (!matchesSearch) return false;
+    if (visibilityFilter === "active") return p.isVisible !== false;
+    if (visibilityFilter === "archived") return p.isVisible === false;
+    return true;
+  });
 
   return (
     <div className="space-y-6">
@@ -325,20 +370,58 @@ export default function AdminProductsPage() {
         </button>
       </div>
 
-      {/* Search Bar & Summary */}
-      <div className="bg-white border border-[#E5E2DC] rounded-xl p-4 flex flex-col sm:flex-row justify-between items-center gap-3">
-        <div className="relative w-full sm:w-80">
-          <input
-            type="text"
-            placeholder="Cari nama kue..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 bg-[#FAF9F6] border border-[#D1CDC7] rounded-lg text-xs placeholder:text-neutral-400 focus:outline-none focus:border-primary"
-          />
-          <span className="absolute left-3 top-2.5 text-neutral-400 text-xs">🔍</span>
+      {/* Search Bar, Filter Pills & Summary */}
+      <div className="bg-white border border-[#E5E2DC] rounded-xl p-4 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full lg:w-auto">
+          <div className="relative w-full sm:w-72">
+            <input
+              type="text"
+              placeholder="Cari nama kue..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="w-full pl-9 pr-4 py-2 bg-[#FAF9F6] border border-[#D1CDC7] rounded-lg text-xs placeholder:text-neutral-400 focus:outline-none focus:border-primary"
+            />
+            <span className="absolute left-3 top-2.5 text-neutral-400 text-xs">🔍</span>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setVisibilityFilter("all")}
+              className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer border ${
+                visibilityFilter === "all"
+                  ? "bg-neutral-900 text-white border-neutral-900"
+                  : "bg-[#FAF9F6] text-neutral-600 border-[#D1CDC7] hover:bg-neutral-100"
+              }`}
+            >
+              Semua ({products.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setVisibilityFilter("active")}
+              className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer border ${
+                visibilityFilter === "active"
+                  ? "bg-emerald-700 text-white border-emerald-700"
+                  : "bg-[#FAF9F6] text-neutral-600 border-[#D1CDC7] hover:bg-neutral-100"
+              }`}
+            >
+              Aktif di Etalase ({activeCount})
+            </button>
+            <button
+              type="button"
+              onClick={() => setVisibilityFilter("archived")}
+              className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer border ${
+                visibilityFilter === "archived"
+                  ? "bg-slate-700 text-white border-slate-700"
+                  : "bg-[#FAF9F6] text-neutral-600 border-[#D1CDC7] hover:bg-neutral-100"
+              }`}
+            >
+              Nonaktif / Arsip ({archivedCount})
+            </button>
+          </div>
         </div>
 
-        <span className="text-xs text-neutral-500 font-medium self-start sm:self-auto">
+        <span className="text-xs text-neutral-500 font-medium self-start lg:self-auto">
           Menampilkan {filteredProducts.length} dari {products.length} menu kue
         </span>
       </div>
@@ -350,14 +433,22 @@ export default function AdminProductsPage() {
         </div>
       ) : filteredProducts.length === 0 ? (
         <div className="bg-white border border-[#E5E2DC] rounded-xl p-12 text-center text-xs text-neutral-500">
-          Tidak ada kue yang cocok dengan pencarian &ldquo;{searchTerm}&rdquo;.
+          {searchTerm
+            ? <>Tidak ada kue yang cocok dengan pencarian &ldquo;{searchTerm}&rdquo;.</>
+            : "Belum ada menu kue pada kategori filter ini."}
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {filteredProducts.map((p) => (
+          {filteredProducts.map((p) => {
+            const isArchived = p.isVisible === false;
+            return (
             <div
               key={p.id}
-              className="bg-white border border-[#E5E2DC] rounded-xl overflow-hidden shadow-xs flex flex-col justify-between hover:shadow-md transition-shadow"
+              className={`border rounded-xl overflow-hidden shadow-xs flex flex-col justify-between hover:shadow-md transition-all ${
+                isArchived
+                  ? "bg-neutral-50 border-neutral-300 opacity-75"
+                  : "bg-white border-[#E5E2DC]"
+              }`}
             >
               <div>
                 {/* Product Image & Badges */}
@@ -367,7 +458,7 @@ export default function AdminProductsPage() {
                       src={p.imageUrl}
                       alt={p.name}
                       fill
-                      className="object-cover"
+                      className={`object-cover ${isArchived ? "grayscale-[30%]" : ""}`}
                     />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center text-xs text-neutral-400">
@@ -376,16 +467,22 @@ export default function AdminProductsPage() {
                   )}
 
                   <div className="absolute top-2.5 right-2.5">
-                    <button
-                      onClick={() => handleToggleStock(p)}
-                      className={`text-[10px] font-bold px-2.5 py-1 rounded-full shadow-xs cursor-pointer transition-all ${
-                        p.isAvailable
-                          ? "bg-emerald-500 text-white"
-                          : "bg-red-500 text-white"
-                      }`}
-                    >
-                      {p.isAvailable ? "READY TODAY" : "STOK HABIS / PO"}
-                    </button>
+                    {isArchived ? (
+                      <span className="text-[10px] font-bold px-2.5 py-1 rounded-full shadow-xs bg-slate-700 text-white tracking-wide">
+                        NONAKTIF / ARSIP
+                      </span>
+                    ) : (
+                      <button
+                        onClick={() => handleToggleStock(p)}
+                        className={`text-[10px] font-bold px-2.5 py-1 rounded-full shadow-xs cursor-pointer transition-all ${
+                          p.isAvailable
+                            ? "bg-emerald-500 text-white"
+                            : "bg-red-500 text-white"
+                        }`}
+                      >
+                        {p.isAvailable ? "READY TODAY" : "STOK HABIS / PO"}
+                      </button>
+                    )}
                   </div>
                 </div>
 
@@ -419,13 +516,27 @@ export default function AdminProductsPage() {
               </div>
 
               {/* Action Buttons */}
-              <div className="p-4 pt-0 flex items-center justify-between border-t border-neutral-100 mt-2">
-                <button
-                  onClick={() => handleToggleStock(p)}
-                  className="text-[11px] text-neutral-600 hover:text-neutral-900 font-medium cursor-pointer"
-                >
-                  {p.isAvailable ? "Set Habis" : "Set Ready"}
-                </button>
+              <div className="p-4 pt-3 flex flex-wrap items-center justify-between gap-2 border-t border-neutral-100 mt-2">
+                <div className="flex items-center gap-2">
+                  {!isArchived && (
+                    <button
+                      onClick={() => handleToggleStock(p)}
+                      className="text-[11px] text-neutral-600 hover:text-neutral-900 font-medium cursor-pointer"
+                    >
+                      {p.isAvailable ? "Set Habis" : "Set Ready"}
+                    </button>
+                  )}
+                  <button
+                    onClick={() => handleToggleVisibility(p)}
+                    className={`text-[11px] font-semibold px-2.5 py-1 rounded-md border transition-colors cursor-pointer ${
+                      isArchived
+                        ? "bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100"
+                        : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100"
+                    }`}
+                  >
+                    {isArchived ? "Aktifkan" : "Arsipkan"}
+                  </button>
+                </div>
 
                 <div className="flex items-center gap-2">
                   <button
@@ -443,7 +554,8 @@ export default function AdminProductsPage() {
                 </div>
               </div>
             </div>
-          ))}
+          );
+          })}
         </div>
       )}
 
@@ -504,8 +616,31 @@ export default function AdminProductsPage() {
                 </div>
               </div>
 
+              {/* Visibility / Archive Toggle */}
+              <div className="p-3 bg-[#FAF9F6] rounded-lg border border-[#E5E2DC] flex items-center justify-between gap-4">
+                <div>
+                  <span className="text-xs font-semibold text-neutral-900 block">
+                    Tampilkan di Etalase Web (Aktif)
+                  </span>
+                  <span className="text-[11px] text-neutral-500">
+                    Jika dimatikan, menu tetap tersimpan aman di Admin sebagai arsip dan disembunyikan dari etalase pelanggan.
+                  </span>
+                </div>
+                <label className="relative inline-flex items-center cursor-pointer flex-shrink-0">
+                  <input
+                    type="checkbox"
+                    checked={formData.isVisible ?? true}
+                    onChange={(e) =>
+                      setFormData({ ...formData, isVisible: e.target.checked })
+                    }
+                    className="sr-only peer"
+                  />
+                  <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+                </label>
+              </div>
+
               {/* Status Ready Toggle */}
-              <div className="p-3 bg-neutral-50 rounded-lg border border-[#E5E2DC] flex items-center justify-between">
+              <div className="p-3 bg-neutral-50 rounded-lg border border-[#E5E2DC] flex items-center justify-between gap-4">
                 <div>
                   <span className="text-xs font-semibold text-neutral-900 block">
                     Status Ketersediaan Batch
@@ -514,7 +649,7 @@ export default function AdminProductsPage() {
                     Kue bisa langsung dipesan hari ini atau pre-order.
                   </span>
                 </div>
-                <label className="relative inline-flex items-center cursor-pointer">
+                <label className="relative inline-flex items-center cursor-pointer flex-shrink-0">
                   <input
                     type="checkbox"
                     checked={formData.isAvailable ?? true}

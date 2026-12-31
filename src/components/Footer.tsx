@@ -1,33 +1,38 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useLanguage } from "@/context/LanguageContext";
+import { useStore } from "@/context/StoreContext";
 import { translations } from "@/data/translations";
 
 export default function Footer() {
   const { language } = useLanguage();
+  const { settings, whatsappNumber, instagramHandle } = useStore();
   const t = translations.footer;
-  const [whatsappNumber, setWhatsappNumber] = useState("6282125212260");
+  const paymentT = translations.payment;
 
-  useEffect(() => {
-    async function fetchSettings() {
-      try {
-        const res = await fetch("/api/settings");
-        const json = await res.json();
-        if (json.success && json.data?.whatsappNumber) {
-          setWhatsappNumber(json.data.whatsappNumber.replace(/[^0-9]/g, ""));
-        }
-      } catch (err) {}
-    }
-    fetchSettings();
-  }, []);
+  const cleanIgHandle = instagramHandle.replace(/^@/, "");
+  const isBatchClosed = settings.activeBatch?.status === "closed";
 
-  const waText =
-    language === "en"
-      ? encodeURIComponent("Hello Ate Cake Delights (@atedelights.co), I would like to inquire about the weekly pre-order bakes.")
-      : encodeURIComponent("Halo Ate Cake Delights (@atedelights.co), saya ingin tanya menu dan jadwal pre-order batch minggu ini.");
+  const operatingHoursText =
+    settings.operatingHours?.[language] || t.hours[language];
+
+  const waText = isBatchClosed
+    ? language === "en"
+      ? encodeURIComponent(
+          `Hello Ate Cake Delights (${instagramHandle}), I would like to ask about the next weekly Pre-Order schedule or consult about a Custom Cake.`
+        )
+      : encodeURIComponent(
+          `Halo Ate Cake Delights (${instagramHandle}), saya ingin tanya jadwal Pre-Order batch berikutnya atau konsultasi Custom Cake.`
+        )
+    : language === "en"
+    ? encodeURIComponent(
+        `Hello Ate Cake Delights (${instagramHandle}), I would like to inquire about the weekly pre-order bakes.`
+      )
+    : encodeURIComponent(
+        `Halo Ate Cake Delights (${instagramHandle}), saya ingin tanya menu dan jadwal pre-order batch minggu ini.`
+      );
 
   const waLink = `https://wa.me/${whatsappNumber}?text=${waText}`;
 
@@ -49,7 +54,7 @@ export default function Footer() {
               />
             </div>
           </Link>
-          <p className="font-body-md text-[14px] opacity-80">
+          <p className="font-body-md text-[14px] opacity-85 leading-relaxed">
             {t.studioTitle[language]}
             <br />
             {t.studioLocation}
@@ -68,6 +73,12 @@ export default function Footer() {
           </Link>
           <Link
             className="hover:text-white transition-colors duration-300 cursor-pointer opacity-80"
+            href="/#custom-cake"
+          >
+            {translations.nav.customCake[language]}
+          </Link>
+          <Link
+            className="hover:text-white transition-colors duration-300 cursor-pointer opacity-80"
             href="/about"
           >
             {t.linkAtelier[language]}
@@ -80,7 +91,10 @@ export default function Footer() {
           >
             {t.linkConcierge[language]}
           </a>
-          <p className="mt-4 opacity-80">{t.hours[language]}</p>
+          <p className="mt-3 opacity-85 leading-relaxed">{operatingHoursText}</p>
+          <p className="opacity-80 text-[13px]">
+            {paymentT.label[language]}: BSI · GoPay · ShopeePay
+          </p>
         </div>
 
         <div className="col-span-1 flex flex-col gap-4 font-body-md text-[14px]">
@@ -89,11 +103,11 @@ export default function Footer() {
           </p>
           <a
             className="hover:text-white transition-colors duration-300 cursor-pointer opacity-80"
-            href="https://instagram.com/atedelights.co"
+            href={`https://instagram.com/${cleanIgHandle}`}
             target="_blank"
             rel="noopener noreferrer"
           >
-            Instagram (@atedelights.co)
+            Instagram ({instagramHandle})
           </a>
           <a
             className="hover:text-white transition-colors duration-300 cursor-pointer opacity-80"
@@ -101,7 +115,7 @@ export default function Footer() {
             target="_blank"
             rel="noopener noreferrer"
           >
-            WhatsApp ({whatsappNumber ? `+${whatsappNumber}` : "+62 821-2521-2260"})
+            WhatsApp (+{whatsappNumber})
           </a>
           <p className="mt-auto opacity-60 text-[12px]">{t.copyright}</p>
         </div>

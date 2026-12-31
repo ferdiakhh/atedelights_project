@@ -14,7 +14,6 @@ export default function AdminDashboardPage() {
   useEffect(() => {
     async function loadData() {
       try {
-        const [prodRes, testiRes, setRes] = useStateData();
         const [p, t, s] = await Promise.all([
           fetch("/api/products").then((r) => r.json()),
           fetch("/api/testimonials").then((r) => r.json()),
@@ -32,6 +31,9 @@ export default function AdminDashboardPage() {
     }
     loadData();
   }, []);
+
+  const activeProducts = products.filter((p) => p.isVisible !== false);
+  const archivedProducts = products.filter((p) => p.isVisible === false);
 
   const handleToggleStock = async (product: DBProduct) => {
     const newStatus = !product.isAvailable;
@@ -96,14 +98,17 @@ export default function AdminDashboardPage() {
         {/* Total Products */}
         <div className="bg-white border border-[#E5E2DC] p-5 rounded-xl shadow-xs">
           <span className="text-xs text-neutral-500 font-medium block mb-1">
-            Total Menu Kue
+            Total Menu Aktif
           </span>
           <div className="flex items-baseline gap-2">
             <span className="text-2xl sm:text-3xl font-bold text-neutral-900 font-serif">
-              {loading ? "..." : products.length}
+              {loading ? "..." : activeProducts.length}
             </span>
             <span className="text-[11px] text-neutral-400">varian</span>
           </div>
+          <span className="text-[11px] text-neutral-400 block mt-1">
+            {loading ? "..." : `${archivedProducts.length} nonaktif / arsip`}
+          </span>
         </div>
 
         {/* Ready Products */}
@@ -113,7 +118,7 @@ export default function AdminDashboardPage() {
           </span>
           <div className="flex items-baseline gap-2">
             <span className="text-2xl sm:text-3xl font-bold text-emerald-700 font-serif">
-              {loading ? "..." : products.filter((p) => p.isAvailable).length}
+              {loading ? "..." : activeProducts.filter((p) => p.isAvailable).length}
             </span>
             <span className="text-[11px] text-emerald-600 font-medium">tersedia</span>
           </div>
@@ -137,18 +142,28 @@ export default function AdminDashboardPage() {
           <span className="text-xs text-neutral-500 font-medium block mb-1">
             Status Pre-Order Batch
           </span>
-          <div className="flex items-baseline gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <span className="text-base sm:text-lg font-bold text-neutral-900 font-mono">
-              {loading ? "..." : settings?.activeBatch?.name || "PO BATCH 2"}
+              {loading ? "..." : settings?.activeBatch?.name || "PO BATCH 4"}
             </span>
-            <span className="text-[11px] font-semibold text-emerald-700">
+            <span
+              className={`text-[11px] font-semibold px-2 py-0.5 rounded-full border ${
+                loading
+                  ? "bg-neutral-100 text-neutral-500 border-neutral-200"
+                  : settings?.activeBatch?.status === "open"
+                  ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                  : settings?.activeBatch?.status === "full"
+                  ? "bg-amber-50 text-amber-700 border-amber-200"
+                  : "bg-red-50 text-red-700 border-red-200"
+              }`}
+            >
               {loading
                 ? "..."
                 : settings?.activeBatch?.status === "open"
                 ? "Buka PO"
                 : settings?.activeBatch?.status === "full"
                 ? "Slot Penuh"
-                : "Tutup PO"}
+                : "PO Libur / Tutup"}
             </span>
           </div>
           <span className="text-[11px] text-neutral-400 block mt-1">
@@ -189,9 +204,13 @@ export default function AdminDashboardPage() {
           <div className="py-8 text-center text-xs text-neutral-400">
             Memuat daftar produk...
           </div>
+        ) : activeProducts.length === 0 ? (
+          <div className="py-8 text-center text-xs text-neutral-400">
+            Belum ada menu aktif di etalase web.
+          </div>
         ) : (
           <div className="divide-y divide-neutral-100">
-            {products.map((product) => (
+            {activeProducts.map((product) => (
               <div
                 key={product.id}
                 className="py-3.5 flex items-center justify-between gap-4"
@@ -234,6 +253,23 @@ export default function AdminDashboardPage() {
                 </div>
               </div>
             ))}
+          </div>
+        )}
+
+        {!loading && archivedProducts.length > 0 && (
+          <div className="mt-4 pt-3 border-t border-neutral-100 flex items-center justify-between text-[11px] text-neutral-500">
+            <span>
+              {archivedProducts.length} menu lainnya sedang dalam status{" "}
+              <span className="inline-block px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-semibold">
+                Nonaktif / Arsip
+              </span>
+            </span>
+            <Link
+              href="/admin/products"
+              className="text-primary font-semibold hover:underline"
+            >
+              Lihat Arsip &rarr;
+            </Link>
           </div>
         )}
       </div>
@@ -288,8 +324,4 @@ export default function AdminDashboardPage() {
       </div>
     </div>
   );
-}
-
-function useStateData(): any {
-  return [];
 }

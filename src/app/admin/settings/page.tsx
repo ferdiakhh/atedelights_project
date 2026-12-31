@@ -7,24 +7,24 @@ export default function AdminSettingsPage() {
   const [settings, setSettings] = useState<DBStoreSettings>({
     storeName: "Ate Cake Delights",
     whatsappNumber: "6282125212260",
-    instagramHandle: "@atedelights.co",
+    instagramHandle: "@atedelights.bks",
     operatingHours: {
-      en: "Hours: 08:00 - 20:00 WIB",
-      id: "Buka Setiap Hari: 08.00 – 20.00 WIB",
+      en: "PO: Mon–Wed (08:00–19:00 WIB) · Delivery: Fri & Sat",
+      id: "PO: Senin–Rabu (08.00–19.00 WIB) · Kirim: Jumat & Sabtu",
     },
     activeBatch: {
       enabled: true,
-      name: "PO BATCH 2",
-      status: "open",
-      orderWindow: "Senin – Rabu",
+      name: "PO BATCH 4",
+      status: "closed",
+      orderWindow: "Senin – Rabu (08.00 – 19.00 WIB)",
       deliveryWindow: "Jumat & Sabtu",
-      customNote: "Stok terbatas! Jangan sampai kehabisan ya 💛",
+      customNote: "Minggu ini PO sedang istirahat dulu ya Sobat Manis 💛",
     },
     announcement: {
       enabled: true,
       text: {
-        en: "✨ PO BATCH 2 OPEN! Order: Mon–Wed · Delivery: Fri & Sat",
-        id: "✨ PO BATCH 2 OPEN! Order: Senin–Rabu · Delivery: Jumat & Sabtu",
+        en: "✨ PO BATCH 4 · Order: Mon–Wed (08:00–19:00 WIB) · Delivery: Fri & Sat",
+        id: "✨ PO BATCH 4 · Order: Senin–Rabu (08.00–19.00 WIB) · Kirim: Jumat & Sabtu",
       },
     },
   });
@@ -48,11 +48,11 @@ export default function AdminSettingsPage() {
             ...loaded,
             activeBatch: {
               enabled: true,
-              name: "PO BATCH 2",
-              status: "open",
-              orderWindow: "Senin – Rabu",
+              name: "PO BATCH 4",
+              status: "closed",
+              orderWindow: "Senin – Rabu (08.00 – 19.00 WIB)",
               deliveryWindow: "Jumat & Sabtu",
-              customNote: "Stok terbatas! Jangan sampai kehabisan ya 💛",
+              customNote: "Minggu ini PO sedang istirahat dulu ya Sobat Manis 💛",
               ...(loaded.activeBatch || {}),
             },
           });
@@ -166,7 +166,7 @@ export default function AdminSettingsPage() {
               <input
                 type="text"
                 required
-                placeholder="PO BATCH 2"
+                placeholder="PO BATCH 4"
                 value={settings.activeBatch?.name || ""}
                 onChange={(e) =>
                   setSettings({
@@ -180,7 +180,7 @@ export default function AdminSettingsPage() {
                 className="w-full px-3 py-2 bg-[#FAF9F6] border border-[#D1CDC7] rounded-lg text-xs font-bold text-neutral-900 focus:outline-none focus:border-primary uppercase font-mono"
               />
               <span className="text-[11px] text-neutral-400 mt-1 block">
-                Contoh: PO BATCH 2, PO BATCH 3, Weekend Drop
+                Contoh: PO BATCH 4, PO BATCH 5, Weekend Drop
               </span>
             </div>
 
@@ -189,7 +189,7 @@ export default function AdminSettingsPage() {
                 Status Batch *
               </label>
               <select
-                value={settings.activeBatch?.status || "open"}
+                value={settings.activeBatch?.status || "closed"}
                 onChange={(e) =>
                   setSettings({
                     ...settings,
@@ -203,7 +203,7 @@ export default function AdminSettingsPage() {
               >
                 <option value="open">🟢 Buka PO (Slot Masih Tersedia)</option>
                 <option value="full">🟡 Slot Penuh / Sold Out</option>
-                <option value="closed">🔴 PO Ditutup</option>
+                <option value="closed">🔴 PO Ditutup / Libur Minggu Ini</option>
               </select>
               <span className="text-[11px] text-neutral-400 mt-1 block">
                 Mengontrol indikator status di banner dan tombol pesan.
@@ -216,7 +216,7 @@ export default function AdminSettingsPage() {
               </label>
               <input
                 type="text"
-                placeholder="Stok terbatas! Jangan sampai kehabisan ya 💛"
+                placeholder="Minggu ini PO sedang istirahat dulu ya Sobat Manis 💛"
                 value={settings.activeBatch?.customNote || ""}
                 onChange={(e) =>
                   setSettings({
@@ -241,7 +241,7 @@ export default function AdminSettingsPage() {
               <input
                 type="text"
                 required
-                placeholder="Senin – Rabu"
+                placeholder="Senin – Rabu (08.00 – 19.00 WIB)"
                 value={settings.activeBatch?.orderWindow || ""}
                 onChange={(e) =>
                   setSettings({
@@ -255,7 +255,7 @@ export default function AdminSettingsPage() {
                 className="w-full px-3 py-2 bg-[#FAF9F6] border border-[#D1CDC7] rounded-lg text-xs text-neutral-900 focus:outline-none focus:border-primary"
               />
               <span className="text-[11px] text-neutral-400 mt-1 block">
-                Contoh: Senin – Rabu (atau sampai Rabu 20:00 WIB)
+                Contoh: Senin – Rabu (08.00 – 19.00 WIB)
               </span>
             </div>
 
@@ -303,7 +303,7 @@ export default function AdminSettingsPage() {
               <input
                 type="text"
                 required
-                placeholder="6281234567890"
+                placeholder="6282125212260"
                 value={settings.whatsappNumber}
                 onChange={(e) =>
                   setSettings({ ...settings, whatsappNumber: e.target.value })
@@ -321,7 +321,7 @@ export default function AdminSettingsPage() {
               </label>
               <input
                 type="text"
-                placeholder="@atedelights.co"
+                placeholder="@atedelights.bks"
                 value={settings.instagramHandle}
                 onChange={(e) =>
                   setSettings({ ...settings, instagramHandle: e.target.value })
@@ -349,7 +349,7 @@ export default function AdminSettingsPage() {
               <input
                 type="text"
                 required
-                placeholder="Buka Setiap Hari: 08.00 – 20.00 WIB"
+                placeholder="PO: Senin–Rabu (08.00–19.00 WIB) · Kirim: Jumat & Sabtu"
                 value={settings.operatingHours?.id || ""}
                 onChange={(e) =>
                   setSettings({
@@ -374,7 +374,7 @@ export default function AdminSettingsPage() {
               <input
                 type="text"
                 required
-                placeholder="Hours: 08:00 - 20:00 WIB"
+                placeholder="PO: Mon–Wed (08:00–19:00 WIB) · Delivery: Fri & Sat"
                 value={settings.operatingHours?.en || ""}
                 onChange={(e) =>
                   setSettings({
@@ -437,6 +437,15 @@ export default function AdminSettingsPage() {
             </span>
             <span className="text-neutral-600 block">
               Buka proyek Supabase Anda &rarr; menu <strong>SQL Editor</strong> &rarr; buka file <code className="bg-neutral-100 px-1.5 py-0.5 rounded text-primary font-mono">supabase_schema.sql</code> dari folder proyek ini, lalu klik <strong>RUN</strong>.
+            </span>
+          </div>
+
+          <div className="p-3 bg-amber-50/80 rounded-lg border border-amber-200 text-amber-900">
+            <span className="font-bold block mb-1">
+              Catatan Pembaruan Schema & Keamanan RLS
+            </span>
+            <span className="text-amber-800 block leading-relaxed">
+              Pastikan Anda menjalankan versi terbaru <code className="bg-amber-100/80 px-1.5 py-0.5 rounded font-mono font-semibold">supabase_schema.sql</code> di SQL Editor Supabase agar kolom <code className="bg-amber-100/80 px-1.5 py-0.5 rounded font-mono font-semibold">is_visible</code> (fitur arsip menu) aktif dan kebijakan keamanan RLS database &amp; storage terkunci dengan benar.
             </span>
           </div>
 

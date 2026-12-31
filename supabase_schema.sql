@@ -1,11 +1,11 @@
 -- ==============================================================================
--- ATE CAKE DELIGHTS — SUPABASE DATABASE SCHEMA & STORAGE SETUP
+-- ATE CAKE DELIGHTS (@atedelights.bks) — SUPABASE DATABASE SCHEMA & STORAGE SETUP
 -- ==============================================================================
 -- Panduan Eksekusi:
 -- 1. Buka Supabase Dashboard (https://supabase.com/dashboard)
 -- 2. Pilih Project Anda -> Buka menu "SQL Editor" di bilah kiri
 -- 3. Klik "New Query", paste seluruh skrip SQL ini, lalu klik "RUN" (Ctrl+Enter)
--- 4. Semua tabel, relasi, storage bucket, dan data awal otomatis terbentuk 100%!
+-- 4. Skrip ini bersifat idempotent (aman dijalankan ulang untuk migrasi & hardening RLS).
 -- ==============================================================================
 
 -- 1. EXTENSIONS
@@ -30,9 +30,13 @@ CREATE TABLE IF NOT EXISTS public.products (
     serving_guide_id TEXT DEFAULT '',
     options JSONB DEFAULT '[]'::jsonb,
     is_available BOOLEAN DEFAULT true,
+    is_visible BOOLEAN DEFAULT true,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
 );
+
+-- Migrasi idempotent untuk database yang sudah berjalan sebelum fitur arsip (Opsi A)
+ALTER TABLE public.products ADD COLUMN IF NOT EXISTS is_visible BOOLEAN DEFAULT true;
 
 -- 3. TABEL ULASAN PELANGGAN (TESTIMONIALS / CONCIERGE LOGS)
 CREATE TABLE IF NOT EXISTS public.testimonials (
@@ -72,219 +76,446 @@ CREATE TABLE IF NOT EXISTS public.store_settings (
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
 );
 
--- 6. ENABLE ROW LEVEL SECURITY (RLS)
+-- ==============================================================================
+-- 6. ROW LEVEL SECURITY (RLS) — LOCKED DOWN (PUBLIC READ-ONLY)
+-- ==============================================================================
+-- PENTING:
+-- - Publik (anon key) HANYA boleh melakukan SELECT (baca katalog, ulasan, pengaturan).
+-- - Seluruh operasi tulis (INSERT / UPDATE / DELETE) pada tabel maupun upload media
+--   dilakukan SECARA EKSKLUSIF melalui Next.js API Routes yang dilindungi sesi admin
+--   terverifikasi HMAC-SHA256 menggunakan SUPABASE_SERVICE_ROLE_KEY (server-side only).
+-- ==============================================================================
+
 ALTER TABLE public.products ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.testimonials ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.journal_items ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.store_settings ENABLE ROW LEVEL SECURITY;
 
--- 6.1. Policies untuk Tabel Products (Idempotent: Drop & Re-create)
+-- 6.1. Policies untuk Tabel Products (Public SELECT only; drop semua policy tulis publik)
 DROP POLICY IF EXISTS "Public read products" ON public.products;
 CREATE POLICY "Public read products" ON public.products FOR SELECT USING (true);
 
 DROP POLICY IF EXISTS "Public insert products" ON public.products;
-CREATE POLICY "Public insert products" ON public.products FOR INSERT WITH CHECK (true);
-
 DROP POLICY IF EXISTS "Public update products" ON public.products;
-CREATE POLICY "Public update products" ON public.products FOR UPDATE USING (true);
-
 DROP POLICY IF EXISTS "Public delete products" ON public.products;
-CREATE POLICY "Public delete products" ON public.products FOR DELETE USING (true);
 
--- 6.2. Policies untuk Tabel Testimonials
+-- 6.2. Policies untuk Tabel Testimonials (Public SELECT only; drop semua policy tulis publik)
 DROP POLICY IF EXISTS "Public read testimonials" ON public.testimonials;
 CREATE POLICY "Public read testimonials" ON public.testimonials FOR SELECT USING (true);
 
 DROP POLICY IF EXISTS "Public insert testimonials" ON public.testimonials;
-CREATE POLICY "Public insert testimonials" ON public.testimonials FOR INSERT WITH CHECK (true);
-
 DROP POLICY IF EXISTS "Public update testimonials" ON public.testimonials;
-CREATE POLICY "Public update testimonials" ON public.testimonials FOR UPDATE USING (true);
-
 DROP POLICY IF EXISTS "Public delete testimonials" ON public.testimonials;
-CREATE POLICY "Public delete testimonials" ON public.testimonials FOR DELETE USING (true);
 
--- 6.3. Policies untuk Tabel Journal Items
+-- 6.3. Policies untuk Tabel Journal Items (Public SELECT only; drop semua policy tulis publik)
 DROP POLICY IF EXISTS "Public read journal" ON public.journal_items;
 CREATE POLICY "Public read journal" ON public.journal_items FOR SELECT USING (true);
 
 DROP POLICY IF EXISTS "Public insert journal" ON public.journal_items;
-CREATE POLICY "Public insert journal" ON public.journal_items FOR INSERT WITH CHECK (true);
-
 DROP POLICY IF EXISTS "Public update journal" ON public.journal_items;
-CREATE POLICY "Public update journal" ON public.journal_items FOR UPDATE USING (true);
-
 DROP POLICY IF EXISTS "Public delete journal" ON public.journal_items;
-CREATE POLICY "Public delete journal" ON public.journal_items FOR DELETE USING (true);
 
--- 6.4. Policies untuk Tabel Store Settings
+-- 6.4. Policies untuk Tabel Store Settings (Public SELECT only; drop semua policy tulis publik)
 DROP POLICY IF EXISTS "Public read settings" ON public.store_settings;
 CREATE POLICY "Public read settings" ON public.store_settings FOR SELECT USING (true);
 
 DROP POLICY IF EXISTS "Public upsert settings" ON public.store_settings;
-CREATE POLICY "Public upsert settings" ON public.store_settings FOR ALL USING (true);
 
--- 7. STORAGE BUCKET UNTUK FOTO & SCREENSHOT WA
-INSERT INTO storage.buckets (id, name, public) 
+-- ==============================================================================
+-- 7. STORAGE BUCKET UNTUK FOTO & SCREENSHOT WA (PUBLIC READ-ONLY)
+-- ==============================================================================
+-- Upload/update/hapus file di bucket 'bakes-media' hanya melalui Next.js API Route
+-- (/api/upload) dengan autentikasi admin + SUPABASE_SERVICE_ROLE_KEY.
+-- ==============================================================================
+
+INSERT INTO storage.buckets (id, name, public)
 VALUES ('bakes-media', 'bakes-media', true)
 ON CONFLICT (id) DO NOTHING;
 
--- Storage Policies (Idempotent)
+-- Storage Policies (Public SELECT only; drop semua policy tulis publik)
 DROP POLICY IF EXISTS "Public read media" ON storage.objects;
-CREATE POLICY "Public read media" ON storage.objects 
+CREATE POLICY "Public read media" ON storage.objects
 FOR SELECT USING (bucket_id = 'bakes-media');
 
 DROP POLICY IF EXISTS "Allow public upload media" ON storage.objects;
-CREATE POLICY "Allow public upload media" ON storage.objects 
-FOR INSERT WITH CHECK (bucket_id = 'bakes-media');
-
 DROP POLICY IF EXISTS "Allow public update media" ON storage.objects;
-CREATE POLICY "Allow public update media" ON storage.objects 
-FOR UPDATE USING (bucket_id = 'bakes-media');
-
 DROP POLICY IF EXISTS "Allow public delete media" ON storage.objects;
-CREATE POLICY "Allow public delete media" ON storage.objects 
-FOR DELETE USING (bucket_id = 'bakes-media');
 
 -- ==============================================================================
--- 8. INITIAL SEED DATA (DATA AWAL LENGKAP & SIAP PAKAI)
+-- 8. INITIAL SEED DATA — KATALOG RESMI @atedelights.bks (BERLAKU 30 NOV 2026)
 -- ==============================================================================
 
 -- 8.1. Pengaturan Toko ('general') & Konten Halaman ('page_content')
 INSERT INTO public.store_settings (key, value) VALUES
 ('general', '{
   "storeName": "Ate Cake Delights",
-  "whatsappNumber": "6281234567890",
-  "instagramHandle": "@atedelights.co",
+  "whatsappNumber": "6282125212260",
+  "instagramHandle": "@atedelights.bks",
   "operatingHours": {
-    "en": "Hours: 08:00 - 20:00 WIB",
-    "id": "Buka Setiap Hari: 08.00 – 20.00 WIB"
+    "en": "PO: Mon–Wed (08:00–19:00 WIB) · Delivery: Fri & Sat",
+    "id": "PO: Senin–Rabu (08.00–19.00 WIB) · Kirim: Jumat & Sabtu"
+  },
+  "activeBatch": {
+    "enabled": true,
+    "name": "PO BATCH 4",
+    "status": "closed",
+    "orderWindow": "Senin – Rabu (08.00 – 19.00 WIB)",
+    "deliveryWindow": "Jumat & Sabtu",
+    "customNote": "Minggu ini PO sedang istirahat dulu ya Sobat Manis 💛"
   },
   "announcement": {
-    "enabled": false,
+    "enabled": true,
     "text": {
-      "en": "Morning delivery slot is open for Jabodetabek area.",
-      "id": "Slot pengiriman pagi hari telah dibuka untuk area Jabodetabek."
+      "en": "💛 PO BATCH 4 is resting this week. Custom Cakes remain open via WhatsApp!",
+      "id": "💛 Minggu ini PO sedang istirahat dulu ya Sobat Manis. Custom Cake tetap buka via WhatsApp!"
     }
   }
 }'::jsonb),
 ('page_content', '{
   "hero": {
     "tag": {
-      "en": "FRESHLY BAKED · HALAL & QUALITY INGREDIENTS",
-      "id": "FRESHLY BAKED · 100% HALAL & QUALITY INGREDIENTS"
+      "en": "WEEKLY PRE-ORDER · 100% HALAL · BEKASI & JABODETABEK",
+      "id": "PRE-ORDER MINGGUAN · 100% HALAL · BEKASI & JABODETABEK"
     },
     "titleLine1": { "en": "The Art of", "id": "Seni di Setiap" },
-    "titleLine2": { "en": "Modern Patisserie.", "id": "Potongan." },
+    "titleLine2": { "en": "Honest Sweetness.", "id": "Potongan." },
     "desc": {
-      "en": "Freshly baked handcrafted entremets and pastries made with 100% halal and premium quality ingredients. Delivering happiness across Jabodetabek.",
-      "id": "Kue pilihan segar dari oven, diracik dengan 100% bahan halal berkualitas dan ketelitian tinggi. Siap diantar ke seluruh Jabodetabek."
+      "en": "Freshly baked Basque cheesecakes, lemon bars, cookies pies, and halal tiramisu crafted in small weekly batches from Bekasi for Jabodetabek.",
+      "id": "Basque cheesecake, lemon bars, cookies pie, dan tiramisu halal yang dipanggang segar dalam batch mingguan dari Bekasi untuk seluruh Jabodetabek."
     },
-    "exploreBtn": { "en": "EXPLORE COLLECTION", "id": "LIHAT MENU" },
+    "exploreBtn": { "en": "EXPLORE CATALOG", "id": "LIHAT KATALOG" },
     "chatBtn": { "en": "Chat with Us →", "id": "Chat Pemesanan →" },
-    "imageUrl": "https://lh3.googleusercontent.com/aida-public/AB6AXuCgYrms0fo2la7sdeI0_Cp_it_u9Cz1SXJyJDZ_F63NvYBTs9KiUiIbgu9hiFr-jLxOkQLp2ZDNVbxWdFwxa8h70zJfqt3BPyeaMFgdbj1beYlIlIqMxBkcUNnhkC0Ux8LmL9lQsfUmP9aLhzuGdzjhYcDX3ZkjyEP7Pfg34M1SnnbfOasV5NeH5qgcdD-RbxnSZPo-m3VQhPjvfxibPgpfJSYCqpnl21tp-NANcbr3O-fhX7RQ9spHig",
-    "imageAlt": "High-end editorial food photography of a single blue-glazed entremet pastry on a minimal cream ceramic plate."
+    "imageUrl": "/images/products/slice-cheesecake.jpg",
+    "imageAlt": "Slice Basque Cheesecake dengan lapisan karamel khas dan bagian tengah creamy lumer dari Ate Cake Delights Bekasi."
   },
   "howToOrder": {
-    "badge": { "en": "ORDERING RITUAL", "id": "PANDUAN PEMESANAN" },
+    "badge": { "en": "WEEKLY PO RITUAL", "id": "PANDUAN PRE-ORDER" },
     "quote": {
-      "en": "“Halal, honest, and crafted with uncompromising flavor.”",
-      "id": "“Bahan halal berkualitas, dipanggang segar dengan sepenuh hati.”"
+      "en": "“Halal, honest, and baked fresh for every Friday & Saturday drop.”",
+      "id": "“Bahan halal berkualitas, dipanggang segar khusus untuk pengiriman Jumat & Sabtu.”"
     },
-    "step1Title": { "en": "Select Your Bakes", "id": "Pilih Menu Favorit" },
+    "step1Title": { "en": "Choose Your Menu", "id": "Pilih Menu Favorit" },
     "step1Desc": {
-      "en": "Browse our fresh collection of handcrafted entremets, basque cheesecake, and canelés.",
-      "id": "Pilih entremets, basque cheesecake, atau canelés segar favorit Anda dari katalog pilihan."
+      "en": "Browse our active catalog of Basque Cheesecake, Slice Lemon Bars, Baby Cheesecake Box, Classic Tiramisu, and Cookies Pie.",
+      "id": "Pilih Basque Cheesecake, Slice Lemon Bars, Baby Cheesecake Box, Classic Tiramisu, atau Cookies Pie favorit Sobat Manis."
     },
-    "step2Title": { "en": "Quick WhatsApp Order", "id": "Pesan Cepat via WhatsApp" },
+    "step2Title": { "en": "Order Mon–Wed (08:00–19:00)", "id": "Pesan Senin–Rabu (08.00–19.00)" },
     "step2Desc": {
-      "en": "Click any item to prepare an instant, pre-filled WhatsApp message for our concierge.",
-      "id": "Klik menu yang diinginkan, format pesanan otomatis siap dikirimkan ke concierge WhatsApp kami."
+      "en": "Send your pre-filled WhatsApp order during our open batch window and confirm payment via BSI, GoPay, or ShopeePay.",
+      "id": "Kirim format pesanan otomatis via WhatsApp saat batch dibuka, lalu konfirmasi pembayaran via BSI, GoPay, atau ShopeePay."
     },
-    "step3Title": { "en": "Jabodetabek Delivery", "id": "Diantar ke Seluruh Jabodetabek" },
+    "step3Title": { "en": "Delivery Fri & Sat", "id": "Pengiriman Jumat & Sabtu" },
     "step3Desc": {
-      "en": "Chilled instant or sameday delivery safely brought to your doorstep across Jabodetabek.",
-      "id": "Pengiriman cepat via kurir instan atau sameday dengan kemasan aman berpendingin ke alamat Anda."
+      "en": "Freshly baked and delivered chilled from Bekasi across Jabodetabek via Gojek or Grab.",
+      "id": "Dipanggang segar dan diantar dengan kemasan aman dari Bekasi ke seluruh Jabodetabek via Gojek atau Grab."
     },
     "cta": {
-      "en": "Consult or Order via WhatsApp →",
-      "id": "Konsultasi Pesanan via WhatsApp →"
+      "en": "Chat @atedelights.bks on WhatsApp →",
+      "id": "Chat @atedelights.bks via WhatsApp →"
     }
   },
   "about": {
     "tag": {
-      "en": "ATE ATELIER · PHILOSOPHY & STORY",
-      "id": "ATE ATELIER · FILOSOFI & CERITA"
+      "en": "ATE CAKE DELIGHTS · BEKASI HALAL BOUTIQUE",
+      "id": "ATE CAKE DELIGHTS · BUTIK KUE HALAL BEKASI"
     },
     "title": {
       "en": "The Art of Sweetness, Born from Precision and Honest Ingredients.",
       "id": "Seni Meracik Manis, Lahir dari Ketelitian dan Kejujuran Rasa."
     },
     "lead": {
-      "en": "We believe the finest pastries are born from honest ingredients, meticulous patience, and an unwavering commitment to halal integrity.",
-      "id": "Kami percaya bahwa kue terbaik lahir dari bahan-bahan yang jujur, ketelitian tanpa kompromi, dan komitmen teguh pada kehalalan."
+      "en": "We believe the finest desserts are born from honest ingredients, meticulous small-batch care, and an unwavering commitment to 100% halal integrity.",
+      "id": "Kami percaya dessert terbaik lahir dari bahan-bahan jujur, ketelitian di setiap batch kecil, dan komitmen penuh pada kehalalan 100%."
     },
     "heroImage": "/images/about_hero.jpg",
-    "heroImageAlt": "Artisanal French copper canelé molds seasoned with natural beeswax on a marble bakery counter with morning sunlight.",
+    "heroImageAlt": "Suasana dapur butik halal Ate Cake Delights Bekasi dengan bahan-bahan berkualitas pilihan.",
     "quote": {
-      "en": "“Pastry is not merely dessert, but a small celebration of life’s best moments.”",
-      "id": "“Kue bukan sekadar makanan penutup, melainkan perayaan kecil atas momen-momen terbaik dalam hidup.”"
+      "en": "“Dessert is not merely something sweet, but a warm celebration shared with the people you love.”",
+      "id": "“Kue bukan sekadar camilan manis, melainkan perayaan hangat yang dibagi bersama orang tersayang.”"
     },
     "originTitle": {
-      "en": "From a Small Kitchen to Your Celebration Table",
-      "id": "Dari Dapur Kecil ke Meja Perayaan Anda"
+      "en": "From Our Bekasi Kitchen to Your Celebration Table",
+      "id": "Dari Dapur Bekasi ke Meja Perayaan Anda"
     },
     "originText1": {
-      "en": "ATE was born out of a profound passion for classic French patisserie, reimagined for modern Indonesian dessert connoisseurs who seek authentic taste without compromising halal principles.",
-      "id": "ATE lahir dari kecintaan mendalam terhadap seni patisserie klasik Prancis, yang disesuaikan secara khusus bagi penikmat manis di Indonesia yang mengutamakan rasa autentik tanpa kompromi kehalalan."
+      "en": "Ate Cake Delights (@atedelights.bks) started with a simple dream: bringing boutique-grade Basque cheesecakes, zesty lemon bars, crisp cookies pies, and alcohol-free tiramisu to Sobat Manis across Bekasi and Jabodetabek.",
+      "id": "Ate Cake Delights (@atedelights.bks) lahir dari mimpi sederhana: menghadirkan Basque cheesecake creamy, lemon bars segar, cookies pie renyah, dan tiramisu bebas alkohol berkualitas butik untuk Sobat Manis di Bekasi dan Jabodetabek."
     },
     "originText2": {
-      "en": "Every pastry is developed with a strict ''no shortcuts'' philosophy. From sourcing pure Madagascar Bourbon vanilla beans to using food-grade natural beeswax for canelé molds, we ensure every element is 100% alcohol-free, gelatin-free from non-halal sources, and prepared fresh daily.",
-      "id": "Setiap varian kue kami dikembangkan dengan prinsip ''no shortcuts''. Mulai dari memilih vanila Bourbon Madagaskar murni hingga pelapisan cetakan canelé menggunakan malam lebah (beeswax) alami food-grade, kami memastikan 100% bebas rum/alkohol, bebas gelatin non-halal, dan selalu dipanggang segar setiap pagi."
+      "en": "Every bake is prepared with a strict ''no shortcuts'' philosophy—100% halal ingredients, Belgian Callebaut chocolate, Lotus Biscoff, fresh cream cheese, and zero alcohol—baked fresh in limited weekly batches so every box arrives at peak flavor.",
+      "id": "Setiap kue kami buat dengan prinsip tanpa jalan pintas—100% bahan halal, cokelat Callebaut, Lotus Biscoff, cream cheese pilihan, dan 100% bebas alkohol—dipanggang segar dalam batch mingguan terbatas agar setiap kotak sampai dengan cita rasa terbaik."
     },
     "hampersTitle": {
-      "en": "Thoughtfully Packaged for Gifting",
-      "id": "Dikemas Khusus untuk Berbagi Momen Manis"
+      "en": "Custom Cakes & Thoughtful Gifting",
+      "id": "Custom Cake & Hampers untuk Momen Spesial"
     },
     "hampersDesc": {
-      "en": "Every box is designed as a luxurious gift experience, complete with signature cobalt blue wax seal, satin ribbon, and personalized card.",
-      "id": "Setiap kotak dirancang sebagai pengalaman hadiah yang berkesan, lengkap dengan segel lilin biru kobalt signature, pita satin premium, dan kartu ucapan personal."
+      "en": "Celebrating a birthday, Mother''s Day, or heartfelt gifting? Consult our custom Basque Strawberry Cheesecake, Cookies & Cream Basque Cake, or Special Edition Celebration Boxes anytime via WhatsApp.",
+      "id": "Ingin merayakan ulang tahun, Hari Ibu, atau mengirim bingkisan manis? Konsultasikan Basque Strawberry Cheesecake, Cookies & Cream Basque Cake, atau Special Edition Celebration Box kapan saja via WhatsApp."
     }
   },
   "atelier": {
-    "badge": { "en": "THE ATELIER", "id": "CERITA KAMI" },
+    "badge": { "en": "OUR KITCHEN", "id": "CERITA KAMI" },
     "title": { "en": "Crafting Honest Sweetness", "id": "Seni Meracik Manis Penuh Makna" },
     "quote": {
-      "en": "“Pastry is not merely dessert, but a small celebration of life’s best moments.”",
-      "id": "“Kue bukan sekadar makanan penutup, melainkan perayaan kecil atas momen-momen terbaik dalam hidup.”"
+      "en": "“Dessert is not merely something sweet, but a warm celebration shared with the people you love.”",
+      "id": "“Kue bukan sekadar camilan manis, melainkan perayaan hangat yang dibagi bersama orang tersayang.”"
     },
     "desc": {
-      "en": "Every morning in our studio, we prepare fresh batches with unhurried patience, respecting classical techniques while tailoring recipes for halal certified standards.",
-      "id": "Setiap pagi di studio dapur kami, kami memanggang dengan ketelitian dan kesabaran, memadukan teknik klasik dengan bahan baku halal bersertifikat."
+      "en": "From our Bekasi kitchen, every weekly batch is baked fresh to order using 100% halal quality ingredients—proudly trusted by 50+ orders sold out since Batch 1.",
+      "id": "Dari dapur kami di Bekasi, setiap batch mingguan dipanggang segar sesuai pesanan dengan 100% bahan halal berkualitas—dipercaya 50+ pesanan ludes sejak Batch 1."
     }
   }
 }'::jsonb)
-ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value;
+ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = timezone('utc'::text, now());
 
--- 8.2. Seed Data Produk Kue (Lengkap dengan Varian & Saran Penyajian)
-INSERT INTO public.products (id, name, price, image_url, image_alt, description_en, description_id, full_description_en, full_description_id, tasting_notes_en, tasting_notes_id, ingredients_en, ingredients_id, serving_guide_en, serving_guide_id, options, is_available) VALUES
-('basque-cheesecake', 'Basque Cheesecake', 'IDR 75,000', 'https://lh3.googleusercontent.com/aida-public/AB6AXuCoYdwphSvFqM4SZUDOlZgZSUdsdkXrHfa959s3KMyNcxJFFWCKckRI_tdH2CHrBbdpGM8ozvCfS6ny0FR7S9S_T44O6EFymf9Pha3I2DPJ6r7Id8Twviwf9datOf2JmVmQI-rfH7pmZGMLOcCKfJik9V-HczpkCj2CftlciHErgZmwR0RtOyah_eVzvsFpht4Lq7-XPcQQ09sjg0TbO_B5Mtt8nt9fePznAZQphlsT9OcNQJB61nOW7Q', 'Single slice of Basque Cheesecake on a cream ceramic plate.', 'Classic caramelized exterior with rich, creamy molten center.', 'Luar manis terkaramelisasi, tengahnya lumer dan creamy.', 'Freshly baked daily inspired by the classic San Sebastián recipe. Made with halal premium cream cheese and fresh ingredients, achieving a signature smoky caramelized crust and a silky molten center that melts in your mouth.', 'Dipanggang segar setiap hari dengan resep klasik San Sebastián. Menggunakan bahan halal berkualitas dan cream cheese premium pilihan, menghasilkan aroma karamel smoky yang menggoda dan tekstur tengah yang lembut lumer di mulut.', '["Creamy Molten Center", "Smoky Caramelized Crust", "Pure Vanilla Infusion", "Subtle Pinch of Salt"]'::jsonb, '["Tengahnya Lumer Creamy", "Aroma Karamel Smoky", "Vanila Alami Lembut", "Sentuhan Gurih Alami"]'::jsonb, '["Halal Premium Cream Cheese", "Fresh Farm Eggs", "Pure Dairy Heavy Cream", "Madagascar Bourbon Vanilla", "Natural Sea Salt", "100% Halal & No Alcohol"]'::jsonb, '["Cream Cheese Premium Bersertifikat Halal", "Telur Segar Pilihan", "Dairy Heavy Cream Murni", "Ekstrak Vanila Madagaskar", "Garam Laut Alami", "100% Halal (Tanpa Alkohol & Tanpa Gelatin Non-Halal)"]'::jsonb, 'Best served chilled, or rest for 10-15 minutes at room temperature before enjoying for maximum creaminess. Keeps fresh in refrigerator for up to 4 days.', 'Paling nikmat dinikmati saat dingin, atau diamkan 10–15 menit di suhu ruang agar tengahnya makin lumer. Tahan hingga 4 hari di dalam kulkas.', '[{"name": {"en": "Single Slice", "id": "Per Potong (Single Slice)"}, "price": "IDR 75,000", "description": {"en": "Individually boxed in hygienic parchment packaging", "id": "Dikemas rapi & higienis dalam kotak individual"}}, {"name": {"en": "Whole Cake (16cm)", "id": "Satu Loyang Utuh (16cm)"}, "price": "IDR 380,000", "description": {"en": "Serves 6–8 portions, presented in signature ribbon gift box", "id": "Untuk 6–8 porsi, cocok untuk hampers dengan kotak pita mewah"}}]'::jsonb, true),
-('classic-canele', 'Classic Canelé (Halal)', 'IDR 55,000', 'https://lh3.googleusercontent.com/aida-public/AB6AXuBc6l7OxVjUMDiViaTq0QZ3pz4uLLPSaLeYT9uutb_jaSrrxlEEx_-Hz4k6a2HVN1B-w4ZRWFd2Hr8yhI76egOU27gxWqkscSvaqvwiToKkWHvzxVu2tuJBKbglk8-DTs1p77qmGcdeVvUeqSVo94uKGcckb-N6d5wSp-NGVGU86p2dLmsqnhcTs0QSwfHZtOr8hj-D9BuH53IocAtzvQT90kTWwwR19tygyZpLZRizkH3Mmr7z53Wmpw', 'Single golden-brown Classic Canelé on a cream ceramic plate.', 'Crisp caramelized shell with soft, vanilla custard core (100% Halal & Non-Alcohol).', 'Kulit luar renyah garing, bagian dalam lembut beraroma vanila karamel (100% Halal & Tanpa Alkohol).', 'Authentic French Bordeaux canelé baked fresh in natural beeswax-coated fluted molds. Specially crafted using 100% halal ingredients—replacing traditional alcohol with intense natural Madagascar vanilla bean and rich butterscotch custard notes.', 'Canelé klasik khas Bordeaux yang dipanggang segar dalam cetakan tembaga berlapis beeswax alami. Diformulasikan khusus dengan 100% bahan halal tanpa alkohol, menghasilkan kerak karamel yang renyah dengan isian custard wangi vanila legit.', '["Crispy Beeswax Caramel Shell", "Tender Honeycomb Custard", "Rich Madagascar Vanilla", "Zero Alcohol / 100% Halal"]'::jsonb, '["Kerak Karamel Garing Alami", "Tekstur Sarang Madu Lembut", "Aroma Vanila Madagaskar Murni", "100% Halal Tanpa Alkohol"]'::jsonb, '["French Butter", "Fresh Milk & Heavy Cream", "Madagascar Bourbon Vanilla Bean", "Pastry Flour", "Natural Organic Beeswax Coating", "100% Alcohol-Free Recipe"]'::jsonb, '["Mentega Halal Pilihan", "Susu Segar & Heavy Cream", "Biji Vanila Bourbon Madagaskar Murni", "Tepung Terigu Khusus Pastry", "Lapisan Beeswax Alami Food-Grade", "100% Bebas Rum / Alkohol"]'::jsonb, 'Best enjoyed on the day of delivery to experience the crisp contrast. Can be re-crisped in a preheated oven at 180°C for 3-4 minutes, then cooled for 10 minutes.', 'Paling nikmat dinikmati di hari pengiriman untuk merasakan kontras garingnya. Bisa dipanaskan ulang di oven suhu 180°C selama 3–4 menit lalu dinginkan 10 menit agar garing kembali.', '[{"name": {"en": "Single Piece", "id": "1 Pcs (Satuan)"}, "price": "IDR 55,000", "description": {"en": "Individually presented in protective wax wrapper", "id": "Dikemas satuan dengan kertas lilin higienis"}}, {"name": {"en": "Box of 4", "id": "Kotak Isi 4"}, "price": "IDR 210,000", "description": {"en": "Presented in elegant drawer gift box with ribbon", "id": "Kemasan kotak laci elegan berpita"}}, {"name": {"en": "Box of 6", "id": "Kotak Isi 6"}, "price": "IDR 300,000", "description": {"en": "Ideal for hampers, gifting, or family sharing", "id": "Paling pas untuk hampers dan berbagi"}}]'::jsonb, true),
-('modern-canele', 'Modern Canelé (Halal)', 'IDR 60,000', 'https://lh3.googleusercontent.com/aida-public/AB6AXuABa50jnHYvYPfU2gLCaSGTaw45ScCSDhKRIgAVomvlRQmjk9h0rRJfHyxvA4KN5g8WzAWWy2BjZQW2P131SI7uj6yIiwaQ4FTzNWRQcLOTTBuLfRlEO55nKMysLvd3VPWNvGUISeknSQ5h_2TXU7cJAs5KkzwwFh5WJ34vrYYaGz3_YcYXbaq8ARQde9onwVKmEww-1WEKdlI5kIAgrBCL3f1f4VUIJoUfyFS54Y_H5jZV_woh8-SMZQ', 'Modern Canelé with purple glaze on a cream ceramic plate.', 'Signature botanical purple glaze with edible 24k gold leaf (100% Halal).', 'Canelé renyah berbalut glaze ungu signature dan sentuhan emas 24k (100% Halal).', 'A contemporary artisanal reinterpretation of the canelé. Features our crunchy caramelized shell crowned with botanical purple glaze and edible 24k gold leaf. Prepared with 100% halal ingredients.', 'Inovasi cantik canelé kontemporer. Mempertahankan tekstur renyah karamel, dipadukan lelehan glaze botani ungu signature ATE dan taburan emas murni 24k (edible). 100% Halal dan nikmat.', '["Velvety Purple Glaze", "Subtle Floral Aroma", "Crispy Caramel Shell", "Edible 24k Gold Accent"]'::jsonb, '["Glaze Ungu Lembut", "Aroma Bunga Alami Ringan", "Luar Garing Karamel", "Aksen Emas Murni 24k"]'::jsonb, '["Natural Botanical Glaze", "Certified Edible 24k Gold Leaf", "Pure Bourbon Vanilla", "Dairy Cream", "100% Alcohol-Free Halal Recipe"]'::jsonb, '["Glaze Botani Alami", "Lembaran Emas Murni 24k (Edible)", "Vanila Madagaskar Murni", "Heavy Cream Segar", "100% Bahan Halal & Bebas Alkohol"]'::jsonb, 'Enjoy chilled or at cool room temperature. Delicious alongside fresh coffee or premium tea.', 'Sajikan pada suhu ruang sejuk atau dingin. Sangat pas dinikmati bersama kopi atau teh favorit.', '[{"name": {"en": "Single Piece", "id": "1 Pcs (Satuan)"}, "price": "IDR 60,000", "description": {"en": "Gold-accented presentation box", "id": "Kemasan aksen emas individual"}}, {"name": {"en": "Duo Tasting (1 Classic + 1 Modern)", "id": "Paket Duo (1 Classic + 1 Modern)"}, "price": "IDR 110,000", "description": {"en": "Perfect pair to compare both signature flavors", "id": "Dua rasa signature untuk eksplorasi rasa"}}, {"name": {"en": "Curated Box of 6", "id": "Kotak Campur Isi 6 (3 Classic + 3 Modern)"}, "price": "IDR 340,000", "description": {"en": "3 Classic + 3 Modern in luxury presentation gift box", "id": "3 Classic + 3 Modern dalam kotak hadiah eksklusif"}}]'::jsonb, true)
+-- 8.2. Seed Data Produk Kue (5 Menu Aktif + 2 Menu Arsip Opsi A — Katalog Resmi 30 Nov 2026)
+INSERT INTO public.products (
+    id, name, price, image_url, image_alt,
+    description_en, description_id, full_description_en, full_description_id,
+    tasting_notes_en, tasting_notes_id, ingredients_en, ingredients_id,
+    serving_guide_en, serving_guide_id, options, is_available, is_visible
+) VALUES
+(
+    'slice-cheesecake',
+    'Slice Basque Cheesecake',
+    'IDR 34,000',
+    '/images/products/slice-cheesecake.jpg',
+    'Slice Basque Cheesecake dengan lapisan karamel khas dan tengah creamy lumer khas Ate Cake Delights',
+    'Signature burnt Basque cheesecake with caramelized crust and rich creamy center.',
+    'Basque cheesecake signature dengan lapisan atas karamel khas dan tekstur tengah creamy lumer.',
+    'Handcrafted Basque cheesecake slice baked fresh for our weekly pre-order batch in Bekasi. Choose from three favorite flavors: Cheesecake Original (IDR 34,000), Cheesecake Iceberg Choco (IDR 40,000), and Cheesecake Lotus Biscoff (IDR 40,000).',
+    'Potongan Basque Cheesecake yang dipanggang segar untuk batch pre-order mingguan di Bekasi. Tersedia 3 varian favorit: Cheesecake Original (IDR 34,000), Cheesecake Iceberg Choco (IDR 40,000), dan Cheesecake Lotus Biscoff (IDR 40,000).',
+    '["Smoky Caramelized Crust", "Silky Creamy Center", "Balanced Sweetness", "100% Halal Cream Cheese"]'::jsonb,
+    '["Lapisan Karamel Smoky", "Tengah Creamy Lumer", "Manis Pas Tidak Enek", "100% Cream Cheese Halal"]'::jsonb,
+    '["Halal Cream Cheese", "Pure Dairy Heavy Cream", "Fresh Farm Eggs", "Vanilla Extract", "Iceberg Chocolate / Lotus Biscoff Toppings"]'::jsonb,
+    '["Cream Cheese Halal Pilihan", "Heavy Cream Murni", "Telur Segar", "Ekstrak Vanila", "Topping Iceberg Choco / Lotus Biscoff"]'::jsonb,
+    'Best enjoyed chilled straight from the fridge, or rest 10 minutes at room temperature for a silkier melt. Keeps fresh refrigerated up to 4 days.',
+    'Paling nikmat disantap dingin dari kulkas, atau diamkan 10 menit di suhu ruang agar makin lumer. Tahan hingga 4 hari di dalam kulkas.',
+    '[{"name": {"en": "Cheesecake Original", "id": "Cheesecake Original"}, "price": "IDR 34,000", "description": {"en": "Classic burnt Basque cheesecake slice", "id": "Rasa original klasik dengan karamel lembut"}}, {"name": {"en": "Cheesecake Iceberg Choco", "id": "Cheesecake Iceberg Choco"}, "price": "IDR 40,000", "description": {"en": "Creamy Basque slice crowned with rich iceberg chocolate", "id": "Cheesecake creamy dengan topping cokelat iceberg melimpah"}}, {"name": {"en": "Cheesecake Lotus Biscoff", "id": "Cheesecake Lotus Biscoff"}, "price": "IDR 40,000", "description": {"en": "Topped with authentic caramelized Lotus Biscoff spread & crumble", "id": "Topping selai dan remah biskuit karamel Lotus Biscoff otentik"}}]'::jsonb,
+    true,
+    true
+),
+(
+    'lemon-bars',
+    'Slice Lemon Bars',
+    'IDR 45,000',
+    '/images/products/slice-cheesecake.jpg',
+    'Slice Lemon Bars berlapis Lemon Custard, Crushed Biscuit, dan Lemon Cheesecake dari Ate Cake Delights',
+    'Bright, refreshing triple-layer bar of Lemon Custard, Crushed Biscuit, and Lemon Cheesecake.',
+    'Dessert segar tiga lapis: Lemon Custard lembut, Crushed Biscuit renyah, dan Lemon Cheesecake creamy.',
+    'A refreshing harmony of tangy and creamy in every bite. Built in three distinct layers—velvety fresh Lemon Custard, buttery Crushed Biscuit base, and smooth Lemon Cheesecake—crafted 100% halal.',
+    'Perpaduan segar asam-manis dan creamy yang pas di setiap gigitan. Terdiri dari tiga lapisan istimewa: Lemon Custard lembut, Crushed Biscuit gurih, dan Lemon Cheesecake halus. 100% halal.',
+    '["Zesty Fresh Lemon Custard", "Buttery Crushed Biscuit", "Creamy Lemon Cheesecake", "Light & Refreshing Finish"]'::jsonb,
+    '["Lemon Custard Segar", "Crushed Biscuit Gurih", "Lemon Cheesecake Creamy", "Ringan & Menyegarkan"]'::jsonb,
+    '["Fresh Lemon Juice & Zest", "Halal Cream Cheese", "Butter Crushed Biscuit", "Farm Eggs", "Pure Dairy Cream"]'::jsonb,
+    '["Perasan & Parutan Lemon Segar", "Cream Cheese Halal", "Biskuit Mentega Renyah", "Telur Segar", "Dairy Cream Murni"]'::jsonb,
+    'Serve chilled for the cleanest slice and brightest citrus aroma. Store refrigerated for up to 3–4 days.',
+    'Sajikan dingin dari kulkas untuk potongan rapi dan aroma lemon paling segar. Simpan di kulkas hingga 3–4 hari.',
+    '[{"name": {"en": "Slice Lemon Bars", "id": "Slice Lemon Bars"}, "price": "IDR 45,000", "description": {"en": "Layered Lemon Custard, Crushed Biscuit & Lemon Cheesecake", "id": "Lapisan Lemon Custard, Crushed Biscuit & Lemon Cheesecake"}}]'::jsonb,
+    true,
+    true
+),
+(
+    'baby-cheesecake-box',
+    'Baby Cheesecake (Box of 4)',
+    'IDR 60,000',
+    '/images/products/baby-cheesecake-box.jpg',
+    'Baby Cheesecake Box of 4 isi aneka topping pilihan khas Ate Cake Delights',
+    'Sharing box of 4 mini Basque cheesecakes with assorted toppings including plain & cookies and cream.',
+    '1 Box isi 4 mini Basque cheesecake lembut dengan aneka topping favorit termasuk plain & cookies and cream.',
+    'Perfect for sharing with family, friends, or gifting! Each box holds 4 bite-sized Basque cheesecakes featuring assorted gourmet toppings such as classic plain and cookies & cream.',
+    'Pilihan paling pas untuk dinikmati bersama keluarga, teman, atau dijadikan bingkisan manis! 1 box berisi 4 mini Basque cheesecake lumer dengan aneka topping favorit termasuk original plain dan cookies & cream.',
+    '["4 Mini Cheesecakes per Box", "Assorted Plain & Cookies & Cream", "Silky Melty Texture", "Great for Sharing & Gifting"]'::jsonb,
+    '["Isi 4 Mini Cheesecake", "Aneka Topping Plain & Cookies & Cream", "Tekstur Lumer Lembut", "Cocok untuk Berbagi & Hadiah"]'::jsonb,
+    '["Halal Cream Cheese", "Pure Heavy Cream", "Fresh Farm Eggs", "Cookies & Cream & Assorted Toppings"]'::jsonb,
+    '["Cream Cheese Halal Pilihan", "Heavy Cream Murni", "Telur Segar", "Topping Cookies & Cream & Pilihan Lainnya"]'::jsonb,
+    'Keep chilled before serving. Ideal paired with iced coffee or afternoon tea.',
+    'Simpan di kulkas dan sajikan dingin. Cocok dinikmati bersama es kopi atau teh sore.',
+    '[{"name": {"en": "Baby Cheesecake (Box of 4)", "id": "Baby Cheesecake (Box of 4)"}, "price": "IDR 60,000", "description": {"en": "1 box containing 4 mini Basque cheesecakes with assorted toppings", "id": "1 box isi 4 mini Basque cheesecake dengan aneka topping"}}]'::jsonb,
+    true,
+    true
+),
+(
+    'tiramisu',
+    'Classic Tiramisu (Halal)',
+    'IDR 32,000',
+    '/images/products/tiramisu.jpg',
+    'Classic Tiramisu Halal dengan krim keju lembut, kopi hitam pekat, dan bubuk kakao murni',
+    'Soft & light halal cream cheese tiramisu with rich black-coffee soaked ladyfinger and pure cocoa.',
+    'Tiramisu halal dengan krim keju lembut nan ringan, ladyfinger kopi hitam pekat, dan taburan kakao murni.',
+    'Crafted with soft, airy halal cream cheese layers, delicate ladyfingers dipped in aromatic black coffee, and dusted generously with pure cocoa powder. 100% alcohol-free and freshly assembled.',
+    'Diracik dari lapisan krim keju halal yang lembut dan ringan, ladyfinger yang dicelup kopi hitam aromatik, serta taburan bubuk kakao murni. 100% bebas alkohol dan dirakit segar.',
+    '["Rich Black Coffee Aroma", "Soft & Light Cream Cheese", "Pure Cocoa Dusting", "100% Halal & Alcohol-Free"]'::jsonb,
+    '["Aroma Kopi Hitam Pekat", "Krim Keju Lembut & Ringan", "Taburan Kakao Murni", "100% Halal & Bebas Alkohol"]'::jsonb,
+    '["Halal Cream Cheese & Whipped Cream", "Fresh Brewed Black Coffee", "Ladyfinger Biscuits", "Pure Cocoa Powder", "100% Alcohol-Free"]'::jsonb,
+    '["Cream Cheese Halal & Whipped Cream", "Seduhan Kopi Hitam Segar", "Biskuit Ladyfinger", "Bubuk Kakao Murni", "100% Bebas Alkohol"]'::jsonb,
+    'Enjoy chilled directly from the refrigerator. Keeps fresh for 3–4 days.',
+    'Paling nikmat disantap langsung saat dingin dari kulkas. Tahan 3–4 hari di dalam kulkas.',
+    '[{"name": {"en": "Regular Box", "id": "Regular Box"}, "price": "IDR 32,000", "description": {"en": "Individual dessert box portion", "id": "Porsi dessert box personal"}}]'::jsonb,
+    true,
+    true
+),
+(
+    'cookies-pie',
+    'Cookies Pie',
+    'IDR 28,000',
+    '/images/products/baby-cheesecake-box.jpg',
+    'Cookies Pie renyah dengan isian lumer Chocolate Callebaut, Lotus Biscoff, dan Cream Cheese',
+    'Buttery soft-baked cookie pie with indulgent fillings: Chocolate Callebaut, Lotus Biscoff, or Cream Cheese.',
+    'Cookies pie renyah-lembut dengan isian melimpah pilihan: Chocolate Callebaut, Lotus Biscoff, atau Cream Cheese.',
+    'Golden buttery cookie crust filled generously with your choice of Belgian Chocolate Callebaut, caramelized Lotus Biscoff, or creamy tangy Cream Cheese. Freshly baked for every batch.',
+    'Kulit cookies mentega yang harum renyah di luar dan lembut di dalam, diisi melimpah pilihan Chocolate Callebaut, Lotus Biscoff karamel, atau Cream Cheese gurih. Dipanggang segar di setiap batch.',
+    '["Golden Buttery Cookie Crust", "Generous Melty Filling", "Premium Callebaut & Biscoff", "100% Halal"]'::jsonb,
+    '["Kulit Cookies Mentega Harum", "Isian Lumer Melimpah", "Cokelat Callebaut & Biscoff Asli", "100% Halal"]'::jsonb,
+    '["Halal Butter & Pastry Flour", "Belgian Callebaut Chocolate", "Lotus Biscoff Spread", "Halal Cream Cheese", "Brown Sugar & Vanilla"]'::jsonb,
+    '["Mentega Halal & Tepung Pilihan", "Cokelat Callebaut Belgia", "Selai Lotus Biscoff", "Cream Cheese Halal", "Gula Palem & Vanila"]'::jsonb,
+    'Delicious at room temperature, or warm gently for 15–20 seconds in a microwave/oven for an extra gooey center.',
+    'Nikmat disantap di suhu ruang, atau hangatkan 15–20 detik di microwave/oven agar isiannya makin lumer.',
+    '[{"name": {"en": "Chocolate Callebaut", "id": "Chocolate Callebaut"}, "price": "IDR 28,000", "description": {"en": "Filled with rich Belgian Callebaut dark-milk chocolate", "id": "Isian cokelat Callebaut Belgia yang pekat dan lumer"}}, {"name": {"en": "Lotus Biscoff", "id": "Lotus Biscoff"}, "price": "IDR 28,000", "description": {"en": "Filled with authentic caramelized Lotus Biscoff spread", "id": "Isian selai karamel Lotus Biscoff otentik"}}, {"name": {"en": "Cream Cheese", "id": "Cream Cheese"}, "price": "IDR 28,000", "description": {"en": "Filled with sweet-savory smooth halal cream cheese", "id": "Isian cream cheese halal lembut manis-gurih"}}]'::jsonb,
+    true,
+    true
+),
+(
+    'banana-pudding',
+    'Banana Pudding',
+    'IDR 25,000',
+    '/images/products/banana-pudding.jpg',
+    'Banana Pudding dengan cream custard lembut, egg drop cookies, dan pisang Sunpride',
+    'Creamy vanilla custard pudding layered with egg drop cookies and fresh Sunpride bananas (archived seasonal menu).',
+    'Pudding dengan cream custard lembut, egg drop cookies, dan potongan pisang Sunpride segar (menu arsip musiman).',
+    'A comforting dessert box crafted with silky cream custard, tender egg drop cookies, and fresh Sunpride banana slices. Currently resting in our archive and ready to return on special batches.',
+    'Dessert box lembut berisi cream custard harum, egg drop cookies yang menyatu lembut, dan potongan pisang Sunpride segar. Saat ini sedang diarsipkan dan siap dibuka kembali pada batch spesial.',
+    '["Fresh Sunpride Bananas", "Velvety Cream Custard", "Soft Egg Drop Cookies", "Balanced Sweetness"]'::jsonb,
+    '["Pisang Sunpride Segar", "Cream Custard Lembut", "Egg Drop Cookies Menyatu", "Manis Pas Tidak Enek"]'::jsonb,
+    '["Fresh Sunpride Bananas", "Cream Custard", "Egg Drop Cookies", "Fresh Milk & Heavy Cream"]'::jsonb,
+    '["Pisang Sunpride Segar", "Cream Custard Lembut", "Egg Drop Cookies", "Susu Segar & Heavy Cream"]'::jsonb,
+    'Keep refrigerated and enjoy chilled within 2–3 days.',
+    'Simpan di kulkas dan nikmati dingin dalam 2–3 hari.',
+    '[{"name": {"en": "Regular Box", "id": "Regular Box"}, "price": "IDR 25,000", "description": {"en": "Individual dessert box portion", "id": "Porsi dessert box personal"}}]'::jsonb,
+    false,
+    false
+),
+(
+    'signature-drinks',
+    'Signature Drinks (Thai Tea & Ice Choco)',
+    'IDR 15,000',
+    '/images/products/signature-drinks.jpg',
+    'Minuman segar Thai Tea dan Ice Chocolate khas Ate Cake Delights',
+    'Refreshing chilled Thai Tea or rich Ice Chocolate (archived seasonal menu).',
+    'Minuman dingin segar pilihan Thai Tea otentik atau Ice Chocolate pekat (menu arsip musiman).',
+    'The refreshing drink companion to our cheesecakes and pies. Choose between aromatic brewed Thai Tea (IDR 15,000) or decadent Ice Chocolate (IDR 22,000). Currently archived and can be re-enabled anytime from Admin.',
+    'Minuman pendamping segar untuk cheesecake dan cookies pie Ate. Tersedia pilihan Thai Tea seduh harum (IDR 15,000) dan Ice Chocolate pekat (IDR 22,000). Saat ini diarsipkan dan dapat diaktifkan kembali kapan saja dari Admin.',
+    '["Refreshing & Cold", "Aromatic Thai Tea Brew", "Rich Dark Cocoa", "100% Halal"]'::jsonb,
+    '["Segar & Dingin", "Aroma Teh Thailand Wangi", "Cokelat Pekat Legit", "100% Halal"]'::jsonb,
+    '["Fresh Milk", "Authentic Thai Tea Leaves", "Dark Cocoa", "Natural Sugar"]'::jsonb,
+    '["Susu Segar", "Daun Teh Thailand Asli", "Cokelat Pekat", "Gula Alami"]'::jsonb,
+    'Shake well before drinking and enjoy chilled over ice.',
+    'Kocok sebelum diminum dan nikmati dingin dengan es batu.',
+    '[{"name": {"en": "Thai Tea", "id": "Thai Tea"}, "price": "IDR 15,000", "description": {"en": "Authentic aromatic brewed Thai Tea", "id": "Seduhan teh Thailand otentik beraroma harum"}}, {"name": {"en": "Ice Chocolate", "id": "Ice Chocolate"}, "price": "IDR 22,000", "description": {"en": "Rich and decadent iced chocolate", "id": "Cokelat dingin kental dan pekat"}}]'::jsonb,
+    false,
+    false
+)
+ON CONFLICT (id) DO UPDATE SET
+    name = EXCLUDED.name,
+    price = EXCLUDED.price,
+    image_url = EXCLUDED.image_url,
+    image_alt = EXCLUDED.image_alt,
+    description_en = EXCLUDED.description_en,
+    description_id = EXCLUDED.description_id,
+    full_description_en = EXCLUDED.full_description_en,
+    full_description_id = EXCLUDED.full_description_id,
+    tasting_notes_en = EXCLUDED.tasting_notes_en,
+    tasting_notes_id = EXCLUDED.tasting_notes_id,
+    ingredients_en = EXCLUDED.ingredients_en,
+    ingredients_id = EXCLUDED.ingredients_id,
+    serving_guide_en = EXCLUDED.serving_guide_en,
+    serving_guide_id = EXCLUDED.serving_guide_id,
+    options = EXCLUDED.options,
+    is_available = EXCLUDED.is_available,
+    is_visible = EXCLUDED.is_visible,
+    updated_at = timezone('utc'::text, now());
+
+-- 8.3. Seed Data Ulasan & Bukti WhatsApp (@atedelights.bks — Bekasi & Jabodetabek)
+INSERT INTO public.testimonials (
+    id, location_en, location_id, image_url, image_alt, chat_image_url, chat_image_alt,
+    customer_review_en, customer_review_id, concierge_reply_en, concierge_reply_id,
+    order_details_en, order_details_id, is_published, display_order
+) VALUES
+(
+    'bekasi-cheesecake-order',
+    'VERIFIED ORDER · WEST BEKASI',
+    'PESANAN TERVERIFIKASI · BEKASI BARAT',
+    '/images/products/slice-cheesecake.jpg',
+    'Slice Basque Cheesecake Ate Cake Delights Bekasi',
+    '/images/chat_testi.jpg',
+    'Screenshot chat WhatsApp testimoni pelanggan Ate Cake Delights',
+    'The Basque Cheesecake Lotus Biscoff and Original are unbelievably creamy! Scorched top smells amazing, not overly sweet, and arrived nicely chilled via Gojek in Bekasi.',
+    'Min, Basque Cheesecake Lotus Biscoff sama Original-nya beneran lumer banget! Wangi karamel atasnya pas, manisnya ga bikin enek, nyampe Bekasi masih dingin rapi.',
+    'Thank you so much Sobat Manis! So happy our Basque Cheesecake hit the spot 💛',
+    'Terima kasih banyak Sobat Manis! Senang sekali Basque Cheesecake-nya cocok di lidah Kakak 💛',
+    'Ordered: 2x Slice Basque Cheesecake (Original & Lotus Biscoff) · Friday Drop (West Bekasi)',
+    'Pesanan: 2x Slice Basque Cheesecake (Original & Lotus Biscoff) · Kirim Jumat (Bekasi Barat)',
+    true,
+    1
+),
+(
+    'jakarta-baby-box-order',
+    'VERIFIED ORDER · EAST JAKARTA',
+    'PESANAN TERVERIFIKASI · JAKARTA TIMUR',
+    '/images/products/baby-cheesecake-box.jpg',
+    'Baby Cheesecake Box of 4 dan Cookies Pie Ate Cake Delights',
+    '/images/chat_testi.jpg',
+    'Screenshot chat WhatsApp testimoni pelanggan Ate Cake Delights',
+    'Ordered the Baby Cheesecake Box of 4 and Callebaut Cookies Pie for family weekend coffee. Everyone loved it—the Callebaut filling melts so nicely when warmed!',
+    'Pesen Baby Cheesecake isi 4 sama Cookies Pie Callebaut buat ngopi weekend bareng keluarga. Semua suka banget, isian cokelat Callebaut-nya lumer pas dihangatkan!',
+    'Alhamdulillah! Thank you for sharing Ate Cake Delights with your family—see you in the next batch!',
+    'Alhamdulillah! Terima kasih sudah berbagi manis bareng keluarga, ditunggu di batch berikutnya ya Kak!',
+    'Ordered: 1x Baby Cheesecake (Box of 4) & 2x Cookies Pie (Callebaut) · Saturday Drop (East Jakarta)',
+    'Pesanan: 1x Baby Cheesecake (Box of 4) & 2x Cookies Pie (Callebaut) · Kirim Sabtu (Jakarta Timur)',
+    true,
+    2
+),
+(
+    'bekasi-lemon-tiramisu-order',
+    'VERIFIED ORDER · GALAXY BEKASI',
+    'PESANAN TERVERIFIKASI · GALAXY BEKASI',
+    '/images/products/tiramisu.jpg',
+    'Classic Tiramisu Halal dan Slice Lemon Bars Ate Cake Delights',
+    '/images/chat_testi.jpg',
+    'Screenshot chat WhatsApp testimoni pelanggan Ate Cake Delights',
+    'Finally found a 100% halal Tiramisu with bold black coffee flavor and super light cream! Paired it with Slice Lemon Bars—the tangy lemon custard layer is so refreshing!',
+    'Akhirnya nemu Tiramisu 100% halal yang rasa kopi hitamnya berasa dan krimnya ringan! Dicoba bareng Slice Lemon Bars juga juara, lapisan lemon custard-nya seger banget!',
+    'Thank you for the lovely review Kak! Lemon Bars and Halal Tiramisu are definitely a dream combo 💛',
+    'Terima kasih banyak ulasannya Kak! Lemon Bars dan Tiramisu Halal memang pasangan favorit Sobat Manis 💛',
+    'Ordered: 1x Classic Tiramisu (Halal) & 1x Slice Lemon Bars · Friday Drop (Galaxy Bekasi)',
+    'Pesanan: 1x Classic Tiramisu (Halal) & 1x Slice Lemon Bars · Kirim Jumat (Galaxy Bekasi)',
+    true,
+    3
+),
+(
+    'south-jakarta-custom-order',
+    'VERIFIED ORDER · SOUTH JAKARTA',
+    'PESANAN TERVERIFIKASI · JAKARTA SELATAN',
+    '/images/about_hampers.jpg',
+    'Custom Cake Basque Strawberry Cheesecake Ate Cake Delights',
+    '/images/chat_testi.jpg',
+    'Screenshot chat WhatsApp testimoni pelanggan Ate Cake Delights',
+    'Ordered a Custom Basque Strawberry Cheesecake D12 for my mom''s birthday. The ribbon, ATE topper, and fresh strawberries looked gorgeous and tasted divine!',
+    'Pesen Custom Basque Strawberry Cheesecake D12 buat ulang tahun Ibu. Pita, topper ATE, dan stroberi segarnya cantik banget, rasanya juga lembut pol!',
+    'Happy birthday to your mom! Truly honored to be part of such a warm family celebration 💛',
+    'Selamat ulang tahun untuk Ibu ya Kak! Senang sekali bisa ikut merayakan momen hangat keluarga Kakak 💛',
+    'Ordered: 1x Custom Basque Strawberry Cheesecake (D12 cm) · Chilled Instant Delivery (South Jakarta)',
+    'Pesanan: 1x Custom Basque Strawberry Cheesecake (D12 cm) · Kurir Instan (Jakarta Selatan)',
+    true,
+    4
+)
 ON CONFLICT (id) DO NOTHING;
 
--- 8.3. Seed Data Ulasan & Bukti WhatsApp
-INSERT INTO public.testimonials (id, location_en, location_id, image_url, image_alt, chat_image_url, chat_image_alt, customer_review_en, customer_review_id, concierge_reply_en, concierge_reply_id, order_details_en, order_details_id, is_published, display_order) VALUES
-('jakarta-order', 'VERIFIED ORDER · SOUTH JAKARTA', 'PESANAN TERVERIFIKASI · JAKARTA SELATAN', 'https://lh3.googleusercontent.com/aida-public/AB6AXuBeooMmSkBsAP8JEjkLXmXSyGpIxhTfK5xPghnhpBlQ67GMOkS85oEQ7qm_5dqBPAyUMvSIgflB-W1VIXGIx5FZQuVL-ISGWpaAij3ee3uxz1equJvkKhusT40YHHAJYbA19DE_osh9eNU-4gHPijarCkqQtfnDnwnp0RLGt9W7biTOkqxlIrcYjprhOG4JHtUHx4Xma5DveEcczyAsBAbXkKSHxkBzOH_tcMKn3pL5nquspE4dtV8ckA', 'Ate Cake Delights luxury pastry box on a rustic table', '/images/chat_testi.jpg', 'Screenshot chat WhatsApp testimoni pelanggan Ate Cake Delights', 'The basque cheesecake has an incredibly molten center! Scorched crust is spot-on, fragrant cheese aroma, and feels very premium. So grateful there''s a 100% halal version.', 'Min, basque cheesecake-nya beneran melting banget tengahnya! Scorched crust-nya pas, kejunya wangi dan berasa premium. Seneng banget ada versi halalnya.', 'Thank you so much! We are thrilled our halal artisanal recipe and premium ingredients suit your taste.', 'Terima kasih banyak Kak! Senang sekali resep halal & bahan premium kami cocok di lidah Kakak.', 'Ordered: 1x Basque Cheesecake (Whole 16cm) · Chilled Instant Courier (South Jakarta)', 'Pesanan: 1x Basque Cheesecake (Whole 16cm) · Dikirim via Kurir Instan Berpendingin (Jakarta Selatan)', true, 1),
-('tangerang-order', 'VERIFIED ORDER · BSD SOUTH TANGERANG', 'PESANAN TERVERIFIKASI · BSD TANGERANG SELATAN', 'https://lh3.googleusercontent.com/aida-public/AB6AXuAz_V7msqoLxG1GA6WQy3bfb7WYxXSXzBoRSs9W-NOYuVE0BqT3X_jBNTTxKYHwuImauhfYwiHR_Pit-f6yOnsiLTwCjwYW2Sv-QnETlIOXw2GSgrqwK8GlE6QgJIs8vmhRJ_56G0mGJhw38O6mthie6AZNOMGnpbR94Nk5eTxz0CMmiSE9dDeOxh5GOvc_Keo9dV0moaK5FqgsoXRcpEtNozsrAv7N7cav1lhMh6LvSFg3pCDKlzNQUA', 'Hand holding a cut-open fresh Halal Canelé', '/images/chat_testi.jpg', 'Screenshot chat WhatsApp testimoni pelanggan Ate Cake Delights', 'The canelé outer crust is so perfectly caramelized and crunchy, rich natural vanilla scent even without alcohol. Definitely reordering for my office hampers in BSD!', 'Canelé-nya renyah parah kulit luarnya, wangi vanillanya berasa banget walau tanpa alkohol. Bakal repeat order buat hampers kantor di BSD nih!', 'We look forward to your repeat order! Thank you for the wonderful feedback!', 'Ditunggu repeat order-nya Kak, terima kasih banyak!', 'Ordered: Box of 6 Assorted Canelés · Sameday Chilled Courier (BSD Tangerang)', 'Pesanan: Box of 6 Assorted Canelés · Pengiriman Sameday Chilled (BSD Tangerang)', true, 2),
-('bekasi-order', 'VERIFIED ORDER · WEST BEKASI', 'PESANAN TERVERIFIKASI · BEKASI BARAT', 'https://lh3.googleusercontent.com/aida-public/AB6AXuCMPy8sVzr-qtYHO1ElRfRVWE2FTJW-WWoFhfOoEMgblWj8_DOEGfLHLjSGhdKO4IC1ZCfovs1iLSIjSuT5elnhNlv4oSGNAz8HQ5CWl3kw_9vmKrbsBJPgkDVNGImAo7sGH39OzbGGzj9R_EmNyDdT0Q4p46y1-5pAlzrqJf1WfURu_peCAhvqiyCOURVAO7MFHz5g-lJgqvCVEYg5_h2Xr0DjLBGp8cLeYjHt3h77Gu6XNC1EXy-msA', 'Ate Cake Delights luxury cream pastry box with cobalt blue wax seal', '/images/chat_testi.jpg', 'Screenshot chat WhatsApp testimoni pelanggan Ate Cake Delights', 'Ordered a canelé gift box for my colleague''s birthday in Bekasi. The packaging is pure luxury with wax seal, and pastries arrived crisp & fresh!', 'Pesen hampers canelé buat ultah rekan di Bekasi, box-nya mewah banget ada wax seal birunya, dan kuenya nyampe masih crispy fresh. Sangat recommended!', 'Alhamdulillah, so delighted we could be a part of your special celebratory moment!', 'Alhamdulillah, senang sekali bisa jadi bagian momen spesial Kakak di Bekasi!', 'Ordered: 2x Box of 4 Modern Canelés · Sameday Chilled Courier (West Bekasi)', 'Pesanan: 2x Box of 4 Modern Canelés · Kurir Sameday Berpendingin (Bekasi Barat)', true, 3),
-('depok-order', 'VERIFIED ORDER · DEPOK', 'PESANAN TERVERIFIKASI · DEPOK', 'https://lh3.googleusercontent.com/aida-public/AB6AXuAk1Zm27LhJGHdkF4mzvmHlHq9uSZzdUn3mI_3hDNw2FTsWFfVUdp4GQ0e1YQgkE5ozPfNFtz9lpRGU-oY9M1Cwh4XLlUUuqGDuVolDIZMO-oTptFAZYgofV7Qf_8hXwPdJWFSY89Q5dzUOzINzRAsGuae0iucXYN1MjMKlU-r5-CyASYe2EpD6URZd62lMyZfXu1RW-gVE2Ywcm4ya0sf61hvALqQM1pxq_BrBzmJh7PEmG4I7nWgzzg', 'Close-up of plated Ate Cake Delights dessert with cream and delicate garnish', '/images/chat_testi.jpg', 'Screenshot chat WhatsApp testimoni pelanggan Ate Cake Delights', 'Cheesecake texture is silky smooth and sweetness is very well balanced, never overwhelming. Delivery to Depok was perfectly chilled in insulated pack!', 'Tekstur kuenya super smooth dan balance manisnya, ga bikin enek. Pengiriman ke Depok aman banget pake thermal packaging. Mantap!', 'Thank you so much! Cake freshness and chilled safety are always our highest priority.', 'Terima kasih Kak! Kesegaran dan keamanan pengiriman kue selalu jadi prioritas utama kami.', 'Ordered: 3x Basque Cheesecake (Single Slice) · Chilled Instant Delivery (Depok)', 'Pesanan: 3x Basque Cheesecake (Single Slice) · Kurir Instan (Depok)', true, 4)
-ON CONFLICT (id) DO NOTHING;
-
--- 8.4. Seed Data Visual Journal (Instagram Lookbook)
+-- 8.4. Seed Data Visual Journal (@atedelights.bks Lookbook)
 INSERT INTO public.journal_items (id, image_url, image_alt, caption, display_order) VALUES
-('journal-1', 'https://lh3.googleusercontent.com/aida-public/AB6AXuCMPy8sVzr-qtYHO1ElRfRVWE2FTJW-WWoFhfOoEMgblWj8_DOEGfLHLjSGhdKO4IC1ZCfovs1iLSIjSuT5elnhNlv4oSGNAz8HQ5CWl3kw_9vmKrbsBJPgkDVNGImAo7sGH39OzbGGzj9R_EmNyDdT0Q4p46y1-5pAlzrqJf1WfURu_peCAhvqiyCOURVAO7MFHz5g-lJgqvCVEYg5_h2Xr0DjLBGp8cLeYjHt3h77Gu6XNC1EXy-msA', 'Luxury cream pastry boxes with cobalt blue wax seals on a marble table', 'Signature gift boxes ready for morning dispatch', 1),
-('journal-2', 'https://lh3.googleusercontent.com/aida-public/AB6AXuABfCzM3QGbCU8sDLhzMgxmY3th2klhT3F9goIJPC664DmNINViZJTzJqE4dqkOmiO57W1BowDRfDw-uGdM4Cd8JcrFOr1tKui6OvQ5zCFHrq6deaKcLyscWwex9Dxj1uHcdw_k-8WvGsonQIjJUoHzlklsO0sirEKtNkdzDedFSKeX4pvIdCKm5e3L4fIKVtWxThNUU3dz8rcxh1Ujn40CO55Kdtu5M2vNuzJFOCkf3tTpj1Eojp1svg', 'Refreshing iced beverage in a fluted glass on a minimalist cafe table', 'Pairing our bakes with cold brew infusion', 2),
-('journal-3', 'https://lh3.googleusercontent.com/aida-public/AB6AXuBnACpB5MIUQU-Px1sQpJr06BAtOGSCrIC64C8tTw8ZBYXSVTYwaQPEf9uW2hL2WhB3PAukRqLkETr45awDdRVyqF1Y0jo2wo89s1BYLpPO1VCMzFmc8jN1VL7nv8ecm3j9_Sblirxpscs4kI-FYQuMwnPQHXFHy9y3xEYj2V2ovMT1wfwCcKwp-hsmEqkyqvgDL6prWnBSNeDjO6rv7qLtcoVBNnmC1zqEM3NykxuvUqZucpVd69WGwg', 'Minimalist luxury cafe corner with warm wood accents and cream walls', 'Quiet morning atmosphere at the studio', 3),
-('journal-4', 'https://lh3.googleusercontent.com/aida-public/AB6AXuAk1Zm27LhJGHdkF4mzvmHlHq9uSZzdUn3mI_3hDNw2FTsWFfVUdp4GQ0e1YQgkE5ozPfNFtz9lpRGU-oY9M1Cwh4XLlUUuqGDuVolDIZMO-oTptFAZYgofV7Qf_8hXwPdJWFSY89Q5dzUOzINzRAsGuae0iucXYN1MjMKlU-r5-CyASYe2EpD6URZd62lMyZfXu1RW-gVE2Ywcm4ya0sf61hvALqQM1pxq_BrBzmJh7PEmG4I7nWgzzg', 'Close-up of plated dessert with delicate garnishes on a cream plate', 'Attention to the finest detail in every portion', 4)
+('journal-1', '/images/products/slice-cheesecake.jpg', 'Slice Basque Cheesecake baru keluar dari oven untuk pengiriman batch mingguan', 'Freshly baked Basque Cheesecake for Friday & Saturday drops', 1),
+('journal-2', '/images/products/baby-cheesecake-box.jpg', 'Baby Cheesecake Box of 4 dengan aneka topping favorit', 'Assorted Baby Cheesecake Box of 4 ready for Sobat Manis', 2),
+('journal-3', '/images/products/tiramisu.jpg', 'Classic Tiramisu halal dengan taburan bubuk kakao murni', '100% Halal Classic Tiramisu dusted with pure cocoa', 3),
+('journal-4', '/images/about_hampers.jpg', 'Custom Basque Strawberry Cheesecake lengkap dengan pita dan topper ATE', 'Custom celebration cakes crafted to order via WhatsApp', 4)
 ON CONFLICT (id) DO NOTHING;

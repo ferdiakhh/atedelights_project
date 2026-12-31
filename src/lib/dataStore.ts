@@ -1,7 +1,7 @@
 import fs from "fs";
 import path from "path";
 import { getSupabaseAdminClient, isSupabaseConfigured } from "./supabaseClient";
-import { localizedProducts, translations } from "@/data/translations";
+import { localizedProducts } from "@/data/translations";
 import { conciergeLogs } from "@/data/testimonials";
 import { journalItems } from "@/data/journal";
 
@@ -22,6 +22,7 @@ export interface DBProduct {
     description?: { en: string; id: string };
   }>;
   isAvailable: boolean;
+  isVisible?: boolean;
   createdAt?: string;
   updatedAt?: string;
 }
@@ -87,20 +88,27 @@ const STORE_PATH = path.join(process.cwd(), "src", "data", "store.json");
 
 // Helper to seed default data
 function getDefaultStore(): LocalStoreSchema {
-  const defaultProducts: DBProduct[] = localizedProducts.map((p) => ({
-    id: p.id,
-    name: p.name,
-    price: p.price,
-    imageUrl: p.imageUrl,
-    imageAlt: p.imageAlt,
-    description: p.description,
-    fullDescription: p.fullDescription,
-    tastingNotes: p.tastingNotes,
-    ingredients: p.ingredients,
-    servingGuide: p.servingGuide,
-    options: p.options,
-    isAvailable: true,
-  }));
+  const defaultProducts: DBProduct[] = localizedProducts.map((p) => {
+    const productWithFlags = p as typeof p & {
+      isAvailable?: boolean;
+      isVisible?: boolean;
+    };
+    return {
+      id: p.id,
+      name: p.name,
+      price: p.price,
+      imageUrl: p.imageUrl,
+      imageAlt: p.imageAlt,
+      description: p.description,
+      fullDescription: p.fullDescription,
+      tastingNotes: p.tastingNotes,
+      ingredients: p.ingredients,
+      servingGuide: p.servingGuide,
+      options: p.options,
+      isAvailable: productWithFlags.isAvailable ?? true,
+      isVisible: productWithFlags.isVisible ?? true,
+    };
+  });
 
   const defaultTestimonials: DBTestimonial[] = conciergeLogs.map((log, idx) => ({
     id: log.id,
@@ -139,24 +147,24 @@ function getDefaultStore(): LocalStoreSchema {
   const defaultSettings: DBStoreSettings = {
     storeName: "Ate Cake Delights",
     whatsappNumber: "6282125212260",
-    instagramHandle: "@atedelights.co",
+    instagramHandle: "@atedelights.bks",
     operatingHours: {
-      en: "Hours: 08:00 - 20:00 WIB",
-      id: "Buka Setiap Hari: 08.00 – 20.00 WIB",
+      en: "PO: Mon–Wed (08:00–19:00 WIB) · Delivery: Fri & Sat",
+      id: "PO: Senin–Rabu (08.00–19.00 WIB) · Kirim: Jumat & Sabtu",
     },
     activeBatch: {
       enabled: true,
-      name: "PO BATCH 2",
-      status: "open",
-      orderWindow: "Senin – Rabu",
+      name: "PO BATCH 4",
+      status: "closed",
+      orderWindow: "Senin – Rabu (08.00 – 19.00 WIB)",
       deliveryWindow: "Jumat & Sabtu",
-      customNote: "Stok terbatas! Jangan sampai kehabisan ya 💛",
+      customNote: "Minggu ini PO sedang istirahat dulu ya Sobat Manis 💛",
     },
     announcement: {
       enabled: true,
       text: {
-        en: "✨ PO BATCH 2 OPEN! Order: Mon–Wed · Delivery: Fri & Sat · Limited Slots!",
-        id: "✨ PO BATCH 2 OPEN! Order: Senin–Rabu · Delivery: Jumat & Sabtu · Stok Terbatas!",
+        en: "💛 PO BATCH 4 is resting this week. Custom Cakes remain open via WhatsApp!",
+        id: "💛 Minggu ini PO sedang istirahat dulu ya Sobat Manis. Custom Cake tetap buka via WhatsApp!",
       },
     },
   };
@@ -174,7 +182,7 @@ function readLocalStore(): LocalStoreSchema {
   try {
     if (!fs.existsSync(STORE_PATH)) {
       const initial = getDefaultStore();
-      fs.writeFileSync(STORE_PATH, JSON.stringify(initial, null, 2), "utf8");
+      writeLocalStore(initial);
       return initial;
     }
     const raw = fs.readFileSync(STORE_PATH, "utf8");
@@ -186,6 +194,9 @@ function readLocalStore(): LocalStoreSchema {
 }
 
 function writeLocalStore(data: LocalStoreSchema): void {
+  if (process.env.VERCEL === "1") {
+    return;
+  }
   try {
     fs.writeFileSync(STORE_PATH, JSON.stringify(data, null, 2), "utf8");
   } catch (error) {
@@ -235,6 +246,7 @@ export async function getProducts(): Promise<DBProduct[]> {
           },
           options: item.options || [],
           isAvailable: item.is_available ?? true,
+          isVisible: item.is_visible ?? true,
           createdAt: item.created_at,
           updatedAt: item.updated_at,
         }));
@@ -243,18 +255,22 @@ export async function getProducts(): Promise<DBProduct[]> {
   }
 
   // Fallback to local store
-  return readLocalStore().products;
+  return readLocalStore().products.map((p) => ({
+    ...p,
+    isVisible: p.isVisible ?? true,
+  }));
 }
 
 export async function saveProduct(product: DBProduct): Promise<DBProduct> {
   const now = new Date().toISOString();
   product.updatedAt = now;
   if (!product.createdAt) product.createdAt = now;
+  product.isVisible = product.isVisible ?? true;
 
   if (isSupabaseConfigured()) {
     const supabase = getSupabaseAdminClient();
     if (supabase) {
-      const payload = {
+      const basePayload = {
         id: product.id,
         name: product.name,
         price: product.price,
@@ -275,9 +291,30 @@ export async function saveProduct(product: DBProduct): Promise<DBProduct> {
         updated_at: now,
       };
 
-      const { error } = await supabase.from("products").upsert(payload);
+      const payloadWithVisibility = {
+        ...basePayload,
+        is_visible: product.isVisible ?? true,
+      };
+
+      const { error } = await supabase
+        .from("products")
+        .upsert(payloadWithVisibility);
       if (error) {
-        console.error("Supabase product upsert error:", error);
+        const errorText =
+          `${error.message || ""} ${error.details || ""} ${error.hint || ""}`.toLowerCase();
+        if (errorText.includes("is_visible")) {
+          console.warn(
+            "Supabase products.is_visible column missing; retrying upsert without is_visible. Run supabase_schema.sql migration to enable DB visibility persistence."
+          );
+          const { error: retryError } = await supabase
+            .from("products")
+            .upsert(basePayload);
+          if (retryError) {
+            console.error("Supabase product upsert retry error:", retryError);
+          }
+        } else {
+          console.error("Supabase product upsert error:", error);
+        }
       }
     }
   }
@@ -421,11 +458,24 @@ export async function deleteTestimonial(id: string): Promise<boolean> {
 export async function getStoreSettings(): Promise<DBStoreSettings> {
   const defaultBatch: DBActiveBatch = {
     enabled: true,
-    name: "PO BATCH 2",
-    status: "open",
-    orderWindow: "Senin – Rabu",
+    name: "PO BATCH 4",
+    status: "closed",
+    orderWindow: "Senin – Rabu (08.00 – 19.00 WIB)",
     deliveryWindow: "Jumat & Sabtu",
-    customNote: "Stok terbatas! Jangan sampai kehabisan ya 💛",
+    customNote: "Minggu ini PO sedang istirahat dulu ya Sobat Manis 💛",
+  };
+
+  const defaultOperatingHours = {
+    en: "PO: Mon–Wed (08:00–19:00 WIB) · Delivery: Fri & Sat",
+    id: "PO: Senin–Rabu (08.00–19.00 WIB) · Kirim: Jumat & Sabtu",
+  };
+
+  const defaultAnnouncement = {
+    enabled: true,
+    text: {
+      en: "💛 PO BATCH 4 is resting this week. Custom Cakes remain open via WhatsApp!",
+      id: "💛 Minggu ini PO sedang istirahat dulu ya Sobat Manis. Custom Cake tetap buka via WhatsApp!",
+    },
   };
 
   if (isSupabaseConfigured()) {
@@ -443,22 +493,13 @@ export async function getStoreSettings(): Promise<DBStoreSettings> {
           ...val,
           storeName: val.storeName || "Ate Cake Delights",
           whatsappNumber: val.whatsappNumber || "6282125212260",
-          instagramHandle: val.instagramHandle || "@atedelights.co",
-          operatingHours: val.operatingHours || {
-            en: "Hours: 08:00 - 20:00 WIB",
-            id: "Buka Setiap Hari: 08.00 – 20.00 WIB",
-          },
+          instagramHandle: val.instagramHandle || "@atedelights.bks",
+          operatingHours: val.operatingHours || defaultOperatingHours,
           activeBatch: {
             ...defaultBatch,
             ...(val.activeBatch || {}),
           },
-          announcement: val.announcement || {
-            enabled: true,
-            text: {
-              en: "✨ PO BATCH 2 OPEN! Order: Mon–Wed · Delivery: Fri & Sat",
-              id: "✨ PO BATCH 2 OPEN! Order: Senin–Rabu · Delivery: Jumat & Sabtu",
-            },
-          },
+          announcement: val.announcement || defaultAnnouncement,
         } as DBStoreSettings;
       }
     }
@@ -469,22 +510,13 @@ export async function getStoreSettings(): Promise<DBStoreSettings> {
     ...local,
     storeName: local?.storeName || "Ate Cake Delights",
     whatsappNumber: local?.whatsappNumber || "6282125212260",
-    instagramHandle: local?.instagramHandle || "@atedelights.co",
-    operatingHours: local?.operatingHours || {
-      en: "Hours: 08:00 - 20:00 WIB",
-      id: "Buka Setiap Hari: 08.00 – 20.00 WIB",
-    },
+    instagramHandle: local?.instagramHandle || "@atedelights.bks",
+    operatingHours: local?.operatingHours || defaultOperatingHours,
     activeBatch: {
       ...defaultBatch,
       ...(local?.activeBatch || {}),
     },
-    announcement: local?.announcement || {
-      enabled: true,
-      text: {
-        en: "✨ PO BATCH 2 OPEN! Order: Mon–Wed · Delivery: Fri & Sat",
-        id: "✨ PO BATCH 2 OPEN! Order: Senin–Rabu · Delivery: Jumat & Sabtu",
-      },
-    },
+    announcement: local?.announcement || defaultAnnouncement,
   };
 }
 

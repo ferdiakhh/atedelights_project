@@ -1,62 +1,20 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { useLanguage } from "@/context/LanguageContext";
+import { useStore } from "@/context/StoreContext";
 import { translations } from "@/data/translations";
-import { defaultPageContent } from "@/types/content";
 
 export default function AboutPage() {
   const { language } = useLanguage();
+  const { content, whatsappNumber } = useStore();
   const t = translations.aboutPage;
 
-  const [aboutData, setAboutData] = useState(defaultPageContent.about);
-  const [whatsappNumber, setWhatsappNumber] = useState("6282125212260");
-
-  useEffect(() => {
-    async function fetchAboutAndSettings() {
-      try {
-        const [contentRes, settingsRes] = await Promise.all([
-          fetch("/api/content").catch(() => null),
-          fetch("/api/settings").catch(() => null),
-        ]);
-
-        if (contentRes && contentRes.ok) {
-          const contentJson = await contentRes.json();
-          if (contentJson.success && contentJson.data?.about) {
-            setAboutData((prev) => ({
-              ...prev,
-              ...contentJson.data.about,
-            }));
-          }
-        }
-
-        if (settingsRes && settingsRes.ok) {
-          const settingsJson = await settingsRes.json();
-          if (settingsJson.success && settingsJson.data?.whatsappNumber) {
-            setWhatsappNumber(
-              settingsJson.data.whatsappNumber.replace(/[^0-9]/g, "")
-            );
-          }
-        }
-      } catch (err) {
-        // Fallback to defaults
-      }
-    }
-    fetchAboutAndSettings();
-  }, []);
-
-  const hampersWaMessage =
-    language === "en"
-      ? encodeURIComponent(
-          "Hello Ate Cake Delights, I would like to inquire about bespoke hampers & corporate gifting packages."
-        )
-      : encodeURIComponent(
-          "Halo Ate Cake Delights, saya ingin konsultasi hampers eksklusif & bingkisan perayaan."
-        );
+  const aboutData = content.about;
+  const hampersWaMessage = t.hampersWaMessage(language);
 
   return (
     <>
@@ -95,7 +53,7 @@ export default function AboutPage() {
               src={aboutData.heroImage || "/images/about_hero.jpg"}
               alt={
                 aboutData.heroImageAlt ||
-                "Artisanal French copper canelé molds seasoned with natural beeswax on a marble bakery counter with morning sunlight."
+                "Ate Cake Delights handcrafted halal Basque cheesecakes and artisanal dessert boxes on a bright kitchen table."
               }
               fill
               priority
@@ -151,7 +109,7 @@ export default function AboutPage() {
             {/* Pillar 1 */}
             <div className="bg-white border border-[#E5E2DC] p-7 sm:p-8 rounded-2xl flex flex-col shadow-2xs hover:shadow-md transition-shadow">
               <span className="font-label-caps text-[11px] tracking-[0.2em] text-primary mb-3 block font-semibold">
-                01 · JAMINAN RESEP
+                {language === "id" ? "01 · 100% HALAL" : "01 · 100% HALAL"}
               </span>
               <h3
                 className="font-headline-md text-xl sm:text-2xl text-on-surface mb-4"
@@ -167,7 +125,9 @@ export default function AboutPage() {
             {/* Pillar 2 */}
             <div className="bg-white border border-[#E5E2DC] p-7 sm:p-8 rounded-2xl flex flex-col shadow-2xs hover:shadow-md transition-shadow">
               <span className="font-label-caps text-[11px] tracking-[0.2em] text-primary mb-3 block font-semibold">
-                02 · PRESI ARSITEKTURAL
+                {language === "id"
+                  ? "02 · KUALITAS SMALL BATCH"
+                  : "02 · SMALL-BATCH CRAFT"}
               </span>
               <h3
                 className="font-headline-md text-xl sm:text-2xl text-on-surface mb-4"
@@ -183,7 +143,9 @@ export default function AboutPage() {
             {/* Pillar 3 */}
             <div className="bg-white border border-[#E5E2DC] p-7 sm:p-8 rounded-2xl flex flex-col shadow-2xs hover:shadow-md transition-shadow">
               <span className="font-label-caps text-[11px] tracking-[0.2em] text-primary mb-3 block font-semibold">
-                03 · DEDIKASI KESEGARAN
+                {language === "id"
+                  ? "03 · PENGIRIMAN SEGAR"
+                  : "03 · FRESH DELIVERY"}
               </span>
               <h3
                 className="font-headline-md text-xl sm:text-2xl text-on-surface mb-4"
@@ -205,7 +167,7 @@ export default function AboutPage() {
             <div className="lg:col-span-6 relative h-[360px] sm:h-[440px] rounded-2xl overflow-hidden border border-[#E5E2DC] bg-white shadow-sm">
               <Image
                 src="/images/about_ingredients.jpg"
-                alt="Artisanal raw pastry ingredients: Madagascar Bourbon vanilla pods, grass-fed butter, farm eggs, and natural honeycomb beeswax."
+                alt="Artisanal halal pastry ingredients: premium cream cheese, cultured butter, farm eggs, and pure chocolate."
                 fill
                 sizes="(max-width: 1024px) 100vw, 50vw"
                 className="object-cover"
@@ -215,7 +177,7 @@ export default function AboutPage() {
             {/* Ingredients Details */}
             <div className="lg:col-span-6 flex flex-col">
               <span className="font-label-caps text-[10px] sm:text-[11px] tracking-[0.2em] text-primary font-semibold mb-2 block uppercase">
-                BAHAN BAKU PILIHAN
+                {language === "id" ? "BAHAN BAKU PILIHAN" : "SELECTED INGREDIENTS"}
               </span>
               <h2
                 className="font-headline-lg text-[28px] sm:text-[36px] text-on-surface mb-3 tracking-tight"
@@ -268,13 +230,13 @@ export default function AboutPage() {
           </div>
         </section>
 
-        {/* Section 5: Bespoke Gifting & Hampers Section */}
+        {/* Section 5: Bespoke Gifting, Custom Cake & Hampers Section */}
         <section className="py-16 sm:py-24 px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto">
           <div className="bg-white border border-[#E5E2DC] rounded-3xl p-6 sm:p-10 lg:p-12 shadow-sm overflow-hidden grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             <div className="lg:col-span-5 relative h-[300px] sm:h-[360px] rounded-2xl overflow-hidden border border-[#E5E2DC] bg-[#FAF9F6]">
               <Image
                 src="/images/about_hampers.jpg"
-                alt="Luxury patisserie gift hamper box tied with cobalt blue silk ribbon and wax seal."
+                alt="Bespoke celebration cake and gift box tied with cobalt ribbon by Ate Cake Delights."
                 fill
                 sizes="(max-width: 1024px) 100vw, 40vw"
                 className="object-cover"
@@ -306,10 +268,10 @@ export default function AboutPage() {
                 </a>
 
                 <Link
-                  href="/#collection"
+                  href="/#custom-cake"
                   className="border border-[#E5E2DC] text-on-surface font-label-caps text-[11px] tracking-[0.2em] px-7 py-3.5 rounded-full hover:bg-[#F9F8F5] transition-colors text-center"
                 >
-                  {t.backToMenu[language]}
+                  {language === "id" ? "Lihat Custom Cake" : "Explore Custom Cakes"}
                 </Link>
               </div>
             </div>

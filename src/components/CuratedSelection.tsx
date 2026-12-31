@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import { useLanguage } from "@/context/LanguageContext";
+import { useStore } from "@/context/StoreContext";
 import {
   LocalizedProduct,
   localizedProducts,
@@ -12,11 +13,14 @@ import ProductDrawer from "@/components/ProductDrawer";
 
 export default function CuratedSelection() {
   const { language } = useLanguage();
+  const { settings } = useStore();
   const t = translations.curated;
   const [products, setProducts] = useState<LocalizedProduct[]>(localizedProducts);
   const [activeProduct, setActiveProduct] = useState<LocalizedProduct | null>(
     null
   );
+
+  const isBatchClosed = settings.activeBatch?.status === "closed";
 
   useEffect(() => {
     async function fetchProducts() {
@@ -32,6 +36,11 @@ export default function CuratedSelection() {
     }
     fetchProducts();
   }, []);
+
+  // Opsi A: Filter out archived/hidden items (isVisible === false)
+  const visibleProducts = products.filter(
+    (product) => (product as LocalizedProduct & { isVisible?: boolean }).isVisible !== false
+  );
 
   return (
     <>
@@ -49,8 +58,24 @@ export default function CuratedSelection() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
-          {products.map((product) => {
-            const isAvailable = (product as any).isAvailable !== false;
+          {visibleProducts.map((product) => {
+            const isAvailable =
+              (product as LocalizedProduct & { isAvailable?: boolean })
+                .isAvailable !== false;
+
+            const ctaLabel = isBatchClosed
+              ? language === "id"
+                ? "Tanya Jadwal PO Berikutnya"
+                : "Inquire Next Batch"
+              : isAvailable
+              ? language === "id"
+                ? "Ikut Pre-Order via WA"
+                : "Join Pre-Order via WA"
+              : language === "id"
+              ? "Slot Penuh / Closed"
+              : "Slot Full / Closed";
+
+            const showArrow = isBatchClosed || isAvailable;
 
             return (
               <article
@@ -68,7 +93,7 @@ export default function CuratedSelection() {
                   />
 
                   {/* Stock Status Badge */}
-                  {!isAvailable ? (
+                  {!isAvailable && !isBatchClosed ? (
                     <div className="absolute top-3 left-3 bg-neutral-900/85 text-white px-2.5 py-1 text-[9px] font-label-caps tracking-widest backdrop-blur-xs uppercase">
                       {language === "id" ? "SLOT PENUH" : "SLOT FULL"}
                     </div>
@@ -87,17 +112,9 @@ export default function CuratedSelection() {
                   </p>
 
                   {/* Clean Editorial Action */}
-                  <div className="mt-auto pt-3.5 border-t border-[#F0EFEB] flex items-center justify-center gap-1.5 font-label-caps text-[11px] tracking-[0.22em] text-primary uppercase font-semibold group-hover:text-primary/75 transition-colors">
-                    <span>
-                      + {isAvailable
-                        ? language === "id"
-                          ? "Ikut Pre-Order via WA"
-                          : "Join Pre-Order via WA"
-                        : language === "id"
-                        ? "Slot Penuh / Closed"
-                        : "Slot Full / Closed"}
-                    </span>
-                    {isAvailable && (
+                  <div className="mt-auto pt-3.5 border-t border-[#F0EFEB] flex items-center justify-center gap-1.5 font-label-caps text-[11px] tracking-[0.18em] text-primary uppercase font-semibold group-hover:text-primary/75 transition-colors">
+                    <span>+ {ctaLabel}</span>
+                    {showArrow && (
                       <span className="text-xs group-hover:translate-x-1 transition-transform">
                         →
                       </span>

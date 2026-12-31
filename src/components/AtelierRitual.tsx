@@ -1,82 +1,50 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Image from "next/image";
 import { useLanguage } from "@/context/LanguageContext";
+import { useStore } from "@/context/StoreContext";
 import { translations } from "@/data/translations";
 
 export default function AtelierRitual() {
   const { language } = useLanguage();
-  const [howToOrderData, setHowToOrderData] = useState({
-    badge: translations.atelier.badge,
-    quote: translations.atelier.quote,
-    step1Tag: translations.atelier.step1Tag,
-    step1Title: translations.atelier.step1Title,
-    step1Desc: translations.atelier.step1Desc,
-    step2Tag: translations.atelier.step2Tag,
-    step2Title: translations.atelier.step2Title,
-    step2Desc: translations.atelier.step2Desc,
-    step3Tag: translations.atelier.step3Tag,
-    step3Title: translations.atelier.step3Title,
-    step3Desc: translations.atelier.step3Desc,
-    cta: translations.atelier.cta,
-  });
-  const [whatsappNumber, setWhatsappNumber] = useState("6281234567890");
+  const { content, settings, whatsappNumber, instagramHandle } = useStore();
 
-  useEffect(() => {
-    async function fetchContentAndSettings() {
-      try {
-        const [contentRes, settingsRes] = await Promise.all([
-          fetch("/api/content").catch(() => null),
-          fetch("/api/settings").catch(() => null),
-        ]);
+  const hto = content.howToOrder;
+  const fallback = translations.atelier;
+  const paymentT = translations.payment;
 
-        if (contentRes && contentRes.ok) {
-          const contentJson = await contentRes.json();
-          if (contentJson.success && contentJson.data?.howToOrder) {
-            const hto = contentJson.data.howToOrder;
-            setHowToOrderData((prev) => ({
-              ...prev,
-              badge: hto.badge || prev.badge,
-              quote: hto.quote || prev.quote,
-              step1Title: hto.step1Title || prev.step1Title,
-              step1Desc: hto.step1Desc || prev.step1Desc,
-              step2Title: hto.step2Title || prev.step2Title,
-              step2Desc: hto.step2Desc || prev.step2Desc,
-              step3Title: hto.step3Title || prev.step3Title,
-              step3Desc: hto.step3Desc || prev.step3Desc,
-              cta: hto.cta || prev.cta,
-            }));
-          }
-        }
+  const activeBatch = settings.activeBatch;
+  const isBatchClosed = activeBatch?.status === "closed";
 
-        if (settingsRes && settingsRes.ok) {
-          const settingsJson = await settingsRes.json();
-          if (settingsJson.success && settingsJson.data) {
-            if (settingsJson.data.whatsappNumber) {
-              setWhatsappNumber(settingsJson.data.whatsappNumber.replace(/[^0-9]/g, ""));
-            }
-            if (settingsJson.data.activeBatch) {
-              setActiveBatch(settingsJson.data.activeBatch);
-            }
-          }
-        }
-      } catch (err) {
-        // Fallback to default
-      }
-    }
-    fetchContentAndSettings();
-  }, []);
+  const badge = hto?.badge?.[language] || fallback.badge[language];
+  const quote = hto?.quote?.[language] || fallback.quote[language];
+  const step1Title =
+    hto?.step1Title?.[language] || fallback.step1Title[language];
+  const step1Desc = hto?.step1Desc?.[language] || fallback.step1Desc[language];
+  const step2Title =
+    hto?.step2Title?.[language] || fallback.step2Title[language];
+  const step2Desc = hto?.step2Desc?.[language] || fallback.step2Desc[language];
+  const step3Title =
+    hto?.step3Title?.[language] || fallback.step3Title[language];
+  const step3Desc = hto?.step3Desc?.[language] || fallback.step3Desc[language];
+  const cta = hto?.cta?.[language] || fallback.cta[language];
 
-  const [activeBatch, setActiveBatch] = useState<any>(null);
-
-  const t = howToOrderData;
-
-  const bName = activeBatch?.name || "PO BATCH 2";
-  const waConsultMessage =
-    language === "en"
-      ? encodeURIComponent(`Hello Ate Cake Delights (@atedelights.co), I would like to consult about Pre-Order ${bName} slots and delivery.`)
-      : encodeURIComponent(`Halo Ate Cake Delights (@atedelights.co), saya ingin konsultasi dan tanya slot Pre-Order ${bName}.`);
+  const bName = activeBatch?.name || "PO BATCH";
+  const waConsultMessage = isBatchClosed
+    ? language === "en"
+      ? encodeURIComponent(
+          `Hello Ate Cake Delights (${instagramHandle}), I would like to ask about the next Pre-Order batch schedule or consult about a Custom Cake.`
+        )
+      : encodeURIComponent(
+          `Halo Ate Cake Delights (${instagramHandle}), saya ingin tanya jadwal Pre-Order batch berikutnya atau konsultasi Custom Cake.`
+        )
+    : language === "en"
+    ? encodeURIComponent(
+        `Hello Ate Cake Delights (${instagramHandle}), I would like to consult about Pre-Order ${bName} slots and delivery.`
+      )
+    : encodeURIComponent(
+        `Halo Ate Cake Delights (${instagramHandle}), saya ingin konsultasi dan tanya slot Pre-Order ${bName}.`
+      );
 
   const waConsultLink = `https://wa.me/${whatsappNumber}?text=${waConsultMessage}`;
 
@@ -102,7 +70,7 @@ export default function AtelierRitual() {
           {/* Section Tag */}
           <div className="flex items-center gap-2 mb-3">
             <span className="text-primary text-[10px] sm:text-[11px] font-label-caps tracking-[0.2em] uppercase font-semibold">
-              {t.badge[language]}
+              {badge}
             </span>
             <span className="h-px w-8 bg-primary/40" />
           </div>
@@ -111,7 +79,7 @@ export default function AtelierRitual() {
             className="font-headline-lg text-[22px] sm:text-[26px] lg:text-[30px] leading-[1.3] text-on-surface mb-6"
             style={{ fontFamily: "'Playfair Display', serif" }}
           >
-            {t.quote[language]}
+            {quote}
           </h2>
 
           <div className="space-y-4 sm:space-y-5">
@@ -119,17 +87,17 @@ export default function AtelierRitual() {
             <div className="border-t border-[#E5E2DC] pt-4">
               <div className="flex items-center gap-3 mb-1">
                 <span className="font-label-caps text-[11px] text-primary font-bold tracking-[0.2em]">
-                  {t.step1Tag}
+                  {fallback.step1Tag}
                 </span>
                 <h3
                   className="font-headline-md text-lg sm:text-xl lg:text-[21px] text-on-surface"
                   style={{ fontFamily: "'Playfair Display', serif" }}
                 >
-                  {t.step1Title[language]}
+                  {step1Title}
                 </h3>
               </div>
               <p className="text-[13px] sm:text-[14px] text-on-surface-variant font-body-md pl-7 leading-relaxed">
-                {t.step1Desc[language]}
+                {step1Desc}
               </p>
             </div>
 
@@ -137,17 +105,17 @@ export default function AtelierRitual() {
             <div className="border-t border-[#E5E2DC] pt-4">
               <div className="flex items-center gap-3 mb-1">
                 <span className="font-label-caps text-[11px] text-primary font-bold tracking-[0.2em]">
-                  {t.step2Tag}
+                  {fallback.step2Tag}
                 </span>
                 <h3
                   className="font-headline-md text-lg sm:text-xl lg:text-[21px] text-on-surface"
                   style={{ fontFamily: "'Playfair Display', serif" }}
                 >
-                  {t.step2Title[language]}
+                  {step2Title}
                 </h3>
               </div>
               <p className="text-[13px] sm:text-[14px] text-on-surface-variant font-body-md pl-7 leading-relaxed">
-                {t.step2Desc[language]}
+                {step2Desc}
               </p>
             </div>
 
@@ -155,30 +123,47 @@ export default function AtelierRitual() {
             <div className="border-t border-[#E5E2DC] pt-4">
               <div className="flex items-center gap-3 mb-1">
                 <span className="font-label-caps text-[11px] text-primary font-bold tracking-[0.2em]">
-                  {t.step3Tag}
+                  {fallback.step3Tag}
                 </span>
                 <h3
                   className="font-headline-md text-lg sm:text-xl lg:text-[21px] text-on-surface"
                   style={{ fontFamily: "'Playfair Display', serif" }}
                 >
-                  {t.step3Title[language]}
+                  {step3Title}
                 </h3>
               </div>
               <p className="text-[13px] sm:text-[14px] text-on-surface-variant font-body-md pl-7 leading-relaxed">
-                {t.step3Desc[language]}
+                {step3Desc}
               </p>
             </div>
           </div>
 
+          {/* Payment Methods Box */}
+          <div className="mt-6 bg-[#FAF9F6] border border-[#E5E2DC] rounded-xl p-4 space-y-2.5">
+            <span className="font-label-caps text-[10px] tracking-[0.18em] text-primary font-semibold uppercase block">
+              {paymentT.label[language]}
+            </span>
+            <div className="flex flex-wrap gap-2">
+              {paymentT.methods.map((method) => (
+                <span
+                  key={method}
+                  className="bg-white border border-[#E5E2DC] px-3 py-1 rounded-full text-[12px] font-body-md text-on-surface font-medium shadow-2xs"
+                >
+                  {method}
+                </span>
+              ))}
+            </div>
+          </div>
+
           {/* Quick Consultation Link */}
-          <div className="pt-6 border-t border-[#E5E2DC]/60 mt-4">
+          <div className="pt-5 border-t border-[#E5E2DC]/60 mt-5">
             <a
               href={waConsultLink}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 text-primary hover:opacity-80 font-label-caps text-[11px] tracking-[0.18em] border-b border-primary/60 hover:border-primary pb-0.5 transition-all"
             >
-              <span>{t.cta[language]}</span>
+              <span>{cta}</span>
             </a>
           </div>
         </div>

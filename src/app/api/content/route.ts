@@ -1,4 +1,5 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
+import { requireAdminAuth } from "@/lib/auth";
 import { getPageContent, savePageContent, resetPageContent } from "@/lib/dataStore";
 
 export async function GET() {
@@ -14,9 +15,12 @@ export async function GET() {
   }
 }
 
-export async function PUT(request: Request) {
+export async function PUT(req: NextRequest) {
+  const authError = requireAdminAuth(req);
+  if (authError) return authError;
+
   try {
-    const body = await request.json();
+    const body = await req.json();
     const updated = await savePageContent(body);
     return NextResponse.json({ success: true, data: updated });
   } catch (error) {
@@ -28,9 +32,12 @@ export async function PUT(request: Request) {
   }
 }
 
-export async function POST(request: Request) {
+export async function POST(req: NextRequest) {
+  const authError = requireAdminAuth(req);
+  if (authError) return authError;
+
   try {
-    const body = await request.json().catch(() => ({}));
+    const body = await req.json().catch(() => ({}));
     if (body.action === "reset") {
       const reset = await resetPageContent();
       return NextResponse.json({

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { requireAdminAuth } from "@/lib/auth";
 import { getTestimonials, saveTestimonial } from "@/lib/dataStore";
 
 export async function GET() {
@@ -15,6 +16,9 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
+  const authError = requireAdminAuth(req);
+  if (authError) return authError;
+
   try {
     const body = await req.json();
 
@@ -24,10 +28,10 @@ export async function POST(req: NextRequest) {
     const newTestimonial = {
       id,
       location: body.location || {
-        en: "VERIFIED ORDER · JAKARTA",
-        id: "PESANAN TERVERIFIKASI · JAKARTA",
+        en: "VERIFIED ORDER · BEKASI",
+        id: "PESANAN TERVERIFIKASI · BEKASI",
       },
-      imageUrl: body.imageUrl || "/images/ate_hero.jpg",
+      imageUrl: body.imageUrl || "/images/products/slice-cheesecake.jpg",
       imageAlt: body.imageAlt || "Foto unboxing pelanggan",
       chatImageUrl: body.chatImageUrl || "/images/chat_testi.jpg",
       chatImageAlt: body.chatImageAlt || "Screenshot WhatsApp ulasan",

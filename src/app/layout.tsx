@@ -18,23 +18,26 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Ate Cake Delights — Freshly Baked & Halal Patisserie (Jabodetabek)",
+  title: "Ate Cake Delights — Freshly Baked & 100% Halal Patisserie (Bekasi & Jabodetabek)",
   description:
-    "Freshly baked cakes and pastries made with halal & quality ingredients. Delivery around Jabodetabek. Ate Cake Delights (@atedelights.co).",
+    "Freshly baked Basque Cheesecake, Lemon Bars, Cookies Pie, Classic Tiramisu, and Custom Cakes crafted with 100% halal & quality ingredients. Delivery across Bekasi & Jabodetabek. Ate Cake Delights (@atedelights.bks).",
   keywords: [
     "Ate Cake Delights",
     "ATE Delights",
-    "atedelights.co",
-    "Halal Patisserie",
+    "atedelights.bks",
+    "Halal Patisserie Bekasi",
+    "Basque Cheesecake Bekasi",
     "Basque Cheesecake Jabodetabek",
-    "Canelé Halal",
-    "Bakery Jakarta",
+    "Lemon Bars",
+    "Cookies Pie",
+    "Classic Tiramisu Halal",
+    "Custom Cake Bekasi",
     "Freshly Baked",
   ],
   openGraph: {
-    title: "Ate Cake Delights — Freshly Baked & Halal Patisserie",
+    title: "Ate Cake Delights (@atedelights.bks) — Freshly Baked & 100% Halal Patisserie",
     description:
-      "Freshly baked with halal & quality ingredients. Delivery around Jabodetabek.",
+      "Basque Cheesecake, Lemon Bars, Cookies Pie, Tiramisu, and Custom Cakes made with 100% halal & quality ingredients. Delivery across Bekasi & Jabodetabek.",
     locale: "id_ID",
     type: "website",
   },

@@ -44,42 +44,50 @@ export interface DBPageContent {
 export const defaultPageContent: DBPageContent = {
   hero: {
     tag: {
-      en: "FRESHLY BAKED · HALAL & QUALITY INGREDIENTS",
-      id: "FRESHLY BAKED · 100% HALAL & QUALITY INGREDIENTS",
+      en: "FRESHLY BAKED · 100% HALAL · BEKASI",
+      id: "FRESHLY BAKED · 100% HALAL · BEKASI",
     },
     titleLine1: { en: "The Art of", id: "Seni di Setiap" },
     titleLine2: { en: "Modern Patisserie.", id: "Potongan." },
     desc: {
-      en: "Freshly baked handcrafted entremets and pastries made with 100% halal and premium quality ingredients. Delivering happiness across Jabodetabek.",
-      id: "Kue pilihan segar dari oven, diracik dengan 100% bahan halal berkualitas dan ketelitian tinggi. Siap diantar ke seluruh Jabodetabek.",
+      en: "Handcrafted Basque cheesecakes, lemon bars, cookies pie, and halal tiramisu freshly baked in Bekasi. Delivered across Bekasi & Jabodetabek every Friday & Saturday.",
+      id: "Basque cheesecake, lemon bars, cookies pie, dan tiramisu halal yang dipanggang segar dari dapur kami di Bekasi. Dikirim ke Bekasi & Jabodetabek setiap Jumat & Sabtu.",
     },
     exploreBtn: { en: "EXPLORE COLLECTION", id: "LIHAT MENU" },
     chatBtn: { en: "Chat with Us →", id: "Chat Pemesanan →" },
-    imageUrl:
-      "https://lh3.googleusercontent.com/aida-public/AB6AXuCgYrms0fo2la7sdeI0_Cp_it_u9Cz1SXJyJDZ_F63NvYBTs9KiUiIbgu9hiFr-jLxOkQLp2ZDNVbxWdFwxa8h70zJfqt3BPyeaMFgdbj1beYlIlIqMxBkcUNnhkC0Ux8LmL9lQsfUmP9aLhzuGdzjhYcDX3ZkjyEP7Pfg34M1SnnbfOasV5NeH5qgcdD-RbxnSZPo-m3VQhPjvfxibPgpfJSYCqpnl21tp-NANcbr3O-fhX7RQ9spHig",
+    imageUrl: "/images/products/slice-cheesecake.jpg",
     imageAlt:
-      "High-end editorial food photography of a single blue-glazed entremet pastry on a minimal cream ceramic plate.",
+      "Signature Slice Basque Cheesecake with caramelized crust and creamy center by Ate Cake Delights Bekasi.",
   },
   howToOrder: {
-    badge: { en: "ORDERING RITUAL", id: "PANDUAN PEMESANAN" },
+    badge: {
+      en: "WEEKLY PRE-ORDER RITUAL",
+      id: "PANDUAN PRE-ORDER MINGGUAN",
+    },
     quote: {
-      en: "“Halal, honest, and crafted with uncompromising flavor.”",
-      id: "“Bahan halal berkualitas, dipanggang segar dengan sepenuh hati.”",
+      en: "“Halal, honest, and freshly baked with love for Sobat Manis.”",
+      id: "“Bahan halal berkualitas, dipanggang segar sepenuh hati untuk Sobat Manis.”",
     },
-    step1Title: { en: "Select Your Bakes", id: "Pilih Menu Favorit" },
+    step1Title: { en: "Select Your Menu", id: "Pilih Menu Favorit" },
     step1Desc: {
-      en: "Browse our fresh collection of handcrafted entremets, basque cheesecake, and canelés.",
-      id: "Pilih entremets, basque cheesecake, atau canelés segar favorit Anda dari katalog pilihan.",
+      en: "Browse our weekly selection of Slice Basque Cheesecake, Lemon Bars, Baby Cheesecake Box, Classic Tiramisu, and Cookies Pie.",
+      id: "Pilih varian Slice Basque Cheesecake, Lemon Bars, Baby Cheesecake Box, Classic Tiramisu Halal, atau Cookies Pie favorit Anda.",
     },
-    step2Title: { en: "Quick WhatsApp Order", id: "Pesan Cepat via WhatsApp" },
+    step2Title: {
+      en: "PO Window (Mon – Wed)",
+      id: "Jadwal PO (Senin – Rabu)",
+    },
     step2Desc: {
-      en: "Click any item to prepare an instant, pre-filled WhatsApp message for our concierge.",
-      id: "Klik menu yang diinginkan, format pesanan otomatis siap dikirimkan ke concierge WhatsApp kami.",
+      en: "Order Monday to Wednesday (08:00 – 19:00 WIB) via WhatsApp and complete payment via BSI, GoPay, or ShopeePay.",
+      id: "Pesan setiap Senin – Rabu (08.00 – 19.00 WIB) lewat WhatsApp dan selesaikan pembayaran via BSI, GoPay, atau ShopeePay.",
     },
-    step3Title: { en: "Jabodetabek Delivery", id: "Diantar ke Seluruh Jabodetabek" },
+    step3Title: {
+      en: "Delivery (Fri & Sat)",
+      id: "Pengiriman (Jumat & Sabtu)",
+    },
     step3Desc: {
-      en: "Chilled instant or sameday delivery safely brought to your doorstep across Jabodetabek.",
-      id: "Pengiriman cepat via kurir instan atau sameday dengan kemasan aman berpendingin ke alamat Anda.",
+      en: "Freshly baked in Bekasi and delivered via Gojek/Grab across Bekasi & Jabodetabek every Friday and Saturday.",
+      id: "Dipanggang segar di Bekasi dan diantar aman via Gojek/Grab ke area Bekasi & Jabodetabek setiap Jumat & Sabtu.",
     },
     cta: {
       en: "Consult or Order via WhatsApp →",
@@ -92,51 +100,54 @@ export const defaultPageContent: DBPageContent = {
       id: "ATE ATELIER · FILOSOFI & CERITA",
     },
     title: {
-      en: "The Art of Sweetness, Born from Precision and Honest Ingredients.",
-      id: "Seni Meracik Manis, Lahir dari Ketelitian dan Kejujuran Rasa.",
+      en: "The Art of Sweetness, Born from Warmth and Honest Halal Ingredients.",
+      id: "Seni Meracik Manis, Lahir dari Kehangatan dan Bahan Halal Jujur.",
     },
     lead: {
-      en: "We believe the finest pastries are born from honest ingredients, meticulous patience, and an unwavering commitment to halal integrity.",
-      id: "Kami percaya bahwa kue terbaik lahir dari bahan-bahan yang jujur, ketelitian tanpa kompromi, dan komitmen teguh pada kehalalan.",
+      en: "We believe the finest desserts are born from honest halal ingredients, unhurried care, and the joy of sharing sweet moments with Sobat Manis across Bekasi & Jabodetabek.",
+      id: "Kami percaya bahwa kue terbaik lahir dari bahan halal yang jujur, ketelitian sepenuh hati, dan kebahagiaan berbagi momen manis bersama Sobat Manis di Bekasi & Jabodetabek.",
     },
     heroImage: "/images/about_hero.jpg",
     heroImageAlt:
-      "Artisanal French copper canelé molds seasoned with natural beeswax on a marble bakery counter with morning sunlight.",
+      "Warm minimalist baking studio of Ate Cake Delights in Bekasi with fresh ingredients and morning light.",
     quote: {
-      en: "“Pastry is not merely dessert, but a small celebration of life’s best moments.”",
-      id: "“Kue bukan sekadar makanan penutup, melainkan perayaan kecil atas momen-momen terbaik dalam hidup.”",
+      en: "“Dessert is not merely a sweet treat, but a warm little celebration of life’s best moments.”",
+      id: "“Kue bukan sekadar makanan penutup, melainkan perayaan kecil yang hangat atas momen-momen terbaik dalam hidup.”",
     },
     originTitle: {
-      en: "From a Small Kitchen to Your Celebration Table",
-      id: "Dari Dapur Kecil ke Meja Perayaan Anda",
+      en: "From Our Bekasi Kitchen to Your Celebration Table",
+      id: "Dari Dapur Bekasi ke Meja Perayaan Anda",
     },
     originText1: {
-      en: "ATE was born out of a profound passion for classic French patisserie, reimagined for modern Indonesian dessert connoisseurs who seek authentic taste without compromising halal principles.",
-      id: "ATE lahir dari kecintaan mendalam terhadap seni patisserie klasik Prancis, yang disesuaikan secara khusus bagi penikmat manis di Indonesia yang mengutamakan rasa autentik tanpa kompromi kehalalan.",
+      en: "Born in Bekasi, Ate Cake Delights (@atedelights.bks) started with a simple dream: crafting silky Basque cheesecakes, bright lemon bars, gooey cookies pies, and alcohol-free tiramisu with 100% halal, honest ingredients.",
+      id: "Lahir di Bekasi, Ate Cake Delights (@atedelights.bks) berawal dari mimpi sederhana: menghadirkan Basque cheesecake lumer, lemon bars segar, cookies pie lembut, dan tiramisu bebas alkohol dengan 100% bahan halal yang jujur.",
     },
     originText2: {
-      en: "Every pastry is developed with a strict 'no shortcuts' philosophy. From sourcing pure Madagascar Bourbon vanilla beans to using food-grade natural beeswax for canelé molds, we ensure every element is 100% alcohol-free, gelatin-free from non-halal sources, and prepared fresh daily.",
-      id: "Setiap varian kue kami dikembangkan dengan prinsip 'no shortcuts'. Mulai dari memilih vanila Bourbon Madagaskar murni hingga pelapisan cetakan canelé menggunakan malam lebah (beeswax) alami food-grade, kami memastikan 100% bebas rum/alkohol, bebas gelatin non-halal, dan selalu dipanggang segar setiap pagi.",
+      en: "Every weekly batch is baked fresh in small quantities—starting from 50+ orders sold out in Batch 1—using premium halal cream cheese, Belgian Callebaut chocolate, authentic Lotus Biscoff, and pure cocoa without any alcohol or non-halal shortcuts.",
+      id: "Setiap batch mingguan dipanggang segar dalam kuota terbatas—dimulai dari 50+ order Batch 1 yang langsung sold out—menggunakan cream cheese halal pilihan, cokelat Belgia Callebaut, Lotus Biscoff otentik, dan bubuk kakao murni tanpa alkohol.",
     },
     hampersTitle: {
-      en: "Thoughtfully Packaged for Gifting",
-      id: "Dikemas Khusus untuk Berbagi Momen Manis",
+      en: "Thoughtfully Crafted for Custom Cakes & Gifting",
+      id: "Diracik Khusus untuk Custom Cake & Bingkisan Manis",
     },
     hampersDesc: {
-      en: "Every box is designed as a luxurious gift experience, complete with signature cobalt blue wax seal, satin ribbon, and personalized card.",
-      id: "Setiap kotak dirancang sebagai pengalaman hadiah yang berkesan, lengkap dengan segel lilin biru kobalt signature, pita satin premium, dan kartu ucapan personal.",
+      en: "From D12 cm Basque Strawberry Cheesecake and D10 cm Cookies & Cream Burnt Cheesecake to Special Edition Celebration Boxes, every custom order arrives neatly styled with satin ribbon and signature ATE topper.",
+      id: "Mulai dari Basque Strawberry Cheesecake D12 cm, Cookies & Cream Basque Burnt Cheesecake D10 cm, hingga Special Edition Celebration Box, setiap pesanan custom dikemas cantik dengan pita satin dan topper khas ATE.",
     },
   },
   atelier: {
     badge: { en: "THE ATELIER", id: "CERITA KAMI" },
-    title: { en: "Crafting Honest Sweetness", id: "Seni Meracik Manis Penuh Makna" },
+    title: {
+      en: "Crafting Honest Sweetness",
+      id: "Seni Meracik Manis Penuh Makna",
+    },
     quote: {
-      en: "“Pastry is not merely dessert, but a small celebration of life’s best moments.”",
-      id: "“Kue bukan sekadar makanan penutup, melainkan perayaan kecil atas momen-momen terbaik dalam hidup.”",
+      en: "“Dessert is not merely a sweet treat, but a warm little celebration of life’s best moments.”",
+      id: "“Kue bukan sekadar makanan penutup, melainkan perayaan kecil yang hangat atas momen-momen terbaik dalam hidup.”",
     },
     desc: {
-      en: "Every morning in our studio, we prepare fresh batches with unhurried patience, respecting classical techniques while tailoring recipes for halal certified standards.",
-      id: "Setiap pagi di studio dapur kami, kami memanggang dengan ketelitian dan kesabaran, memadukan teknik klasik dengan bahan baku halal bersertifikat.",
+      en: "Every week in our Bekasi kitchen, we bake fresh small batches with genuine care, combining creamy textures and honest halal ingredients for Sobat Manis.",
+      id: "Setiap minggu di dapur kami di Bekasi, kami memanggang batch segar dengan ketelitian dan sepenuh hati, memadukan tekstur lembut dan bahan baku halal jujur untuk Sobat Manis.",
     },
   },
 };

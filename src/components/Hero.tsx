@@ -1,74 +1,62 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useLanguage } from "@/context/LanguageContext";
+import { useStore } from "@/context/StoreContext";
 import { translations } from "@/data/translations";
 
 export default function Hero() {
   const { language } = useLanguage();
-  const [heroData, setHeroData] = useState({
-    tag: translations.hero.tag,
-    titleLine1: translations.hero.titleLine1,
-    titleLine2: translations.hero.titleLine2,
-    desc: translations.hero.desc,
-    exploreBtn: translations.hero.exploreBtn,
-    chatBtn: translations.hero.chatBtn,
-    imageUrl:
-      "https://lh3.googleusercontent.com/aida-public/AB6AXuCgYrms0fo2la7sdeI0_Cp_it_u9Cz1SXJyJDZ_F63NvYBTs9KiUiIbgu9hiFr-jLxOkQLp2ZDNVbxWdFwxa8h70zJfqt3BPyeaMFgdbj1beYlIlIqMxBkcUNnhkC0Ux8LmL9lQsfUmP9aLhzuGdzjhYcDX3ZkjyEP7Pfg34M1SnnbfOasV5NeH5qgcdD-RbxnSZPo-m3VQhPjvfxibPgpfJSYCqpnl21tp-NANcbr3O-fhX7RQ9spHig",
-    imageAlt:
-      "High-end editorial food photography of a single blue-glazed entremet pastry on a minimal cream ceramic plate.",
-  });
-  const [whatsappNumber, setWhatsappNumber] = useState("6281234567890");
+  const { content, settings, whatsappNumber, instagramHandle } = useStore();
 
-  useEffect(() => {
-    async function fetchHeroAndSettings() {
-      try {
-        const [contentRes, settingsRes] = await Promise.all([
-          fetch("/api/content").catch(() => null),
-          fetch("/api/settings").catch(() => null),
-        ]);
+  const heroContent = content.hero;
+  const activeBatch = settings.activeBatch;
+  const isBatchClosed = activeBatch?.status === "closed";
 
-        if (contentRes && contentRes.ok) {
-          const contentJson = await contentRes.json();
-          if (contentJson.success && contentJson.data?.hero) {
-            setHeroData((prev) => ({
-              ...prev,
-              ...contentJson.data.hero,
-            }));
-          }
-        }
+  const tag = heroContent?.tag?.[language] || translations.hero.tag[language];
+  const titleLine1 =
+    heroContent?.titleLine1?.[language] ||
+    translations.hero.titleLine1[language];
+  const titleLine2 =
+    heroContent?.titleLine2?.[language] ||
+    translations.hero.titleLine2[language];
+  const desc =
+    heroContent?.desc?.[language] || translations.hero.desc[language];
+  const exploreBtn =
+    heroContent?.exploreBtn?.[language] ||
+    translations.hero.exploreBtn[language];
+  const chatBtn = isBatchClosed
+    ? language === "en"
+      ? "Next Batch / Custom Cake →"
+      : "Tanya Jadwal PO / Custom Cake →"
+    : heroContent?.chatBtn?.[language] || translations.hero.chatBtn[language];
+  const imageUrl =
+    heroContent?.imageUrl || "/images/products/slice-cheesecake.jpg";
+  const imageAlt =
+    heroContent?.imageAlt ||
+    "Handcrafted Basque Cheesecake and artisanal halal pastries by Ate Cake Delights.";
 
-        if (settingsRes && settingsRes.ok) {
-          const settingsJson = await settingsRes.json();
-          if (settingsJson.success && settingsJson.data) {
-            if (settingsJson.data.whatsappNumber) {
-              setWhatsappNumber(settingsJson.data.whatsappNumber.replace(/[^0-9]/g, ""));
-            }
-            if (settingsJson.data.activeBatch) {
-              setActiveBatch(settingsJson.data.activeBatch);
-            }
-          }
-        }
-      } catch (err) {
-        // Fallback to defaults
-      }
-    }
-    fetchHeroAndSettings();
-  }, []);
+  const bName = activeBatch?.name || "PO BATCH";
+  const dWin =
+    activeBatch?.deliveryWindow ||
+    (language === "en" ? "Fri & Sat" : "Jumat & Sabtu");
 
-  const [activeBatch, setActiveBatch] = useState<any>(null);
-
-  const t = heroData;
-
-  const bName = activeBatch?.name || "PO BATCH 2";
-  const dWin = activeBatch?.deliveryWindow || (language === "en" ? "Fri & Sat" : "Jumat & Sabtu");
-
-  const waMessage =
-    language === "en"
-      ? encodeURIComponent(`Hello Ate Cake Delights (@atedelights.co), I would like to inquire about joining Pre-Order ${bName} (Delivery: ${dWin}).`)
-      : encodeURIComponent(`Halo Ate Cake Delights (@atedelights.co), saya ingin tanya menu dan ketersediaan slot Pre-Order ${bName} (Pengiriman: ${dWin}).`);
+  const waMessage = isBatchClosed
+    ? language === "en"
+      ? encodeURIComponent(
+          `Hello Ate Cake Delights (${instagramHandle}), I would like to ask about the next Pre-Order batch schedule or consult about a Custom Cake.`
+        )
+      : encodeURIComponent(
+          `Halo Ate Cake Delights (${instagramHandle}), saya ingin tanya jadwal Pre-Order batch berikutnya atau konsultasi Custom Cake.`
+        )
+    : language === "en"
+    ? encodeURIComponent(
+        `Hello Ate Cake Delights (${instagramHandle}), I would like to inquire about joining Pre-Order ${bName} (Delivery: ${dWin}).`
+      )
+    : encodeURIComponent(
+        `Halo Ate Cake Delights (${instagramHandle}), saya ingin tanya menu dan ketersediaan slot Pre-Order ${bName} (Pengiriman: ${dWin}).`
+      );
 
   const waLink = `https://wa.me/${whatsappNumber}?text=${waMessage}`;
 
@@ -79,22 +67,30 @@ export default function Hero() {
         <div className="flex flex-col items-center text-center lg:hidden">
           {/* Subtle Tagline */}
           <span className="font-label-caps text-[10px] sm:text-[11px] tracking-[0.22em] text-primary font-semibold mb-2 block uppercase">
-            {t.tag[language]}
+            {tag}
           </span>
+
+          {/* Social Proof Pill */}
+          <div className="inline-flex items-center gap-1.5 bg-white border border-[#E5E2DC] px-3 py-1 rounded-full shadow-2xs mb-3">
+            <span className="text-amber-500 text-[10px]">★</span>
+            <span className="font-label-caps text-[9.5px] tracking-[0.14em] text-on-surface font-semibold">
+              {translations.socialProof.batchSoldOut[language]}
+            </span>
+          </div>
 
           {/* Heading */}
           <h1
             className="font-headline-lg text-[30px] sm:text-[36px] leading-[1.14] text-on-surface mb-3 tracking-tight max-w-sm"
             style={{ fontFamily: "'Playfair Display', serif" }}
           >
-            {t.titleLine1[language]} {t.titleLine2[language]}
+            {titleLine1} {titleLine2}
           </h1>
 
           {/* The Star: Arch Pastry Frame */}
           <div className="relative h-[280px] sm:h-[330px] w-[230px] sm:w-[270px] rounded-t-full border border-[#E5E2DC] overflow-hidden shadow-md my-3 bg-white flex-shrink-0">
             <Image
-              src={t.imageUrl}
-              alt={t.imageAlt || "Ate Cake Delights Star Pastry"}
+              src={imageUrl}
+              alt={imageAlt}
               fill
               priority
               sizes="(max-width: 640px) 240px, 280px"
@@ -104,7 +100,7 @@ export default function Hero() {
 
           {/* Short Appetizing Description */}
           <p className="font-body-md text-[13.5px] sm:text-[14px] text-on-surface-variant leading-relaxed mb-4 max-w-xs sm:max-w-sm">
-            {t.desc[language]}
+            {desc}
           </p>
 
           {/* Dual Action Buttons */}
@@ -113,7 +109,7 @@ export default function Hero() {
               href="/#collection"
               className="flex-1 bg-primary text-white font-label-caps text-[10.5px] tracking-[0.16em] py-2.5 px-3.5 rounded-full shadow-sm hover:opacity-90 active:scale-95 transition-all text-center whitespace-nowrap"
             >
-              {t.exploreBtn[language]}
+              {exploreBtn}
             </Link>
             <a
               className="flex-1 border border-[#E5E2DC] bg-white text-on-surface hover:text-primary font-label-caps text-[10.5px] tracking-[0.14em] py-2.5 px-3.5 rounded-full transition-all text-center whitespace-nowrap shadow-2xs hover:border-primary/40 active:scale-95"
@@ -121,7 +117,11 @@ export default function Hero() {
               target="_blank"
               rel="noopener noreferrer"
             >
-              {language === "en" ? "Chat WA →" : "Chat WA →"}
+              {isBatchClosed
+                ? language === "en"
+                  ? "Inquire WA →"
+                  : "Tanya PO / WA →"
+                : "Chat WA →"}
             </a>
           </div>
         </div>
@@ -129,23 +129,36 @@ export default function Hero() {
         {/* DESKTOP VIEW (lg:grid): Original 2-Column Balanced Layout */}
         <div className="hidden lg:grid lg:grid-cols-2 gap-12 xl:gap-16 items-center">
           <div className="flex flex-col justify-center">
-            <span className="font-label-caps text-[11px] tracking-[0.2em] text-on-surface mb-4 block">
-              {t.tag[language]}
+            <span className="font-label-caps text-[11px] tracking-[0.2em] text-on-surface mb-3 block">
+              {tag}
             </span>
+
+            {/* Social Proof Pill */}
+            <div className="inline-flex items-center gap-2 bg-white border border-[#E5E2DC] px-3.5 py-1.5 rounded-full shadow-2xs w-fit mb-5">
+              <span className="text-amber-500 text-xs">★</span>
+              <span className="font-label-caps text-[10px] tracking-[0.15em] text-primary font-semibold">
+                {translations.socialProof.batchSoldOut[language]}
+              </span>
+              <span className="text-on-surface-variant/40 text-xs">·</span>
+              <span className="font-label-caps text-[10px] tracking-[0.14em] text-on-surface-variant">
+                {translations.socialProof.halalBekasi[language]}
+              </span>
+            </div>
+
             <h1 className="font-display-xl text-[54px] xl:text-[68px] leading-[1.12] text-on-surface mb-5">
-              {t.titleLine1[language]}
+              {titleLine1}
               <br />
-              {t.titleLine2[language]}
+              {titleLine2}
             </h1>
             <p className="font-body-lg text-[16px] xl:text-[17px] leading-relaxed text-on-surface-variant mb-8 max-w-lg">
-              {t.desc[language]}
+              {desc}
             </p>
             <div className="flex items-center gap-6">
               <Link
                 href="/#collection"
                 className="bg-primary text-white font-label-caps text-[11px] tracking-[0.2em] px-8 py-3.5 rounded-full hover:bg-opacity-90 transition-colors inline-block text-center shadow-sm"
               >
-                {t.exploreBtn[language]}
+                {exploreBtn}
               </Link>
               <a
                 className="font-cta text-cta text-on-surface hover:text-primary transition-colors border-b border-transparent hover:border-primary pb-1"
@@ -153,7 +166,7 @@ export default function Hero() {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                {t.chatBtn[language]}
+                {chatBtn}
               </a>
             </div>
           </div>
@@ -161,8 +174,8 @@ export default function Hero() {
           <div className="flex justify-end items-center">
             <div className="relative h-[min(520px,calc(100vh-140px))] w-full max-w-[440px] xl:max-w-[460px] rounded-t-full border border-[#E5E2DC] overflow-hidden shadow-sm">
               <Image
-                src={t.imageUrl}
-                alt={t.imageAlt || "Ate Cake Delights Star Pastry"}
+                src={imageUrl}
+                alt={imageAlt}
                 fill
                 priority
                 sizes="50vw"
@@ -175,4 +188,3 @@ export default function Hero() {
     </section>
   );
 }
-

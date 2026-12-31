@@ -96,10 +96,7 @@ export default function AdminLoginPage() {
               </button>
             </div>
             <p className="mt-2 text-[11px] text-neutral-500">
-              Default password lokal:{" "}
-              <code className="bg-neutral-100 px-1.5 py-0.5 rounded text-primary font-mono font-semibold">
-                atedelights2026
-              </code>
+              Hubungi owner jika lupa PIN akses.
             </p>
           </div>
 

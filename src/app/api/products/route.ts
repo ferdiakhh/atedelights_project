@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { requireAdminAuth } from "@/lib/auth";
 import { getProducts, saveProduct } from "@/lib/dataStore";
 
 export async function GET() {
@@ -15,6 +16,9 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
+  const authError = requireAdminAuth(req);
+  if (authError) return authError;
+
   try {
     const body = await req.json();
 
@@ -36,7 +40,7 @@ export async function POST(req: NextRequest) {
       id,
       name: body.name,
       price: body.price,
-      imageUrl: body.imageUrl || "/images/ate_hero.jpg",
+      imageUrl: body.imageUrl || "/images/products/slice-cheesecake.jpg",
       imageAlt: body.imageAlt || body.name,
       description: body.description || { en: "", id: "" },
       fullDescription: body.fullDescription || { en: "", id: "" },
@@ -45,6 +49,7 @@ export async function POST(req: NextRequest) {
       servingGuide: body.servingGuide || { en: "", id: "" },
       options: body.options || [],
       isAvailable: body.isAvailable ?? true,
+      isVisible: body.isVisible ?? true,
     };
 
     const saved = await saveProduct(newProduct);
