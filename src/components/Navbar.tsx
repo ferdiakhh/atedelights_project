@@ -10,6 +10,42 @@ export default function Navbar() {
   const { language, setLanguage } = useLanguage();
   const t = translations.nav;
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [whatsappNumber, setWhatsappNumber] = useState("6282125212260");
+  const [activeBatch, setActiveBatch] = useState<{
+    enabled: boolean;
+    name: string;
+    status: "open" | "full" | "closed";
+    orderWindow: string;
+    deliveryWindow: string;
+    customNote?: string;
+  }>({
+    enabled: true,
+    name: "PO BATCH 2",
+    status: "open",
+    orderWindow: "Senin – Rabu",
+    deliveryWindow: "Jumat & Sabtu",
+    customNote: "Stok terbatas! Jangan sampai kehabisan ya 💛",
+  });
+
+  useEffect(() => {
+    async function fetchSettings() {
+      try {
+        const res = await fetch("/api/settings");
+        const json = await res.json();
+        if (json.success && json.data) {
+          if (json.data.whatsappNumber) {
+            setWhatsappNumber(json.data.whatsappNumber.replace(/[^0-9]/g, ""));
+          }
+          if (json.data.activeBatch) {
+            setActiveBatch(json.data.activeBatch);
+          }
+        }
+      } catch (err) {
+        // Fallback to initial state
+      }
+    }
+    fetchSettings();
+  }, []);
 
   // Lock body scroll when mobile menu is open
   useEffect(() => {
@@ -37,10 +73,76 @@ export default function Navbar() {
     }
   };
 
+  const waOrderText =
+    language === "en"
+      ? encodeURIComponent(
+          `Hello Ate Cake Delights (@atedelights.co),\n\nI would like to join Pre-Order ${activeBatch?.name || "Batch"}.\nPlease let me know the available menu slots for delivery (${activeBatch?.deliveryWindow || "Fri & Sat"}).`
+        )
+      : encodeURIComponent(
+          `Halo Ate Cake Delights (@atedelights.co),\n\nSaya ingin ikut Pre-Order ${activeBatch?.name || "Batch"}.\nApakah slot untuk pengiriman (${activeBatch?.deliveryWindow || "Jumat & Sabtu"}) masih tersedia?`
+        );
+
+  const waCtaLink = `https://wa.me/${whatsappNumber}?text=${waOrderText}`;
+
   return (
     <>
-      <nav className="bg-[#F9F8F5]/90 backdrop-blur-md border-b border-[#E5E2DC]/50 fixed top-0 w-full z-40 transition-all duration-300">
-        <div className="flex justify-between items-center px-4 sm:px-6 md:px-margin-desktop py-2.5 max-w-container-max mx-auto relative">
+      <header className="fixed top-0 w-full z-40 transition-all duration-300">
+        {/* Top Announcement Bar (Weekly Batch Drop Status) */}
+        {activeBatch?.enabled && (
+          <aside
+            aria-label="Announcement"
+            className="bg-neutral-900 text-[#F9F8F5] text-[10px] sm:text-[11px] font-label-caps tracking-[0.12em] sm:tracking-[0.16em] py-1.5 px-3 sm:px-4 text-center border-b border-neutral-800 flex items-center justify-center gap-1.5 sm:gap-2.5 relative overflow-hidden"
+          >
+            <span
+              className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${
+                activeBatch.status === "open"
+                  ? "bg-emerald-400 animate-pulse"
+                  : activeBatch.status === "full"
+                  ? "bg-amber-400"
+                  : "bg-red-400"
+              }`}
+            />
+            <div className="flex items-center gap-1 sm:gap-2 truncate">
+              <strong className="text-white uppercase font-bold">
+                {activeBatch.name}{" "}
+                {activeBatch.status === "open"
+                  ? language === "id"
+                    ? "DIBUKA!"
+                    : "OPEN!"
+                  : activeBatch.status === "full"
+                  ? language === "id"
+                    ? "SLOT PENUH"
+                    : "SOLD OUT"
+                  : language === "id"
+                  ? "DITUTUP"
+                  : "CLOSED"}
+              </strong>
+              <span className="opacity-40">·</span>
+              <span className="text-neutral-300">Order: {activeBatch.orderWindow}</span>
+              <span className="opacity-40">·</span>
+              <span className="text-neutral-300">Delivery: {activeBatch.deliveryWindow}</span>
+              {activeBatch.customNote && (
+                <>
+                  <span className="opacity-40 hidden md:inline">·</span>
+                  <span className="text-amber-300 hidden md:inline">{activeBatch.customNote}</span>
+                </>
+              )}
+            </div>
+            {activeBatch.status === "open" && (
+              <a
+                href={waCtaLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="ml-1 underline text-amber-200 hover:text-white flex-shrink-0 text-[10px] font-semibold hidden sm:inline"
+              >
+                {language === "id" ? "Pesan via WA →" : "Order via WA →"}
+              </a>
+            )}
+          </aside>
+        )}
+
+        <nav className="bg-[#F9F8F5]/90 backdrop-blur-md border-b border-[#E5E2DC]/50 w-full transition-all duration-300">
+          <div className="flex justify-between items-center px-4 sm:px-6 md:px-margin-desktop py-2.5 max-w-container-max mx-auto relative">
           {/* Desktop Left: Navigation Links */}
           <div className="hidden md:flex items-center">
             <div className="flex gap-4 lg:gap-7 font-label-caps text-[10.5px] lg:text-[11px] tracking-[0.14em] lg:tracking-[0.18em] text-on-surface whitespace-nowrap">
@@ -138,7 +240,7 @@ export default function Navbar() {
 
             {/* Desktop Full CTA Button */}
             <a
-              href="https://wa.me/?text=Halo%20Ate%20Cake%20Delights%20(%40atedelights.co)%2C%20saya%20ingin%20memesan%20kue."
+              href={waCtaLink}
               target="_blank"
               rel="noopener noreferrer"
               className="hidden md:inline-flex bg-primary text-white font-label-caps text-[11px] tracking-[0.18em] px-5 py-2.5 rounded-full hover:opacity-90 transition-opacity shadow-sm whitespace-nowrap flex-shrink-0"
@@ -148,7 +250,7 @@ export default function Navbar() {
 
             {/* Mobile Sleek PESAN / ORDER Pill Button */}
             <a
-              href="https://wa.me/?text=Halo%20Ate%20Cake%20Delights%20(%40atedelights.co)%2C%20saya%20ingin%20memesan%20kue."
+              href={waCtaLink}
               target="_blank"
               rel="noopener noreferrer"
               className="flex md:hidden bg-primary text-white font-label-caps text-[10px] tracking-[0.2em] px-3.5 py-1.5 rounded-full shadow-2xs hover:opacity-90 active:scale-95 transition-all whitespace-nowrap flex-shrink-0"
@@ -158,6 +260,7 @@ export default function Navbar() {
           </div>
         </div>
       </nav>
+      </header>
 
       {/* Mobile Slide-Over Drawer Navigation */}
       {isMobileMenuOpen && (
@@ -246,7 +349,7 @@ export default function Navbar() {
               {/* Border Separator & CTA Area */}
               <div className="border-t border-[#E5E2DC] pt-4 flex flex-col gap-3.5">
                 <a
-                  href="https://wa.me/?text=Halo%20Ate%20Cake%20Delights%20(%40atedelights.co)%2C%20saya%20ingin%20memesan%20kue."
+                  href={waCtaLink}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-full bg-primary text-white font-label-caps text-[10.5px] tracking-[0.2em] py-3 rounded-full text-center hover:opacity-90 active:scale-[0.99] transition-all shadow-sm flex items-center justify-center gap-2"

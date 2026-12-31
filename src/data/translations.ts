@@ -77,57 +77,57 @@ export const translations = {
   },
   hero: {
     tag: {
-      en: "FRESHLY BAKED · HALAL & QUALITY INGREDIENTS",
-      id: "FRESHLY BAKED · 100% HALAL & QUALITY INGREDIENTS",
+      en: "WEEKLY PRE-ORDER BATCH · 100% HALAL",
+      id: "PRE-ORDER BATCH MINGGUAN · 100% HALAL",
     },
     titleLine1: { en: "The Art of", id: "Seni di Setiap" },
     titleLine2: { en: "Modern Patisserie.", id: "Potongan." },
     desc: {
-      en: "Freshly baked handcrafted entremets and pastries made with 100% halal and premium quality ingredients. Delivering happiness across Jabodetabek.",
-      id: "Kue pilihan segar dari oven, diracik dengan 100% bahan halal berkualitas dan ketelitian tinggi. Siap diantar ke seluruh Jabodetabek.",
+      en: "Handcrafted Basque cheesecakes and artisanal dessert boxes made with 100% halal ingredients. Freshly baked on dispatch day across Jabodetabek.",
+      id: "Kue pilihan segar dari oven, diracik dengan 100% bahan halal berkualitas dan ketelitian tinggi. Dipanggang segar saat hari pengiriman ke seluruh Jabodetabek.",
     },
-    exploreBtn: { en: "EXPLORE COLLECTION", id: "LIHAT MENU" },
-    chatBtn: { en: "Chat with Us →", id: "Chat Pemesanan →" },
+    exploreBtn: { en: "EXPLORE BATCH MENU", id: "LIHAT MENU BATCH" },
+    chatBtn: { en: "Join Pre-Order →", id: "Ikut Pre-Order →" },
   },
   curated: {
-    title: { en: "CURATED SELECTION", id: "PILIHAN HARI INI" },
+    title: { en: "BATCH MENU SELECTION", id: "MENU BATCH MINGGU INI" },
     subtitle: {
-      en: "Freshly baked in limited batches. Made with halal & quality ingredients. Click for details & order.",
-      id: "Dipanggang segar setiap pagi dengan bahan halal berkualitas. Klik kue untuk detail rasa & pemesanan.",
+      en: "Handcrafted in limited weekly batches. 100% Halal & fresh on dispatch day. Click for details & order.",
+      id: "Dipanggang segar dalam kuota terbatas untuk batch minggu ini. Klik menu untuk detail rasa & pemesanan.",
     },
     viewDetails: { en: "VIEW DETAILS", id: "LIHAT DETAIL" },
-    inquireAction: { en: "+ Order via WhatsApp", id: "+ Pesan via WhatsApp" },
+    inquireAction: { en: "+ Join Pre-Order via WA", id: "+ Ikut PO via WhatsApp" },
   },
   atelier: {
-    badge: { en: "ORDERING RITUAL", id: "PANDUAN PEMESANAN" },
+    badge: { en: "WEEKLY BATCH RITUAL", id: "PANDUAN PRE-ORDER MINGGUAN" },
     quote: {
-      en: "“Halal, honest, and crafted with uncompromising flavor.”",
-      id: "“Bahan halal berkualitas, dipanggang segar dengan sepenuh hati.”",
+      en: "“Halal, honest, and crafted fresh on dispatch day.”",
+      id: "“Bahan halal berkualitas, dipanggang segar di hari pengiriman.”",
     },
     step1Tag: "01",
-    step1Title: { en: "Select Your Bakes", id: "Pilih Menu Favorit" },
+    step1Title: { en: "Select Batch Menu", id: "Pilih Menu Batch Ini" },
     step1Desc: {
-      en: "Browse our fresh collection of handcrafted entremets, basque cheesecake, and canelés.",
-      id: "Pilih entremets, basque cheesecake, atau canelés segar favorit Anda dari katalog pilihan.",
+      en: "Choose your favorite slice cheesecake, baby box, or dessert box from this week's active menu.",
+      id: "Pilih varian slice cheesecake, baby cheesecake box, atau dessert box favorit Anda dari menu batch minggu ini.",
     },
     step2Tag: "02",
-    step2Title: { en: "Quick WhatsApp Order", id: "Pesan Cepat via WhatsApp" },
+    step2Title: { en: "Order Window (Mon – Wed)", id: "Pesan Cepat (Senin – Rabu)" },
     step2Desc: {
-      en: "Click any item to prepare an instant, pre-filled WhatsApp message for our concierge.",
-      id: "Klik menu yang diinginkan, format pesanan otomatis siap dikirimkan ke concierge WhatsApp kami.",
+      en: "Click your desired bake to send an instant pre-filled WhatsApp message before slots fill up.",
+      id: "Klik menu pilihan untuk mengirim format pesanan otomatis ke WhatsApp kami sebelum kuota batch penuh.",
     },
     step3Tag: "03",
     step3Title: {
-      en: "Jabodetabek Delivery",
-      id: "Diantar ke Seluruh Jabodetabek",
+      en: "Fresh Delivery (Fri & Sat)",
+      id: "Pengiriman Segar (Jumat & Sabtu)",
     },
     step3Desc: {
-      en: "Chilled instant or sameday delivery safely brought to your doorstep across Jabodetabek.",
-      id: "Pengiriman cepat via kurir instan atau sameday dengan kemasan aman berpendingin ke alamat Anda.",
+      en: "Freshly baked and safely delivered chilled to your doorstep across Jabodetabek.",
+      id: "Kue dipanggang segar saat hari pengiriman dan diantar dengan aman via kurir berpendingin ke seluruh Jabodetabek.",
     },
     cta: {
-      en: "Consult or Order via WhatsApp →",
-      id: "Konsultasi Pesanan via WhatsApp →",
+      en: "Consult or Join Pre-Order via WhatsApp →",
+      id: "Tanya Slot Pre-Order via WhatsApp →",
     },
   },
   conciergeLogs: {
@@ -177,23 +177,32 @@ export const translations = {
       en: "Serving & Storage Tips",
       id: "Saran Penyajian & Penyimpanan",
     },
-    dispatchTag: { en: "Jabodetabek Delivery", id: "Pengiriman Jabodetabek" },
+    dispatchTag: { en: "Weekly Pre-Order Delivery", id: "Pengiriman Pre-Order Mingguan" },
     dispatchDetail: {
-      en: "Instant Courier / Sameday Chilled",
-      id: "Kurir Instan / Sameday Berpendingin",
+      en: "Batch Dispatch: Friday & Saturday",
+      id: "Jadwal Kirim: Jumat & Sabtu",
     },
     confirmBtn: {
-      en: "CONFIRM ORDER VIA WHATSAPP",
-      id: "PESAN SEKARANG VIA WHATSAPP",
+      en: "JOIN PRE-ORDER VIA WHATSAPP",
+      id: "IKUT PRE-ORDER VIA WHATSAPP",
     },
-    waMessage: (lang: Language, name: string, option: string, price: string) => {
+    waMessage: (
+      lang: Language,
+      name: string,
+      option: string,
+      price: string,
+      batchName?: string,
+      deliveryWindow?: string
+    ) => {
+      const bName = batchName || "PO BATCH 2";
+      const dWin = deliveryWindow || (lang === "en" ? "Fri & Sat" : "Jumat & Sabtu");
       if (lang === "en") {
         return encodeURIComponent(
-          `Hello Ate Cake Delights (@atedelights.co),\n\nI would like to order:\n• Product: ${name}\n• Option: ${option} (${price})\n\nPlease confirm availability for delivery in Jabodetabek.`
+          `Hello Ate Cake Delights (@atedelights.co),\n\nI would like to join Pre-Order ${bName}:\n• Menu: ${name}\n• Option: ${option} (${price})\n• Delivery Schedule: ${dWin}\n\nPlease confirm if slot is still available. Thank you!`
         );
       }
       return encodeURIComponent(
-        `Halo Ate Cake Delights (@atedelights.co),\n\nSaya ingin memesan:\n• Menu: ${name}\n• Pilihan: ${option} (${price})\n\nApakah stok batch hari ini masih tersedia untuk pengiriman area Jabodetabek?`
+        `Halo Ate Cake Delights (@atedelights.co),\n\nSaya ingin ikut Pre-Order ${bName}:\n• Menu: ${name}\n• Pilihan: ${option} (${price})\n• Jadwal Pengiriman: ${dWin}\n\nApakah slot batch ini masih tersedia? Terima kasih!`
       );
     },
   },

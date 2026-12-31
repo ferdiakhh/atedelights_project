@@ -25,6 +25,40 @@ export default function ProductDrawer({
 
   const [selectedOption, setSelectedOption] =
     useState<LocalizedProductOption | null>(null);
+  const [whatsappNumber, setWhatsappNumber] = useState("6282125212260");
+  const [activeBatch, setActiveBatch] = useState<{
+    enabled: boolean;
+    name: string;
+    status: "open" | "full" | "closed";
+    orderWindow: string;
+    deliveryWindow: string;
+    customNote?: string;
+  }>({
+    enabled: true,
+    name: "PO BATCH 2",
+    status: "open",
+    orderWindow: "Senin – Rabu",
+    deliveryWindow: "Jumat & Sabtu",
+    customNote: "Stok terbatas! Jangan sampai kehabisan ya 💛",
+  });
+
+  useEffect(() => {
+    async function fetchSettings() {
+      try {
+        const res = await fetch("/api/settings");
+        const json = await res.json();
+        if (json.success && json.data) {
+          if (json.data.whatsappNumber) {
+            setWhatsappNumber(json.data.whatsappNumber.replace(/[^0-9]/g, ""));
+          }
+          if (json.data.activeBatch) {
+            setActiveBatch(json.data.activeBatch);
+          }
+        }
+      } catch (err) {}
+    }
+    fetchSettings();
+  }, []);
 
   // Sync selected option when product changes
   useEffect(() => {
@@ -75,7 +109,9 @@ export default function ProductDrawer({
     language,
     product.name,
     currentOptionName,
-    currentPrice
+    currentPrice,
+    activeBatch?.name,
+    activeBatch?.deliveryWindow
   );
 
   return (
@@ -145,6 +181,46 @@ export default function ProductDrawer({
               {product.fullDescription[language]}
             </p>
           </div>
+
+          {/* Pre-Order Batch Schedule Card */}
+          {activeBatch?.enabled && (
+            <div className="bg-[#FAF7F2] border border-[#E5DFD5] p-3.5 rounded-lg flex items-center justify-between text-xs shadow-2xs">
+              <div className="space-y-0.5">
+                <div className="flex items-center gap-1.5">
+                  <span
+                    className={`w-2 h-2 rounded-full ${
+                      activeBatch.status === "open"
+                        ? "bg-emerald-500 animate-pulse"
+                        : activeBatch.status === "full"
+                        ? "bg-amber-500"
+                        : "bg-red-500"
+                    }`}
+                  />
+                  <span className="font-label-caps text-[10px] tracking-[0.16em] text-primary font-bold uppercase">
+                    {activeBatch.name} ·{" "}
+                    {activeBatch.status === "open"
+                      ? language === "id"
+                        ? "SLOT TERSEDIA"
+                        : "SLOT OPEN"
+                      : activeBatch.status === "full"
+                      ? language === "id"
+                        ? "SLOT PENUH"
+                        : "LIMITED"
+                      : language === "id"
+                      ? "PO DITUTUP"
+                      : "CLOSED"}
+                  </span>
+                </div>
+                <span className="text-[12px] text-on-surface font-medium block">
+                  {language === "id" ? "Jadwal Kirim:" : "Dispatch Day:"}{" "}
+                  <strong className="text-neutral-900">{activeBatch.deliveryWindow}</strong>
+                </span>
+              </div>
+              <span className="text-[10px] text-on-surface-variant font-mono bg-white px-2.5 py-1 rounded border border-[#E5E2DC]">
+                Order: {activeBatch.orderWindow}
+              </span>
+            </div>
+          )}
 
           {/* Portion / Size Selector */}
           {product.options && product.options.length > 0 && (
@@ -240,14 +316,16 @@ export default function ProductDrawer({
         {/* Bottom CTA Action Bar */}
         <div className="border-t border-[#E5E2DC] p-5 bg-[#F9F8F5] sticky bottom-0 z-10 flex flex-col gap-2 shadow-lg">
           <div className="flex justify-between items-center text-[12px] text-on-surface-variant px-1">
-            <span>{t.dispatchTag[language]}</span>
+            <span>{activeBatch?.name || t.dispatchTag[language]}</span>
             <span className="font-semibold text-primary">
-              {t.dispatchDetail[language]}
+              {activeBatch?.deliveryWindow
+                ? `${language === "id" ? "Kirim:" : "Delivery:"} ${activeBatch.deliveryWindow}`
+                : t.dispatchDetail[language]}
             </span>
           </div>
 
           <a
-            href={`https://wa.me/?text=${waMessage}`}
+            href={`https://wa.me/${whatsappNumber}?text=${waMessage}`}
             target="_blank"
             rel="noopener noreferrer"
             className="w-full bg-primary text-white font-label-caps text-[11px] tracking-[0.2em] py-4 rounded-full text-center hover:opacity-95 transition-opacity shadow-md flex items-center justify-center gap-2"

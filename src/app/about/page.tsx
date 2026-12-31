@@ -14,7 +14,7 @@ export default function AboutPage() {
   const t = translations.aboutPage;
 
   const [aboutData, setAboutData] = useState(defaultPageContent.about);
-  const [whatsappNumber, setWhatsappNumber] = useState("6281234567890");
+  const [whatsappNumber, setWhatsappNumber] = useState("6282125212260");
 
   useEffect(() => {
     async function fetchAboutAndSettings() {

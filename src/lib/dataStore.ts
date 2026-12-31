@@ -50,11 +50,21 @@ export interface DBJournalItem {
   displayOrder: number;
 }
 
+export interface DBActiveBatch {
+  enabled: boolean;
+  name: string;
+  status: "open" | "full" | "closed";
+  orderWindow: string;
+  deliveryWindow: string;
+  customNote?: string;
+}
+
 export interface DBStoreSettings {
   storeName: string;
   whatsappNumber: string;
   instagramHandle: string;
   operatingHours: { en: string; id: string };
+  activeBatch: DBActiveBatch;
   announcement: {
     enabled: boolean;
     text: { en: string; id: string };
@@ -128,17 +138,25 @@ function getDefaultStore(): LocalStoreSchema {
 
   const defaultSettings: DBStoreSettings = {
     storeName: "Ate Cake Delights",
-    whatsappNumber: "6281234567890",
+    whatsappNumber: "6282125212260",
     instagramHandle: "@atedelights.co",
     operatingHours: {
       en: "Hours: 08:00 - 20:00 WIB",
       id: "Buka Setiap Hari: 08.00 – 20.00 WIB",
     },
+    activeBatch: {
+      enabled: true,
+      name: "PO BATCH 2",
+      status: "open",
+      orderWindow: "Senin – Rabu",
+      deliveryWindow: "Jumat & Sabtu",
+      customNote: "Stok terbatas! Jangan sampai kehabisan ya 💛",
+    },
     announcement: {
-      enabled: false,
+      enabled: true,
       text: {
-        en: "Morning delivery slot is open for Jabodetabek area.",
-        id: "Slot pengiriman pagi hari telah dibuka untuk area Jabodetabek.",
+        en: "✨ PO BATCH 2 OPEN! Order: Mon–Wed · Delivery: Fri & Sat · Limited Slots!",
+        id: "✨ PO BATCH 2 OPEN! Order: Senin–Rabu · Delivery: Jumat & Sabtu · Stok Terbatas!",
       },
     },
   };
@@ -401,6 +419,15 @@ export async function deleteTestimonial(id: string): Promise<boolean> {
 }
 
 export async function getStoreSettings(): Promise<DBStoreSettings> {
+  const defaultBatch: DBActiveBatch = {
+    enabled: true,
+    name: "PO BATCH 2",
+    status: "open",
+    orderWindow: "Senin – Rabu",
+    deliveryWindow: "Jumat & Sabtu",
+    customNote: "Stok terbatas! Jangan sampai kehabisan ya 💛",
+  };
+
   if (isSupabaseConfigured()) {
     const supabase = getSupabaseAdminClient();
     if (supabase) {
@@ -411,12 +438,54 @@ export async function getStoreSettings(): Promise<DBStoreSettings> {
         .single();
 
       if (!error && data && data.value) {
-        return data.value as DBStoreSettings;
+        const val = data.value as Partial<DBStoreSettings>;
+        return {
+          ...val,
+          storeName: val.storeName || "Ate Cake Delights",
+          whatsappNumber: val.whatsappNumber || "6282125212260",
+          instagramHandle: val.instagramHandle || "@atedelights.co",
+          operatingHours: val.operatingHours || {
+            en: "Hours: 08:00 - 20:00 WIB",
+            id: "Buka Setiap Hari: 08.00 – 20.00 WIB",
+          },
+          activeBatch: {
+            ...defaultBatch,
+            ...(val.activeBatch || {}),
+          },
+          announcement: val.announcement || {
+            enabled: true,
+            text: {
+              en: "✨ PO BATCH 2 OPEN! Order: Mon–Wed · Delivery: Fri & Sat",
+              id: "✨ PO BATCH 2 OPEN! Order: Senin–Rabu · Delivery: Jumat & Sabtu",
+            },
+          },
+        } as DBStoreSettings;
       }
     }
   }
 
-  return readLocalStore().settings;
+  const local = readLocalStore().settings;
+  return {
+    ...local,
+    storeName: local?.storeName || "Ate Cake Delights",
+    whatsappNumber: local?.whatsappNumber || "6282125212260",
+    instagramHandle: local?.instagramHandle || "@atedelights.co",
+    operatingHours: local?.operatingHours || {
+      en: "Hours: 08:00 - 20:00 WIB",
+      id: "Buka Setiap Hari: 08.00 – 20.00 WIB",
+    },
+    activeBatch: {
+      ...defaultBatch,
+      ...(local?.activeBatch || {}),
+    },
+    announcement: local?.announcement || {
+      enabled: true,
+      text: {
+        en: "✨ PO BATCH 2 OPEN! Order: Mon–Wed · Delivery: Fri & Sat",
+        id: "✨ PO BATCH 2 OPEN! Order: Senin–Rabu · Delivery: Jumat & Sabtu",
+      },
+    },
+  };
 }
 
 export async function saveStoreSettings(

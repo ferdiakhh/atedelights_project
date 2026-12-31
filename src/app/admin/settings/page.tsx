@@ -6,17 +6,25 @@ import { DBStoreSettings } from "@/lib/dataStore";
 export default function AdminSettingsPage() {
   const [settings, setSettings] = useState<DBStoreSettings>({
     storeName: "Ate Cake Delights",
-    whatsappNumber: "6281234567890",
+    whatsappNumber: "6282125212260",
     instagramHandle: "@atedelights.co",
     operatingHours: {
       en: "Hours: 08:00 - 20:00 WIB",
       id: "Buka Setiap Hari: 08.00 – 20.00 WIB",
     },
+    activeBatch: {
+      enabled: true,
+      name: "PO BATCH 2",
+      status: "open",
+      orderWindow: "Senin – Rabu",
+      deliveryWindow: "Jumat & Sabtu",
+      customNote: "Stok terbatas! Jangan sampai kehabisan ya 💛",
+    },
     announcement: {
-      enabled: false,
+      enabled: true,
       text: {
-        en: "Morning delivery slot is open for Jabodetabek area.",
-        id: "Slot pengiriman pagi hari telah dibuka untuk area Jabodetabek.",
+        en: "✨ PO BATCH 2 OPEN! Order: Mon–Wed · Delivery: Fri & Sat",
+        id: "✨ PO BATCH 2 OPEN! Order: Senin–Rabu · Delivery: Jumat & Sabtu",
       },
     },
   });
@@ -35,7 +43,19 @@ export default function AdminSettingsPage() {
         ]);
 
         if (setRes.success && setRes.data) {
-          setSettings(setRes.data);
+          const loaded = setRes.data;
+          setSettings({
+            ...loaded,
+            activeBatch: {
+              enabled: true,
+              name: "PO BATCH 2",
+              status: "open",
+              orderWindow: "Senin – Rabu",
+              deliveryWindow: "Jumat & Sabtu",
+              customNote: "Stok terbatas! Jangan sampai kehabisan ya 💛",
+              ...(loaded.activeBatch || {}),
+            },
+          });
         }
         setIsSupabase(authRes.isSupabaseConfigured);
       } catch (err) {
@@ -65,7 +85,7 @@ export default function AdminSettingsPage() {
 
       const data = await res.json();
       if (data.success) {
-        showToast("Pengaturan toko berhasil diperbarui!");
+        showToast("Pengaturan toko & jadwal batch berhasil diperbarui!");
       } else {
         alert(data.message || "Gagal menyimpan pengaturan.");
       }
@@ -92,14 +112,180 @@ export default function AdminSettingsPage() {
           className="text-2xl sm:text-3xl font-serif font-bold text-neutral-900"
           style={{ fontFamily: "'Playfair Display', serif" }}
         >
-          Pengaturan Toko & Integrasi
+          Pengaturan Toko & Jadwal Batch
         </h1>
         <p className="text-xs text-neutral-500 mt-1">
-          Ubah nomor WhatsApp pemesanan, jam operasional toko, dan panduan integrasi database Supabase.
+          Ubah jadwal Pre-Order Batch mingguan, nomor WhatsApp pemesanan, dan operasional toko.
         </p>
       </div>
 
       <form onSubmit={handleSave} className="space-y-6">
+        {/* Card 0: Pre-Order Batch Mingguan */}
+        <div className="bg-white border-2 border-primary/20 rounded-xl p-6 shadow-xs space-y-5 relative overflow-hidden">
+          <div className="absolute top-0 right-0 bg-primary/10 text-primary text-[10px] font-bold tracking-widest uppercase px-3 py-1 rounded-bl-lg font-mono">
+            Sistem Operasional Mingguan
+          </div>
+
+          <div className="flex items-center justify-between pb-3 border-b border-neutral-100">
+            <div>
+              <h2
+                className="text-lg font-serif font-bold text-neutral-900"
+                style={{ fontFamily: "'Playfair Display', serif" }}
+              >
+                Jadwal Pre-Order Batch Aktif
+              </h2>
+              <p className="text-xs text-neutral-500 mt-0.5">
+                Atur siklus batch mingguan (Buka PO, Jadwal Order, dan Jadwal Pengiriman) yang tampil di seluruh web.
+              </p>
+            </div>
+
+            <label className="flex items-center gap-2 cursor-pointer select-none">
+              <span className="text-xs font-semibold text-neutral-700">Tampilkan Batch di Web</span>
+              <input
+                type="checkbox"
+                checked={settings.activeBatch?.enabled ?? true}
+                onChange={(e) =>
+                  setSettings({
+                    ...settings,
+                    activeBatch: {
+                      ...settings.activeBatch,
+                      enabled: e.target.checked,
+                    },
+                  })
+                }
+                className="w-4 h-4 accent-primary cursor-pointer"
+              />
+            </label>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div>
+              <label className="block text-xs font-semibold text-neutral-700 uppercase tracking-wider mb-1.5">
+                Nama / Nomor Batch *
+              </label>
+              <input
+                type="text"
+                required
+                placeholder="PO BATCH 2"
+                value={settings.activeBatch?.name || ""}
+                onChange={(e) =>
+                  setSettings({
+                    ...settings,
+                    activeBatch: {
+                      ...settings.activeBatch,
+                      name: e.target.value,
+                    },
+                  })
+                }
+                className="w-full px-3 py-2 bg-[#FAF9F6] border border-[#D1CDC7] rounded-lg text-xs font-bold text-neutral-900 focus:outline-none focus:border-primary uppercase font-mono"
+              />
+              <span className="text-[11px] text-neutral-400 mt-1 block">
+                Contoh: PO BATCH 2, PO BATCH 3, Weekend Drop
+              </span>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-neutral-700 uppercase tracking-wider mb-1.5">
+                Status Batch *
+              </label>
+              <select
+                value={settings.activeBatch?.status || "open"}
+                onChange={(e) =>
+                  setSettings({
+                    ...settings,
+                    activeBatch: {
+                      ...settings.activeBatch,
+                      status: e.target.value as "open" | "full" | "closed",
+                    },
+                  })
+                }
+                className="w-full px-3 py-2 bg-[#FAF9F6] border border-[#D1CDC7] rounded-lg text-xs font-semibold text-neutral-900 focus:outline-none focus:border-primary"
+              >
+                <option value="open">🟢 Buka PO (Slot Masih Tersedia)</option>
+                <option value="full">🟡 Slot Penuh / Sold Out</option>
+                <option value="closed">🔴 PO Ditutup</option>
+              </select>
+              <span className="text-[11px] text-neutral-400 mt-1 block">
+                Mengontrol indikator status di banner dan tombol pesan.
+              </span>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-neutral-700 uppercase tracking-wider mb-1.5">
+                Catatan Kuota / Urgensi
+              </label>
+              <input
+                type="text"
+                placeholder="Stok terbatas! Jangan sampai kehabisan ya 💛"
+                value={settings.activeBatch?.customNote || ""}
+                onChange={(e) =>
+                  setSettings({
+                    ...settings,
+                    activeBatch: {
+                      ...settings.activeBatch,
+                      customNote: e.target.value,
+                    },
+                  })
+                }
+                className="w-full px-3 py-2 bg-[#FAF9F6] border border-[#D1CDC7] rounded-lg text-xs text-neutral-900 focus:outline-none focus:border-primary"
+              />
+              <span className="text-[11px] text-neutral-400 mt-1 block">
+                Tampil di announcement bar web.
+              </span>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-neutral-700 uppercase tracking-wider mb-1.5">
+                Jadwal Pemesanan (Order Window) *
+              </label>
+              <input
+                type="text"
+                required
+                placeholder="Senin – Rabu"
+                value={settings.activeBatch?.orderWindow || ""}
+                onChange={(e) =>
+                  setSettings({
+                    ...settings,
+                    activeBatch: {
+                      ...settings.activeBatch,
+                      orderWindow: e.target.value,
+                    },
+                  })
+                }
+                className="w-full px-3 py-2 bg-[#FAF9F6] border border-[#D1CDC7] rounded-lg text-xs text-neutral-900 focus:outline-none focus:border-primary"
+              />
+              <span className="text-[11px] text-neutral-400 mt-1 block">
+                Contoh: Senin – Rabu (atau sampai Rabu 20:00 WIB)
+              </span>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-neutral-700 uppercase tracking-wider mb-1.5">
+                Jadwal Pengiriman (Delivery Window) *
+              </label>
+              <input
+                type="text"
+                required
+                placeholder="Jumat & Sabtu"
+                value={settings.activeBatch?.deliveryWindow || ""}
+                onChange={(e) =>
+                  setSettings({
+                    ...settings,
+                    activeBatch: {
+                      ...settings.activeBatch,
+                      deliveryWindow: e.target.value,
+                    },
+                  })
+                }
+                className="w-full px-3 py-2 bg-[#FAF9F6] border border-[#D1CDC7] rounded-lg text-xs text-neutral-900 focus:outline-none focus:border-primary"
+              />
+              <span className="text-[11px] text-neutral-400 mt-1 block">
+                Contoh: Jumat & Sabtu (atau Sabtu, 10 Okt)
+              </span>
+            </div>
+          </div>
+        </div>
+
         {/* Card 1: WhatsApp & Kontak */}
         <div className="bg-white border border-[#E5E2DC] rounded-xl p-6 shadow-xs space-y-4">
           <h2

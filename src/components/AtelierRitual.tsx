@@ -52,8 +52,13 @@ export default function AtelierRitual() {
 
         if (settingsRes && settingsRes.ok) {
           const settingsJson = await settingsRes.json();
-          if (settingsJson.success && settingsJson.data?.whatsappNumber) {
-            setWhatsappNumber(settingsJson.data.whatsappNumber.replace(/[^0-9]/g, ""));
+          if (settingsJson.success && settingsJson.data) {
+            if (settingsJson.data.whatsappNumber) {
+              setWhatsappNumber(settingsJson.data.whatsappNumber.replace(/[^0-9]/g, ""));
+            }
+            if (settingsJson.data.activeBatch) {
+              setActiveBatch(settingsJson.data.activeBatch);
+            }
           }
         }
       } catch (err) {
@@ -63,12 +68,15 @@ export default function AtelierRitual() {
     fetchContentAndSettings();
   }, []);
 
+  const [activeBatch, setActiveBatch] = useState<any>(null);
+
   const t = howToOrderData;
 
+  const bName = activeBatch?.name || "PO BATCH 2";
   const waConsultMessage =
     language === "en"
-      ? encodeURIComponent("Hello Ate Cake Delights, I would like to consult about pastry orders and delivery.")
-      : encodeURIComponent("Halo Ate Cake Delights (@atedelights.co), saya ingin konsultasi pemesanan kue.");
+      ? encodeURIComponent(`Hello Ate Cake Delights (@atedelights.co), I would like to consult about Pre-Order ${bName} slots and delivery.`)
+      : encodeURIComponent(`Halo Ate Cake Delights (@atedelights.co), saya ingin konsultasi dan tanya slot Pre-Order ${bName}.`);
 
   const waConsultLink = `https://wa.me/${whatsappNumber}?text=${waConsultMessage}`;
 

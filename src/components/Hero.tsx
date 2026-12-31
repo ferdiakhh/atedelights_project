@@ -42,8 +42,13 @@ export default function Hero() {
 
         if (settingsRes && settingsRes.ok) {
           const settingsJson = await settingsRes.json();
-          if (settingsJson.success && settingsJson.data?.whatsappNumber) {
-            setWhatsappNumber(settingsJson.data.whatsappNumber.replace(/[^0-9]/g, ""));
+          if (settingsJson.success && settingsJson.data) {
+            if (settingsJson.data.whatsappNumber) {
+              setWhatsappNumber(settingsJson.data.whatsappNumber.replace(/[^0-9]/g, ""));
+            }
+            if (settingsJson.data.activeBatch) {
+              setActiveBatch(settingsJson.data.activeBatch);
+            }
           }
         }
       } catch (err) {
@@ -53,12 +58,17 @@ export default function Hero() {
     fetchHeroAndSettings();
   }, []);
 
+  const [activeBatch, setActiveBatch] = useState<any>(null);
+
   const t = heroData;
+
+  const bName = activeBatch?.name || "PO BATCH 2";
+  const dWin = activeBatch?.deliveryWindow || (language === "en" ? "Fri & Sat" : "Jumat & Sabtu");
 
   const waMessage =
     language === "en"
-      ? encodeURIComponent("Hello Ate Cake Delights, I would like to inquire about today's bakes.")
-      : encodeURIComponent("Halo Ate Cake Delights (@atedelights.co), saya ingin tanya menu dan pemesanan kue hari ini.");
+      ? encodeURIComponent(`Hello Ate Cake Delights (@atedelights.co), I would like to inquire about joining Pre-Order ${bName} (Delivery: ${dWin}).`)
+      : encodeURIComponent(`Halo Ate Cake Delights (@atedelights.co), saya ingin tanya menu dan ketersediaan slot Pre-Order ${bName} (Pengiriman: ${dWin}).`);
 
   const waLink = `https://wa.me/${whatsappNumber}?text=${waMessage}`;
 

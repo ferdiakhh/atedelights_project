@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useLanguage } from "@/context/LanguageContext";
@@ -8,6 +9,27 @@ import { translations } from "@/data/translations";
 export default function Footer() {
   const { language } = useLanguage();
   const t = translations.footer;
+  const [whatsappNumber, setWhatsappNumber] = useState("6282125212260");
+
+  useEffect(() => {
+    async function fetchSettings() {
+      try {
+        const res = await fetch("/api/settings");
+        const json = await res.json();
+        if (json.success && json.data?.whatsappNumber) {
+          setWhatsappNumber(json.data.whatsappNumber.replace(/[^0-9]/g, ""));
+        }
+      } catch (err) {}
+    }
+    fetchSettings();
+  }, []);
+
+  const waText =
+    language === "en"
+      ? encodeURIComponent("Hello Ate Cake Delights (@atedelights.co), I would like to inquire about the weekly pre-order bakes.")
+      : encodeURIComponent("Halo Ate Cake Delights (@atedelights.co), saya ingin tanya menu dan jadwal pre-order batch minggu ini.");
+
+  const waLink = `https://wa.me/${whatsappNumber}?text=${waText}`;
 
   return (
     <footer
@@ -52,11 +74,7 @@ export default function Footer() {
           </Link>
           <a
             className="hover:text-white transition-colors duration-300 cursor-pointer opacity-80"
-            href={
-              language === "en"
-                ? "https://wa.me/?text=Hello%20Ate%20Cake%20Delights%2C%20I%20would%20like%20to%20order."
-                : "https://wa.me/?text=Halo%20Ate%20Cake%20Delights%20(%40atedelights.co)%2C%20saya%20ingin%20memesan%20kue."
-            }
+            href={waLink}
             target="_blank"
             rel="noopener noreferrer"
           >
@@ -79,15 +97,11 @@ export default function Footer() {
           </a>
           <a
             className="hover:text-white transition-colors duration-300 cursor-pointer opacity-80"
-            href={
-              language === "en"
-                ? "https://wa.me/?text=Hello%20ATE%20Bakehouse%2C%20I%20would%20like%20to%20order."
-                : "https://wa.me/?text=Halo%20ATE%20Bakehouse%2C%20saya%20ingin%20memesan%20kue."
-            }
+            href={waLink}
             target="_blank"
             rel="noopener noreferrer"
           >
-            WhatsApp
+            WhatsApp ({whatsappNumber ? `+${whatsappNumber}` : "+62 821-2521-2260"})
           </a>
           <p className="mt-auto opacity-60 text-[12px]">{t.copyright}</p>
         </div>

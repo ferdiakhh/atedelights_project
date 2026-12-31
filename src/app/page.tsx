@@ -6,16 +6,11 @@ import ConciergeLogs from "@/components/ConciergeLogs";
 import JournalGrid from "@/components/JournalGrid";
 import Footer from "@/components/Footer";
 
-// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
-// Remove this opt-out after verifying the segment passes validation without it.
-// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
-export const instant = false;
-
 export default function Home() {
   return (
     <>
       <Navbar />
-      <main className="pt-[64px]">
+      <main className="pt-[84px] sm:pt-[92px]">
         <Hero />
         <CuratedSelection />
         <AtelierRitual />

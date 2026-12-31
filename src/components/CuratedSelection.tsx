@@ -70,7 +70,7 @@ export default function CuratedSelection() {
                   {/* Stock Status Badge */}
                   {!isAvailable ? (
                     <div className="absolute top-3 left-3 bg-neutral-900/85 text-white px-2.5 py-1 text-[9px] font-label-caps tracking-widest backdrop-blur-xs uppercase">
-                      {language === "id" ? "PO / HABIS" : "SOLD OUT / PO"}
+                      {language === "id" ? "SLOT PENUH" : "SLOT FULL"}
                     </div>
                   ) : null}
                 </div>
@@ -86,16 +86,16 @@ export default function CuratedSelection() {
                     {product.price}
                   </p>
 
-                  {/* Clean Editorial Action (Original Concept) */}
+                  {/* Clean Editorial Action */}
                   <div className="mt-auto pt-3.5 border-t border-[#F0EFEB] flex items-center justify-center gap-1.5 font-label-caps text-[11px] tracking-[0.22em] text-primary uppercase font-semibold group-hover:text-primary/75 transition-colors">
                     <span>
                       + {isAvailable
                         ? language === "id"
-                          ? "Pesan via WhatsApp"
-                          : "Inquire via WhatsApp"
+                          ? "Ikut Pre-Order via WA"
+                          : "Join Pre-Order via WA"
                         : language === "id"
-                        ? "Stok Habis / PO"
-                        : "Sold Out / PO"}
+                        ? "Slot Penuh / Closed"
+                        : "Slot Full / Closed"}
                     </span>
                     {isAvailable && (
                       <span className="text-xs group-hover:translate-x-1 transition-transform">

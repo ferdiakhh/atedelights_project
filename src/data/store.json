@@ -1,368 +1,353 @@
 {
   "products": [
     {
-      "id": "tes-produk",
-      "name": "tes produk",
-      "price": "IDR 65000",
-      "imageUrl": "https://kmjaealjbqeerusbaotm.supabase.co/storage/v1/object/public/bakes-media/uploads/1788881450292-ate-logo.jpg",
-      "imageAlt": "ate_logo.jpg",
+      "id": "slice-cheesecake",
+      "name": "Slice Basque Cheesecake",
+      "price": "IDR 28,000",
+      "imageUrl": "/images/products/slice-cheesecake.jpg",
+      "imageAlt": "Slice Basque Cheesecake dengan bagian tengah lumer creamy khas Ate Cake Delights",
       "description": {
-        "en": "the best cake in the world",
-        "id": "enak mantap buatan zahra"
+        "en": "Signature burnt Basque cheesecake with caramelized crust and ultra-creamy molten center.",
+        "id": "Cheesecake Basque lumer dengan lapisan atas karamel khas dan tekstur tengah creamy lembut."
       },
       "fullDescription": {
-        "en": "",
-        "id": ""
+        "en": "Handcrafted Basque cheesecake slice baked fresh for this week's pre-order batch. Available in four gourmet flavors: Original, Iceberg Choco, Cookies & Cream, and Lotus Biscoff.",
+        "id": "Potongan Basque Cheesecake yang dipanggang segar untuk batch pre-order minggu ini. Tersedia dalam 4 varian rasa favorit: Original, Iceberg Choco, Cookies & Cream, dan Lotus Biscoff."
       },
       "tastingNotes": {
         "en": [
-          "manis",
-          "sehat",
-          "halal"
-        ],
-        "id": [
-          "manis",
-          "sehat",
-          "halal"
-        ]
-      },
-      "ingredients": {
-        "en": [
-          "butter",
-          "butterfly",
-          "butterscotch"
-        ],
-        "id": [
-          "butter",
-          "butterfly",
-          "butterscotch"
-        ]
-      },
-      "servingGuide": {
-        "en": "t",
-        "id": "taro kulkas 7 tahun biar enak"
-      },
-      "options": [
-        {
-          "name": {
-            "en": "Standard Portion",
-            "id": "1 loyang 30cm"
-          },
-          "price": "65000",
-          "description": {
-            "en": "Freshly baked",
-            "id": "cocok untuk 3 orang euy"
-          }
-        }
-      ],
-      "isAvailable": true,
-      "updatedAt": "2026-09-08T15:31:00.588Z",
-      "createdAt": "2026-09-08T15:31:00.588Z"
-    },
-    {
-      "id": "tes-kue-enak",
-      "name": "tes kue enak",
-      "price": "IDR 65000",
-      "imageUrl": "/uploads/1788880789257-ate-logo.jpg",
-      "imageAlt": "ate_logo.jpg",
-      "description": {
-        "en": "kue mantap enak buatan beliau",
-        "id": "kue mantap enak buatan beliau"
-      },
-      "fullDescription": {
-        "en": "",
-        "id": ""
-      },
-      "tastingNotes": {
-        "en": [
-          "manis",
-          "cakep",
-          "indah"
-        ],
-        "id": [
-          "manis",
-          "cakep",
-          "indah"
-        ]
-      },
-      "ingredients": {
-        "en": [
-          "air mineral",
-          "butterscotch"
-        ],
-        "id": [
-          "air mineral",
-          "butterscotch"
-        ]
-      },
-      "servingGuide": {
-        "en": "t",
-        "id": "taro kulkas dulu 10 menit biar dingin dan enak"
-      },
-      "options": [
-        {
-          "name": {
-            "en": "Standard Portion",
-            "id": "satu loyang 30cm"
-          },
-          "price": "65000",
-          "description": {
-            "en": "Freshly baked",
-            "id": "Dipanggang segar"
-          }
-        }
-      ],
-      "isAvailable": true,
-      "updatedAt": "2026-09-08T15:21:10.162Z",
-      "createdAt": "2026-09-08T15:21:10.162Z"
-    },
-    {
-      "id": "basque-cheesecake",
-      "name": "Basque Cheesecake",
-      "price": "IDR 75,000",
-      "imageUrl": "https://lh3.googleusercontent.com/aida-public/AB6AXuCoYdwphSvFqM4SZUDOlZgZSUdsdkXrHfa959s3KMyNcxJFFWCKckRI_tdH2CHrBbdpGM8ozvCfS6ny0FR7S9S_T44O6EFymf9Pha3I2DPJ6r7Id8Twviwf9datOf2JmVmQI-rfH7pmZGMLOcCKfJik9V-HczpkCj2CftlciHErgZmwR0RtOyah_eVzvsFpht4Lq7-XPcQQ09sjg0TbO_B5Mtt8nt9fePznAZQphlsT9OcNQJB61nOW7Q",
-      "imageAlt": "High-end editorial photography of a single slice of Basque Cheesecake on a cream ceramic plate.",
-      "description": {
-        "en": "Classic caramelized exterior with rich, creamy molten center.",
-        "id": "Luar manis terkaramelisasi, tengahnya lumer dan creamy."
-      },
-      "fullDescription": {
-        "en": "Freshly baked daily inspired by the classic San Sebastián recipe. Made with halal premium cream cheese and fresh ingredients, achieving a signature smoky caramelized crust and a silky molten center that melts in your mouth.",
-        "id": "Dipanggang segar setiap hari dengan resep klasik San Sebastián. Menggunakan bahan halal berkualitas dan cream cheese premium pilihan, menghasilkan aroma karamel smoky yang menggoda dan tekstur tengah yang lembut lumer di mulut."
-      },
-      "tastingNotes": {
-        "en": [
-          "Creamy Molten Center",
           "Smoky Caramelized Crust",
-          "Pure Vanilla Infusion",
-          "Subtle Pinch of Salt"
+          "Molten Creamy Center",
+          "Rich Halal Cream Cheese",
+          "Natural Vanilla Infusion"
         ],
         "id": [
-          "Tengahnya Lumer Creamy",
-          "Aroma Karamel Smoky",
-          "Vanila Alami Lembut",
-          "Sentuhan Gurih Alami"
+          "Lapisan Karamel Smoky",
+          "Tengah Creamy Lumer",
+          "Cream Cheese Halal Gurih",
+          "Aroma Vanila Alami"
         ]
       },
       "ingredients": {
         "en": [
-          "Halal Premium Cream Cheese",
-          "Fresh Farm Eggs",
+          "Halal Cream Cheese",
           "Pure Dairy Heavy Cream",
-          "Madagascar Bourbon Vanilla",
-          "Natural Sea Salt",
-          "100% Halal & No Alcohol"
+          "Fresh Farm Eggs",
+          "Madagascar Vanilla Bean",
+          "Gourmet Flavor Toppings"
         ],
         "id": [
-          "Cream Cheese Premium Bersertifikat Halal",
-          "Telur Segar Pilihan",
-          "Dairy Heavy Cream Murni",
+          "Cream Cheese Halal Pilihan",
+          "Heavy Cream Murni",
+          "Telur Segar",
           "Ekstrak Vanila Madagaskar",
-          "Garam Laut Alami",
-          "100% Halal (Tanpa Alkohol & Tanpa Gelatin Non-Halal)"
+          "Topping Berkualitas"
         ]
       },
       "servingGuide": {
-        "en": "Best served chilled, or rest for 10-15 minutes at room temperature before enjoying for maximum creaminess. Keeps fresh in refrigerator for up to 4 days.",
-        "id": "Paling nikmat dinikmati saat dingin, atau diamkan 10–15 menit di suhu ruang agar tengahnya makin lumer. Tahan hingga 4 hari di dalam kulkas."
+        "en": "Best served chilled from the refrigerator. Keeps fresh for up to 4 days.",
+        "id": "Paling nikmat dinikmati saat dingin dari kulkas. Tahan hingga 4 hari di dalam kulkas."
       },
       "options": [
         {
           "name": {
-            "en": "Single Slice",
-            "id": "Per Potong (Single Slice)"
+            "en": "Slice Cheesecake Ori",
+            "id": "Slice Cheesecake Ori"
           },
-          "price": "IDR 75,000",
+          "price": "IDR 28,000",
           "description": {
-            "en": "Individually boxed in hygienic parchment packaging",
-            "id": "Dikemas rapi & higienis dalam kotak individual"
+            "en": "Classic caramelized Basque slice",
+            "id": "Rasa original klasik khas San Sebastián"
           }
         },
         {
           "name": {
-            "en": "Whole Cake (16cm)",
-            "id": "Satu Loyang Utuh (16cm)"
+            "en": "Slice Cheesecake Iceberg Choco",
+            "id": "Slice Cheesecake Iceberg Choco"
           },
-          "price": "IDR 380,000",
+          "price": "IDR 32,000",
           "description": {
-            "en": "Serves 6–8 portions, presented in signature ribbon gift box",
-            "id": "Untuk 6–8 porsi, cocok untuk hampers dengan kotak pita mewah"
+            "en": "Creamy cheesecake topped with rich iceberg chocolate",
+            "id": "Perpaduan keju lumer dan lapisan cokelat iceberg"
+          }
+        },
+        {
+          "name": {
+            "en": "Slice Cheesecake Cookies & Cream",
+            "id": "Slice Cheesecake Cookies & Cream"
+          },
+          "price": "IDR 32,000",
+          "description": {
+            "en": "Cheesecake topped with crushed cookies & cream",
+            "id": "Taburan biskuit cokelat renyah nan gurih"
+          }
+        },
+        {
+          "name": {
+            "en": "Slice Cheesecake Lotus Biscoff",
+            "id": "Slice Cheesecake Lotus Biscoff"
+          },
+          "price": "IDR 35,000",
+          "description": {
+            "en": "Cheesecake crowned with authentic Lotus Biscoff spread & crumb",
+            "id": "Topping selai & biskuit karamel Lotus Biscoff otentik"
           }
         }
       ],
-      "isAvailable": true,
-      "updatedAt": "2026-09-08T14:24:11.032Z",
-      "createdAt": "2026-09-08T14:24:10.675Z"
+      "isAvailable": true
     },
     {
-      "id": "classic-canele",
-      "name": "Classic Canelé (Halal)",
+      "id": "baby-cheesecake-box",
+      "name": "Baby Cheesecake 1 Box (Isi 4)",
       "price": "IDR 55,000",
-      "imageUrl": "https://lh3.googleusercontent.com/aida-public/AB6AXuBc6l7OxVjUMDiViaTq0QZ3pz4uLLPSaLeYT9uutb_jaSrrxlEEx_-Hz4k6a2HVN1B-w4ZRWFd2Hr8yhI76egOU27gxWqkscSvaqvwiToKkWHvzxVu2tuJBKbglk8-DTs1p77qmGcdeVvUeqSVo94uKGcckb-N6d5wSp-NGVGU86p2dLmsqnhcTs0QSwfHZtOr8hj-D9BuH53IocAtzvQT90kTWwwR19tygyZpLZRizkH3Mmr7z53Wmpw",
-      "imageAlt": "Single golden-brown Classic Canelé on a cream ceramic plate.",
+      "imageUrl": "/images/products/baby-cheesecake-box.jpg",
+      "imageAlt": "Baby Cheesecake 1 Box isi 4 varian rasa lezat",
       "description": {
-        "en": "Crisp caramelized shell with soft, vanilla custard core (100% Halal & Non-Alcohol).",
-        "id": "Kulit luar renyah garing, bagian dalam lembut beraroma vanila karamel (100% Halal & Tanpa Alkohol)."
+        "en": "Bundle box of 4 mini Basque cheesecakes with assorted gourmet toppings.",
+        "id": "1 Box isi 4 pcs baby cheesecake bertekstur lumer dengan aneka topping lezat."
       },
       "fullDescription": {
-        "en": "Authentic French Bordeaux canelé baked fresh in natural beeswax-coated fluted molds. Specially crafted using 100% halal ingredients—replacing traditional alcohol with intense natural Madagascar vanilla bean and rich butterscotch custard notes.",
-        "id": "Canelé klasik khas Bordeaux yang dipanggang segar dalam cetakan tembaga berlapis beeswax alami. Diformulasikan khusus dengan 100% bahan halal tanpa alkohol, menghasilkan kerak karamel yang renyah dengan isian custard wangi vanila legit."
+        "en": "The ultimate sharing bundle! 1 box containing 4 mini Basque cheesecakes, allowing you to sample multiple toppings in one delightful package.",
+        "id": "Pilihan paling pas untuk dinikmati bersama teman atau keluarga! 1 box berisi 4 pcs baby cheesecake bertekstur lumer dengan aneka topping favorit."
       },
       "tastingNotes": {
         "en": [
-          "Crispy Beeswax Caramel Shell",
-          "Tender Honeycomb Custard",
-          "Rich Madagascar Vanilla",
-          "Zero Alcohol / 100% Halal"
+          "Assorted Gourmet Toppings",
+          "Bite-Sized Indulgence",
+          "Silky Melty Texture",
+          "100% Halal Ingredients"
         ],
         "id": [
-          "Kerak Karamel Garing Alami",
-          "Tekstur Sarang Madu Lembut",
-          "Aroma Vanila Madagaskar Murni",
-          "100% Halal Tanpa Alkohol"
+          "Aneka Topping Favorit",
+          "Porsi Pas Sekali Santap",
+          "Tekstur Lumer Creamy",
+          "100% Bahan Halal Pilihan"
         ]
       },
       "ingredients": {
         "en": [
-          "French Butter",
-          "Fresh Milk & Heavy Cream",
-          "Madagascar Bourbon Vanilla Bean",
-          "Pastry Flour",
-          "Natural Organic Beeswax Coating",
-          "100% Alcohol-Free Recipe"
+          "Halal Cream Cheese",
+          "Fresh Farm Eggs",
+          "Pure Heavy Cream",
+          "Assorted Toppings"
         ],
         "id": [
-          "Mentega Halal Pilihan",
-          "Susu Segar & Heavy Cream",
-          "Biji Vanila Bourbon Madagaskar Murni",
-          "Tepung Terigu Khusus Pastry",
-          "Lapisan Beeswax Alami Food-Grade",
-          "100% Bebas Rum / Alkohol"
+          "Cream Cheese Halal Pilihan",
+          "Telur Segar",
+          "Heavy Cream Murni",
+          "Topping Pilihan"
         ]
       },
       "servingGuide": {
-        "en": "Best enjoyed on the day of delivery to experience the crisp contrast. Can be re-crisped in a preheated oven at 180°C for 3-4 minutes, then cooled for 10 minutes.",
-        "id": "Paling nikmat dinikmati di hari pengiriman untuk merasakan kontras garingnya. Bisa dipanaskan ulang di oven suhu 180°C selama 3–4 menit lalu dinginkan 10 menit agar garing kembali."
+        "en": "Serve chilled. Perfect companion for afternoon tea or coffee.",
+        "id": "Sajikan dingin. Teman terbaik untuk kopi atau teh sore hari."
       },
       "options": [
         {
           "name": {
-            "en": "Single Piece",
-            "id": "1 Pcs (Satuan)"
+            "en": "Baby Cheesecake 1 Box (isi 4)",
+            "id": "Baby Cheesecake 1 Box (isi 4)"
           },
           "price": "IDR 55,000",
           "description": {
-            "en": "Individually presented in protective wax wrapper",
-            "id": "Dikemas satuan dengan kertas lilin higienis"
-          }
-        },
-        {
-          "name": {
-            "en": "Box of 4",
-            "id": "Kotak Isi 4"
-          },
-          "price": "IDR 210,000",
-          "description": {
-            "en": "Presented in elegant drawer gift box with ribbon",
-            "id": "Kemasan kotak laci elegan berpita"
-          }
-        },
-        {
-          "name": {
-            "en": "Box of 6",
-            "id": "Kotak Isi 6"
-          },
-          "price": "IDR 300,000",
-          "description": {
-            "en": "Ideal for hampers, gifting, or family sharing",
-            "id": "Paling pas untuk hampers dan berbagi"
+            "en": "1 Box contains 4 mini cheesecakes",
+            "id": "1 Box isi 4 mini cheesecake rasa campur"
           }
         }
       ],
-      "isAvailable": false,
-      "createdAt": "2026-09-08T15:06:01.377696+00:00",
-      "updatedAt": "2026-09-08T15:28:26.290Z"
+      "isAvailable": true
     },
     {
-      "id": "modern-canele",
-      "name": "Modern Canelé (Halal)",
-      "price": "IDR 60,000",
-      "imageUrl": "https://lh3.googleusercontent.com/aida-public/AB6AXuABa50jnHYvYPfU2gLCaSGTaw45ScCSDhKRIgAVomvlRQmjk9h0rRJfHyxvA4KN5g8WzAWWy2BjZQW2P131SI7uj6yIiwaQ4FTzNWRQcLOTTBuLfRlEO55nKMysLvd3VPWNvGUISeknSQ5h_2TXU7cJAs5KkzwwFh5WJ34vrYYaGz3_YcYXbaq8ARQde9onwVKmEww-1WEKdlI5kIAgrBCL3f1f4VUIJoUfyFS54Y_H5jZV_woh8-SMZQ",
-      "imageAlt": "High-end editorial photography of a single Modern Canelé with purple glaze on a cream ceramic plate.",
+      "id": "banana-pudding",
+      "name": "Banana Pudding",
+      "price": "IDR 25,000",
+      "imageUrl": "/images/products/banana-pudding.jpg",
+      "imageAlt": "Banana Pudding dessert box khas Ate Cake Delights",
       "description": {
-        "en": "Signature botanical purple glaze with edible 24k gold leaf (100% Halal).",
-        "id": "Canelé renyah berbalut glaze ungu signature dan sentuhan emas 24k (100% Halal)."
+        "en": "New York-style creamy pudding layered with fresh bananas and soft vanilla wafers.",
+        "id": "Pudding pisang creamy gaya New York dengan irisan pisang segar dan biskuit lembut."
       },
       "fullDescription": {
-        "en": "A contemporary artisanal reinterpretation of the canelé. Features our crunchy caramelized shell crowned with botanical purple glaze and edible 24k gold leaf. Prepared with 100% halal ingredients.",
-        "id": "Inovasi cantik canelé kontemporer. Mempertahankan tekstur renyah karamel, dipadukan lelehan glaze botani ungu signature ATE dan taburan emas murni 24k (edible). 100% Halal dan nikmat."
+        "en": "A comforting dessert box made with luscious vanilla custard pudding, fresh Cavendish bananas, and tender biscuits that melt together in harmonious sweetness.",
+        "id": "Dessert box favorit dengan lapisan custard pudding lembut wangi vanila, irisan pisang segar pilihan, dan biskuit lembut yang menyatu sempurna di setiap suapan."
       },
       "tastingNotes": {
         "en": [
-          "Velvety Purple Glaze",
-          "Subtle Floral Aroma",
-          "Crispy Caramel Shell",
-          "Edible 24k Gold Accent"
+          "Fresh Banana Slices",
+          "Velvety Custard Pudding",
+          "Soft Layered Wafers",
+          "Balanced Mild Sweetness"
         ],
         "id": [
-          "Glaze Ungu Lembut",
-          "Aroma Bunga Alami Ringan",
-          "Luar Garing Karamel",
-          "Aksen Emas Murni 24k"
+          "Potongan Pisang Segar",
+          "Custard Halus Lumer",
+          "Biskuit Lembut Menyatu",
+          "Manis Pas Tidak Enek"
         ]
       },
       "ingredients": {
         "en": [
-          "Natural Botanical Glaze",
-          "Certified Edible 24k Gold Leaf",
-          "Pure Bourbon Vanilla",
-          "Dairy Cream",
-          "100% Alcohol-Free Halal Recipe"
+          "Fresh Cavendish Bananas",
+          "Fresh Milk & Heavy Cream",
+          "Vanilla Custard",
+          "Crushed Vanilla Wafers"
         ],
         "id": [
-          "Glaze Botani Alami",
-          "Lembaran Emas Murni 24k (Edible)",
-          "Vanila Madagaskar Murni",
-          "Heavy Cream Segar",
-          "100% Bahan Halal & Bebas Alkohol"
+          "Pisang Segar Cavendish",
+          "Susu Segar & Heavy Cream",
+          "Custard Vanila Halal",
+          "Biskuit Vanila"
         ]
       },
       "servingGuide": {
-        "en": "Enjoy chilled or at cool room temperature. Delicious alongside fresh coffee or premium tea.",
-        "id": "Sajikan pada suhu ruang sejuk atau dingin. Sangat pas dinikmati bersama kopi atau teh favorit."
+        "en": "Keep refrigerated. Best consumed within 2-3 days for peak freshness.",
+        "id": "Simpan selalu di kulkas. Paling nikmat dikonsumsi dalam 2–3 hari agar pisang tetap segar."
       },
       "options": [
         {
           "name": {
-            "en": "Single Piece",
-            "id": "1 Pcs (Satuan)"
+            "en": "Regular Cup / Box",
+            "id": "Porsi Reguler (Box)"
           },
-          "price": "IDR 60,000",
+          "price": "IDR 25,000",
           "description": {
-            "en": "Gold-accented presentation box",
-            "id": "Kemasan aksen emas individual"
+            "en": "Individual dessert box portion",
+            "id": "Porsi pas untuk santap personal"
+          }
+        }
+      ],
+      "isAvailable": true
+    },
+    {
+      "id": "tiramisu",
+      "name": "Classic Tiramisu (Halal)",
+      "price": "IDR 25,000",
+      "imageUrl": "/images/products/tiramisu.jpg",
+      "imageAlt": "Dessert box Tiramisu halal dengan taburan cokelat murni",
+      "description": {
+        "en": "Halal Italian dessert box with coffee-infused sponge, creamy mascarpone, and rich cocoa.",
+        "id": "Dessert box tiramisu halal dengan sponge kopi harum, krim mascarpone lembut, dan taburan cokelat murni."
+      },
+      "fullDescription": {
+        "en": "Crafted with rich halal mascarpone cream, delicate ladyfinger sponge soaked in aromatic coffee, and dusted with pure cocoa powder. 100% alcohol-free and freshly assembled.",
+        "id": "Dibuat dengan krim mascarpone halal yang lembut, sponge cake beraroma kopi pekat, serta taburan bubuk kakao murni. 100% tanpa rum atau alkohol."
+      },
+      "tastingNotes": {
+        "en": [
+          "Aromatic Roast Coffee",
+          "Silky Mascarpone Cream",
+          "Rich Dutch Cocoa Dusting",
+          "100% Alcohol-Free"
+        ],
+        "id": [
+          "Aroma Kopi Harum",
+          "Krim Mascarpone Lembut",
+          "Taburan Bubuk Kakao Pekat",
+          "100% Bebas Rum / Alkohol"
+        ]
+      },
+      "ingredients": {
+        "en": [
+          "Halal Mascarpone Cheese",
+          "Fresh Espresso Coffee",
+          "Heavy Cream",
+          "Ladyfinger Sponge",
+          "Pure Cocoa Powder"
+        ],
+        "id": [
+          "Keju Mascarpone Halal",
+          "Kopi Espresso Pilihan",
+          "Heavy Cream Segar",
+          "Sponge Cake Lembut",
+          "Bubuk Kakao Murni"
+        ]
+      },
+      "servingGuide": {
+        "en": "Serve directly chilled from refrigerator. Keeps fresh for 3-4 days.",
+        "id": "Sajikan langsung dingin dari lemari es. Tahan 3–4 hari di dalam kulkas."
+      },
+      "options": [
+        {
+          "name": {
+            "en": "Regular Cup / Box",
+            "id": "Porsi Reguler (Box)"
+          },
+          "price": "IDR 25,000",
+          "description": {
+            "en": "Individual dessert box portion",
+            "id": "Porsi pas untuk santap personal"
+          }
+        }
+      ],
+      "isAvailable": true
+    },
+    {
+      "id": "signature-drinks",
+      "name": "Signature Drinks (Thai Tea & Ice Choco)",
+      "price": "IDR 15,000",
+      "imageUrl": "/images/products/signature-drinks.jpg",
+      "imageAlt": "Minuman segar Thai Tea dan Ice Chocolate Ate Cake Delights",
+      "description": {
+        "en": "Refreshing chilled beverages: Authentic Thai Tea or Rich Ice Chocolate.",
+        "id": "Minuman dingin penyegar: Thai Tea wangi otentik atau Ice Chocolate pekat nan nikmat."
+      },
+      "fullDescription": {
+        "en": "The perfect refreshing companion to our sweet bakes. Choose between our aromatic brewed Thai Tea or rich, decadent Ice Chocolate.",
+        "id": "Teman sempurna untuk menikmati cheesecake dan dessert box Ate. Tersedia pilihan Thai Tea seduh otentik yang harum dan manis pas, serta Ice Chocolate kental yang legit."
+      },
+      "tastingNotes": {
+        "en": [
+          "Refreshing & Cold",
+          "Rich Chocolate Notes",
+          "Aromatic Thai Tea Brew",
+          "100% Halal"
+        ],
+        "id": [
+          "Segar & Dingin",
+          "Rasa Cokelat Pekat",
+          "Aroma Teh Wangi",
+          "100% Halal"
+        ]
+      },
+      "ingredients": {
+        "en": [
+          "Fresh Milk",
+          "Authentic Thai Tea Leaves",
+          "Dark Cocoa",
+          "Organic Sugar"
+        ],
+        "id": [
+          "Susu Segar",
+          "Daun Teh Thailand Asli",
+          "Cokelat Pekat",
+          "Gula Alami"
+        ]
+      },
+      "servingGuide": {
+        "en": "Shake well before drinking. Best enjoyed over ice.",
+        "id": "Kocok dahulu sebelum diminum. Paling segar dinikmati dingin dengan es batu."
+      },
+      "options": [
+        {
+          "name": {
+            "en": "Thai Tea",
+            "id": "Thai Tea"
+          },
+          "price": "IDR 15,000",
+          "description": {
+            "en": "Authentic aromatic brewed Thai Tea",
+            "id": "Seduhan teh Thailand otentik beraroma harum"
           }
         },
         {
           "name": {
-            "en": "Duo Tasting (1 Classic + 1 Modern)",
-            "id": "Paket Duo (1 Classic + 1 Modern)"
+            "en": "Ice Chocolate",
+            "id": "Ice Chocolate"
           },
-          "price": "IDR 110,000",
+          "price": "IDR 22,000",
           "description": {
-            "en": "Perfect pair to compare both signature flavors",
-            "id": "Dua rasa signature untuk eksplorasi rasa"
-          }
-        },
-        {
-          "name": {
-            "en": "Curated Box of 6",
-            "id": "Kotak Campur Isi 6 (3 Classic + 3 Modern)"
-          },
-          "price": "IDR 340,000",
-          "description": {
-            "en": "3 Classic + 3 Modern in luxury presentation gift box",
-            "id": "3 Classic + 3 Modern dalam kotak hadiah eksklusif"
+            "en": "Rich and decadent iced dark chocolate",
+            "id": "Cokelat dingin kental dan pekat"
           }
         }
       ],
@@ -505,17 +490,25 @@
   ],
   "settings": {
     "storeName": "Ate Cake Delights",
-    "whatsappNumber": "6281234567890",
+    "whatsappNumber": "6282125212260",
     "instagramHandle": "@atedelights.co",
     "operatingHours": {
       "en": "Hours: 08:00 - 20:00 WIB",
       "id": "Buka Setiap Hari: 08.00 – 20.00 WIB"
     },
+    "activeBatch": {
+      "enabled": true,
+      "name": "PO BATCH 2",
+      "status": "open",
+      "orderWindow": "Senin – Rabu",
+      "deliveryWindow": "Jumat & Sabtu",
+      "customNote": "Stok terbatas! Jangan sampai kehabisan ya 💛"
+    },
     "announcement": {
-      "enabled": false,
+      "enabled": true,
       "text": {
-        "en": "Morning delivery slot is open for Jabodetabek area.",
-        "id": "Slot pengiriman pagi hari telah dibuka untuk area Jabodetabek."
+        "en": "✨ PO BATCH 2 OPEN! Order: Mon–Wed · Delivery: Fri & Sat · Limited Slots!",
+        "id": "✨ PO BATCH 2 OPEN! Order: Senin–Rabu · Delivery: Jumat & Sabtu · Stok Terbatas!"
       }
     }
   },

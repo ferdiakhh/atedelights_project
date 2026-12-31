@@ -132,21 +132,33 @@ export default function AdminDashboardPage() {
           </div>
         </div>
 
-        {/* Operating Hours */}
+        {/* Active Pre-Order Batch */}
         <div className="bg-white border border-[#E5E2DC] p-5 rounded-xl shadow-xs">
           <span className="text-xs text-neutral-500 font-medium block mb-1">
-            Jam Buka Toko
+            Status Pre-Order Batch
           </span>
-          <span className="text-xs sm:text-sm font-semibold text-neutral-800 block mt-1 line-clamp-1">
-            {loading
-              ? "..."
-              : settings?.operatingHours?.id || "08.00 – 20.00 WIB"}
+          <div className="flex items-baseline gap-2">
+            <span className="text-base sm:text-lg font-bold text-neutral-900 font-mono">
+              {loading ? "..." : settings?.activeBatch?.name || "PO BATCH 2"}
+            </span>
+            <span className="text-[11px] font-semibold text-emerald-700">
+              {loading
+                ? "..."
+                : settings?.activeBatch?.status === "open"
+                ? "Buka PO"
+                : settings?.activeBatch?.status === "full"
+                ? "Slot Penuh"
+                : "Tutup PO"}
+            </span>
+          </div>
+          <span className="text-[11px] text-neutral-400 block mt-1">
+            Kirim: {settings?.activeBatch?.deliveryWindow || "Jumat & Sabtu"}
           </span>
           <Link
             href="/admin/settings"
-            className="text-[10px] text-primary hover:underline font-semibold block mt-1"
+            className="text-[10px] text-primary hover:underline font-semibold block mt-1.5"
           >
-            Ubah Pengaturan &rarr;
+            Atur Jadwal Batch &rarr;
           </Link>
         </div>
       </div>
